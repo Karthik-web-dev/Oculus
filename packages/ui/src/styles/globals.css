@@ -1,0 +1,15 @@
+@import "./tokens.css";
+@import "./ui.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html{scroll-behavior:smooth;scroll-padding-top:96px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.03em}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+::selection{background:color-mix(in srgb,var(--lime) 26%,transparent);color:var(--lime)}
+
+.not-found{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.not-found h1{margin:0 0 8px;font-size:38px;font-weight:500}

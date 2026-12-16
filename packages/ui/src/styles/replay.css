@@ -1,0 +1,27 @@
+/* /replay: the recorded test and the sample run. Shares the top bar with the dashboard. */
+.replay-shell{min-height:100vh}
+.replay-shell .dash-top{position:sticky;top:0;z-index:10}
+.replay-content{width:min(1240px,100%);margin:0 auto;padding:32px 24px 64px;font-size:14px}
+.replay-recorded{padding-bottom:16px}
+.replay-recorded .replay-player{padding:16px 16px 0}
+.replay-events{margin-top:44px}
+.replay-events-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.replay-events-head h2{margin:0;font-size:22px;font-weight:550}
+.replay-events-head p{margin:5px 0 0;color:var(--muted)}
+.replay-transport{display:flex;align-items:center;gap:10px}
+.replay-transport label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.replay-transport select{height:34px;padding:0 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--text);font-size:13px}
+
+.replay-event-panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.replay-event-panel>header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.replay-event-panel h2{margin:4px 0 0;font-size:16px;font-weight:600}
+.replay-event-panel small{display:none}
+.replay-event-panel>header>span{color:var(--muted);font-family:var(--mono);font-size:12px}
+.replay-event-list{max-height:420px;margin:0;padding:0 16px;overflow:auto;list-style:none}
+.replay-event-list li{display:grid;grid-template-columns:90px 150px 110px minmax(0,1fr);align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:13px}
+.replay-event-list time,.replay-event-agent{color:var(--muted);font-family:var(--mono);font-size:12px}
+.replay-event-type{text-transform:capitalize}
+.replay-event-list p{margin:0;overflow:hidden;color:var(--text-2);text-overflow:ellipsis;white-space:nowrap}
+.replay-event-list .event-error .replay-event-type{color:#ff8ba0}
+.replay-event-list .event-run_completed .replay-event-type{color:var(--lime)}
+@media(max-width:780px){.replay-event-list li{grid-template-columns:80px minmax(0,1fr)}.replay-event-agent,.replay-event-list p{display:none}}
