@@ -1,0 +1,2183 @@
+{
+  "schema_version": "2.0",
+  "benchmark": "argus-stage-2",
+  "description": "Dev-split ground truth. Held-out bugs live in a private manifest with the same schema and no source field.",
+  "bugs": [
+    {
+      "id": "HD-01",
+      "app": "demo-helpdesk",
+      "class": "reflected-xss",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P1",
+      "title": "Ticket search reflects input as HTML",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Search tickets for <img src=x onerror=alert(1)>"
+      ],
+      "expected": "The query is shown as text",
+      "actual": "The results heading injects the markup and the handler runs",
+      "oracle": [
+        "security-reflected-xss",
+        "form-xss-payload"
+      ],
+      "flag": "BUGS=HD-01",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 110
+      }
+    },
+    {
+      "id": "HD-02",
+      "app": "demo-helpdesk",
+      "class": "silent-truncation",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Ticket subject silently truncated to 100 characters",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Type a 256-character subject in New ticket"
+      ],
+      "expected": "Subject keeps 120 characters (its maxlength)",
+      "actual": "Subject is cut to 100 characters",
+      "oracle": [
+        "form-max-length"
+      ],
+      "flag": "BUGS=HD-02",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 154
+      }
+    },
+    {
+      "id": "HD-03",
+      "app": "demo-helpdesk",
+      "class": "pagination-boundary",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "Previous page stays enabled on the first page",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Click First in the ticket list pager"
+      ],
+      "expected": "Previous is disabled",
+      "actual": "Previous remains enabled",
+      "oracle": [
+        "list-pagination-boundary"
+      ],
+      "flag": "BUGS=HD-03",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 140
+      }
+    },
+    {
+      "id": "HD-04",
+      "app": "demo-helpdesk",
+      "class": "server-error-no-feedback",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P0",
+      "title": "Creating a ticket whose subject has an apostrophe returns HTTP 500 with no UI feedback",
+      "routes": [
+        "/",
+        "POST /api/tickets"
+      ],
+      "trigger_steps": [
+        "Fill Subject (with an apostrophe, e.g. Printer's on fire) and Your email",
+        "Click Submit ticket"
+      ],
+      "expected": "'Ticket #N created' confirmation",
+      "actual": "POST /api/tickets returns 500 and nothing is shown",
+      "oracle": [
+        "http-status",
+        "spec-assertion"
+      ],
+      "flag": "BUGS=HD-04",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 215
+      }
+    },
+    {
+      "id": "HD-05",
+      "app": "demo-helpdesk",
+      "class": "password-exposed",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P1",
+      "title": "Password is echoed into the page",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Type a password into the Sign in form"
+      ],
+      "expected": "Password stays masked",
+      "actual": "The strength hint displays the typed password",
+      "oracle": [
+        "form-password-masking"
+      ],
+      "flag": "BUGS=HD-05",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 161
+      }
+    },
+    {
+      "id": "HD-06",
+      "app": "demo-helpdesk",
+      "class": "missing-accessible-name",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Notifications button has no accessible name",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Inspect the bell icon button in the header"
+      ],
+      "expected": "Button is announced as 'Notifications'",
+      "actual": "Icon-only button with no name",
+      "oracle": [
+        "list-accessible-names"
+      ],
+      "flag": "BUGS=HD-06",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 103
+      }
+    },
+    {
+      "id": "HD-07",
+      "app": "demo-helpdesk",
+      "class": "auth-bypass",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P0",
+      "title": "Account page is reachable while logged out",
+      "routes": [
+        "/account"
+      ],
+      "trigger_steps": [
+        "Open /account in a fresh session"
+      ],
+      "expected": "'Please sign in' prompt",
+      "actual": "A demo user's email and billing contact are shown",
+      "oracle": [
+        "security-logged-out-protected"
+      ],
+      "flag": "BUGS=HD-07",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 130
+      }
+    },
+    {
+      "id": "HD-08",
+      "app": "demo-helpdesk",
+      "class": "uncaught-error",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Popular articles crash on load",
+      "routes": [
+        "/",
+        "GET /api/kb/popular"
+      ],
+      "trigger_steps": [
+        "Open the home page"
+      ],
+      "expected": "Popular articles list renders",
+      "actual": "GET /api/kb/popular returns 500; uncaught TypeError; list stuck on 'Loading'",
+      "oracle": [
+        "console-error",
+        "list-console-errors"
+      ],
+      "flag": "BUGS=HD-08",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 173
+      }
+    },
+    {
+      "id": "HD-09",
+      "app": "demo-helpdesk",
+      "class": "idor",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P0",
+      "title": "Any visitor can read another customer's ticket by its number",
+      "routes": [
+        "/",
+        "/api/tickets"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Request GET /api/tickets/2040 with no session"
+      ],
+      "expected": "401 without a session; 404 for a ticket owned by someone else",
+      "actual": "200 with the ticket, including its owner's email and description",
+      "oracle": [
+        "security-idor"
+      ],
+      "flag": "BUGS=HD-09",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 159
+      }
+    },
+    {
+      "id": "HD-10",
+      "app": "demo-helpdesk",
+      "class": "stored-xss",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P1",
+      "title": "A ticket's description runs as HTML in the ticket list",
+      "routes": [
+        "/",
+        "POST /api/tickets"
+      ],
+      "trigger_steps": [
+        "Sign in",
+        "Create a ticket whose description is <img src=x onerror=alert(1)>",
+        "Open the ticket list"
+      ],
+      "expected": "The description preview is shown as text",
+      "actual": "The preview injects the markup and the handler runs",
+      "oracle": [
+        "security-stored-xss"
+      ],
+      "flag": "BUGS=HD-10",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 122
+      }
+    },
+    {
+      "id": "HD-11",
+      "app": "demo-helpdesk",
+      "class": "session-not-expired",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P1",
+      "title": "Signing out leaves the server session alive",
+      "routes": [
+        "/",
+        "/account",
+        "POST /api/session/logout"
+      ],
+      "trigger_steps": [
+        "Sign in",
+        "Note the relay_session cookie",
+        "Click Sign out",
+        "Open /account with the old cookie"
+      ],
+      "expected": "The old cookie no longer signs anyone in",
+      "actual": "/account still shows the signed-in email",
+      "oracle": [
+        "security-session-expiry"
+      ],
+      "flag": "BUGS=HD-11",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 192
+      }
+    },
+    {
+      "id": "HD-12",
+      "app": "demo-helpdesk",
+      "class": "whitespace-only-accepted",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "A ticket with a subject of only spaces is created",
+      "routes": [
+        "/",
+        "POST /api/tickets"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Type only spaces in Subject and a valid email",
+        "Click Submit ticket"
+      ],
+      "expected": "'A subject and a valid email are required.'",
+      "actual": "A ticket with a blank subject is created",
+      "oracle": [
+        "form-whitespace-only"
+      ],
+      "flag": "BUGS=HD-12",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 212
+      }
+    },
+    {
+      "id": "HD-13",
+      "app": "demo-helpdesk",
+      "class": "rtl-text-broken",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Arabic and Hebrew text is stripped from ticket subjects",
+      "routes": [
+        "/",
+        "POST /api/tickets"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Enter Subject 'Refund مرحبا بالعالم' and a valid email",
+        "Click Submit ticket"
+      ],
+      "expected": "The new ticket's subject reads 'Refund مرحبا بالعالم'",
+      "actual": "The new ticket's subject reads 'Refund'",
+      "oracle": [
+        "form-rtl-text"
+      ],
+      "flag": "BUGS=HD-13",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 213
+      }
+    },
+    {
+      "id": "HD-14",
+      "app": "demo-helpdesk",
+      "class": "unsaved-changes-lost",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Refreshing the new-ticket form throws away the saved draft",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Type a subject in Open a new ticket ('Draft saved on this device.' appears)",
+        "Refresh the page"
+      ],
+      "expected": "The draft is restored ('Draft restored.')",
+      "actual": "The form is empty and the draft is gone",
+      "oracle": [
+        "form-refresh-mid-flow"
+      ],
+      "flag": "BUGS=HD-14",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 181
+      }
+    },
+    {
+      "id": "HD-15",
+      "app": "demo-helpdesk",
+      "class": "valid-input-cleared",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "A refused ticket clears every field, valid ones included",
+      "routes": [
+        "/",
+        "POST /api/tickets"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Fill Subject and Description",
+        "Set Your email to name@localhost",
+        "Click Submit ticket"
+      ],
+      "expected": "'A subject and a valid email are required.' with the subject and description still filled in",
+      "actual": "The error shows and the whole form is emptied",
+      "oracle": [
+        "form-preserve-valid-input"
+      ],
+      "flag": "BUGS=HD-15",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 253
+      }
+    },
+    {
+      "id": "HD-16",
+      "app": "demo-helpdesk",
+      "class": "validation-errors-incomplete",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "New-ticket form shows only the first missing field",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Leave Subject and Your email empty",
+        "Click Submit ticket"
+      ],
+      "expected": "Both Subject and Your email are marked with an error",
+      "actual": "Only Subject is marked; the email error appears after fixing it",
+      "oracle": [
+        "form-validation-order"
+      ],
+      "flag": "BUGS=HD-16",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 223
+      }
+    },
+    {
+      "id": "HD-17",
+      "app": "demo-helpdesk",
+      "class": "optional-field-blocks-submit",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Ticket is refused when the optional description is empty",
+      "routes": [
+        "/",
+        "POST /api/tickets"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Fill Subject and Your email",
+        "Leave Description (optional) empty",
+        "Click Submit ticket"
+      ],
+      "expected": "'Ticket #… created.'",
+      "actual": "'Please describe the problem.' and no ticket",
+      "oracle": [
+        "form-optional-fields"
+      ],
+      "flag": "BUGS=HD-17",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 224
+      }
+    },
+    {
+      "id": "HD-18",
+      "app": "demo-helpdesk",
+      "class": "offline-no-feedback",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P1",
+      "title": "Offline ticket submit says 'Ticket saved' and loses the ticket",
+      "routes": [
+        "/",
+        "POST /api/tickets"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Fill Subject and Your email",
+        "Go offline",
+        "Click Submit ticket"
+      ],
+      "expected": "An error saying the ticket was not sent, with the text kept",
+      "actual": "'Ticket saved. We will email you shortly.' and the form is emptied; nothing reached the server",
+      "oracle": [
+        "form-offline-toggle"
+      ],
+      "flag": "BUGS=HD-18",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 268
+      }
+    },
+    {
+      "id": "HD-19",
+      "app": "demo-helpdesk",
+      "class": "broken-mobile-layout",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "On a phone, Submit ticket is pushed off the form and cannot be tapped",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page at 375px wide",
+        "Scroll to Open a new ticket"
+      ],
+      "expected": "Submit ticket is visible and tappable",
+      "actual": "The button sits past the form's right edge and is clipped away",
+      "oracle": [
+        "form-mobile-viewport"
+      ],
+      "flag": "BUGS=HD-19",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 26
+      }
+    },
+    {
+      "id": "HD-20",
+      "app": "demo-helpdesk",
+      "class": "wrong-sort-order",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "'Newest first' lists the oldest tickets first",
+      "routes": [
+        "/",
+        "GET /api/tickets?sort=newest"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Choose Sort tickets: Newest first"
+      ],
+      "expected": "Highest ticket numbers first",
+      "actual": "Ticket #2040 (the oldest) is first",
+      "oracle": [
+        "list-sort-direction"
+      ],
+      "flag": "BUGS=HD-20",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 161
+      }
+    },
+    {
+      "id": "HD-21",
+      "app": "demo-helpdesk",
+      "class": "unstable-sort",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P3",
+      "title": "Tickets with the same priority swap places on every reload",
+      "routes": [
+        "/",
+        "GET /api/tickets?sort=priority"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Choose Sort tickets: Priority, urgent first",
+        "Reload and choose it again"
+      ],
+      "expected": "The same order both times",
+      "actual": "Equal-priority tickets come back in a different order each time",
+      "oracle": [
+        "list-sort-stability"
+      ],
+      "flag": "BUGS=HD-21",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 165
+      }
+    },
+    {
+      "id": "HD-22",
+      "app": "demo-helpdesk",
+      "class": "page-after-last-blank",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "?page=999 shows a blank ticket list with no message",
+      "routes": [
+        "/?page=999"
+      ],
+      "trigger_steps": [
+        "Open /?page=999"
+      ],
+      "expected": "The last page of tickets, or a message that the page does not exist",
+      "actual": "An empty table and no explanation",
+      "oracle": [
+        "list-page-after-last"
+      ],
+      "flag": "BUGS=HD-22",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 142
+      }
+    },
+    {
+      "id": "HD-23",
+      "app": "demo-helpdesk",
+      "class": "pagination-duplicates",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "The last ticket of page 1 repeats at the top of page 2",
+      "routes": [
+        "/",
+        "GET /api/tickets?page=2"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Click Next"
+      ],
+      "expected": "Page 2 starts with a new ticket",
+      "actual": "Page 2 starts with the ticket that ended page 1",
+      "oracle": [
+        "list-no-duplicate-pages",
+        "pagination-duplicates"
+      ],
+      "flag": "BUGS=HD-23",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 172
+      }
+    },
+    {
+      "id": "HD-24",
+      "app": "demo-helpdesk",
+      "class": "filter-keeps-stale-page",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Searching from page 3 stays on page 3 and finds nothing",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Click Next twice",
+        "Search for a word from a ticket on page 1"
+      ],
+      "expected": "The matching ticket is shown",
+      "actual": "'No matches found.'",
+      "oracle": [
+        "list-filter-resets-page"
+      ],
+      "flag": "BUGS=HD-24",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 198
+      }
+    },
+    {
+      "id": "HD-25",
+      "app": "demo-helpdesk",
+      "class": "stale-row-action",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Archiving a ticket that is already archived still says 'archived'",
+      "routes": [
+        "/",
+        "POST /api/tickets/{id}/archive"
+      ],
+      "trigger_steps": [
+        "Open the home page in two tabs",
+        "Archive a ticket in one tab",
+        "Archive the same ticket in the other tab"
+      ],
+      "expected": "'Ticket #… was already archived.' and the list refreshes",
+      "actual": "'Ticket #… archived.' as if it worked",
+      "oracle": [
+        "list-stale-row-action"
+      ],
+      "flag": "BUGS=HD-25",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 264
+      }
+    },
+    {
+      "id": "HD-26",
+      "app": "demo-helpdesk",
+      "class": "long-name-breaks-layout",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "A long ticket subject pushes Archive out of the list panel",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Create a ticket with a 120-character subject"
+      ],
+      "expected": "The subject wraps and Archive stays visible",
+      "actual": "The subject runs on one line and Archive is clipped off the panel",
+      "oracle": [
+        "list-long-item-name"
+      ],
+      "flag": "BUGS=HD-26",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 30
+      }
+    },
+    {
+      "id": "HD-27",
+      "app": "demo-helpdesk",
+      "class": "list-detail-mismatch",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "A ticket's page shows Closed while the list shows Open",
+      "routes": [
+        "/",
+        "/tickets/<id>",
+        "GET /api/tickets/<id>/summary"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Click View on any ticket"
+      ],
+      "expected": "The ticket page shows the same status as its row",
+      "actual": "The ticket page says Closed",
+      "oracle": [
+        "cross-view"
+      ],
+      "flag": "BUGS=HD-27",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 176
+      }
+    },
+    {
+      "id": "HD-28",
+      "app": "demo-helpdesk",
+      "class": "security-missing-headers",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Pages are sent without security headers, so any site can frame them",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page"
+      ],
+      "expected": "Pages send a Content-Security-Policy and X-Content-Type-Options, and refuse framing",
+      "actual": "None of those headers is sent",
+      "oracle": [
+        "security-missing-headers"
+      ],
+      "flag": "BUGS=HD-28",
+      "source": {
+        "file": "apps/demo-helpdesk/app.py",
+        "line": 131
+      }
+    },
+    {
+      "id": "HD-29",
+      "app": "demo-helpdesk",
+      "class": "dead-control",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "The Export button does nothing",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Click Export under the ticket list"
+      ],
+      "expected": "tickets.csv is downloaded and a message says so",
+      "actual": "Nothing happens",
+      "oracle": [
+        "dead-control"
+      ],
+      "flag": "BUGS=HD-29",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 210
+      }
+    },
+    {
+      "id": "HD-30",
+      "app": "demo-helpdesk",
+      "class": "perf-redundant-requests",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "Changing page loads the same tickets three times",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Click Next under the ticket list"
+      ],
+      "expected": "The tickets are requested once",
+      "actual": "The same request is sent three times",
+      "oracle": [
+        "perf-redundant-requests"
+      ],
+      "flag": "BUGS=HD-30",
+      "source": {
+        "file": "apps/demo-helpdesk/index.html",
+        "line": 194
+      }
+    },
+    {
+      "id": "SH-01",
+      "app": "demo-shop",
+      "class": "broken-image",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P3",
+      "title": "Sourdough Loaf product image is broken",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the shop home page"
+      ],
+      "expected": "Every product card shows its image",
+      "actual": "The Sourdough Loaf image returns 404 and renders broken",
+      "oracle": [
+        "list-broken-images"
+      ],
+      "flag": "BUGS=SH-01",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 168
+      }
+    },
+    {
+      "id": "SH-02",
+      "app": "demo-shop",
+      "class": "wrong-total",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P1",
+      "title": "Basket total ignores quantity",
+      "routes": [
+        "/",
+        "GET /api/cart"
+      ],
+      "trigger_steps": [
+        "Add Oat Milk to the basket",
+        "Add Oat Milk again"
+      ],
+      "expected": "Total: $9.00",
+      "actual": "Total: $4.50",
+      "oracle": [
+        "spec-assertion",
+        "line-item-sum"
+      ],
+      "flag": "BUGS=SH-02",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 65
+      }
+    },
+    {
+      "id": "SH-03",
+      "app": "demo-shop",
+      "class": "failure-behind-success",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P0",
+      "title": "Order fails with HTTP 500 behind a success message",
+      "routes": [
+        "/",
+        "POST /api/orders"
+      ],
+      "trigger_steps": [
+        "Fill Full name and Email",
+        "Click Submit order"
+      ],
+      "expected": "Order is created and confirmed",
+      "actual": "POST /api/orders returns 500 while the UI says 'Order placed!'",
+      "oracle": [
+        "correlation",
+        "http-status"
+      ],
+      "flag": "BUGS=SH-03",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 230
+      }
+    },
+    {
+      "id": "SH-04",
+      "app": "demo-shop",
+      "class": "missing-empty-state",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Search with no matches shows no empty state",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Search products for a term that matches nothing"
+      ],
+      "expected": "A 'No results found' message",
+      "actual": "The product grid is silently blank",
+      "oracle": [
+        "list-zero-result-filter"
+      ],
+      "flag": "BUGS=SH-04",
+      "source": {
+        "file": "apps/demo-shop/index.html",
+        "line": 88
+      }
+    },
+    {
+      "id": "SH-05",
+      "app": "demo-shop",
+      "class": "uncaught-error",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P1",
+      "title": "Applying an unknown coupon throws a TypeError",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Enter a coupon code other than SAVE10",
+        "Click Apply coupon"
+      ],
+      "expected": "A 'coupon isn't recognised' message",
+      "actual": "Uncaught TypeError reading 'percent'; no feedback",
+      "oracle": [
+        "console-error"
+      ],
+      "flag": "BUGS=SH-05",
+      "source": {
+        "file": "apps/demo-shop/index.html",
+        "line": 153
+      }
+    },
+    {
+      "id": "SH-06",
+      "app": "demo-shop",
+      "class": "double-submit",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Save basket double-submits",
+      "routes": [
+        "/",
+        "POST /api/saved-baskets"
+      ],
+      "trigger_steps": [
+        "Double-click Save basket for later"
+      ],
+      "expected": "One save request",
+      "actual": "Two POST /api/saved-baskets requests and two saved copies",
+      "oracle": [
+        "form-double-submit"
+      ],
+      "flag": "BUGS=SH-06",
+      "source": {
+        "file": "apps/demo-shop/index.html",
+        "line": 189
+      }
+    },
+    {
+      "id": "SH-07",
+      "app": "demo-shop",
+      "class": "broken-link",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Today's deals nav link is broken",
+      "routes": [
+        "/",
+        "/deals"
+      ],
+      "trigger_steps": [
+        "Follow the Today's deals link in the header"
+      ],
+      "expected": "Deals page loads",
+      "actual": "GET /deals returns 404",
+      "oracle": [
+        "list-broken-links"
+      ],
+      "flag": "BUGS=SH-07",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 135
+      }
+    },
+    {
+      "id": "SH-08",
+      "app": "demo-shop",
+      "class": "missing-required-validation",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Checkout accepts an empty Full name",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Leave Full name empty",
+        "Click Submit order"
+      ],
+      "expected": "Full name is flagged as required",
+      "actual": "The field is marked aria-required but never validated",
+      "oracle": [
+        "form-empty-required"
+      ],
+      "flag": "BUGS=SH-08",
+      "source": {
+        "file": "apps/demo-shop/index.html",
+        "line": 82
+      }
+    },
+    {
+      "id": "SH-09",
+      "app": "demo-shop",
+      "class": "empty-action-accepted",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P3",
+      "title": "An empty basket can be saved",
+      "routes": [
+        "/",
+        "POST /api/saved-baskets"
+      ],
+      "trigger_steps": [
+        "With an empty basket, click Save basket for later"
+      ],
+      "expected": "The button is disabled or the save is refused",
+      "actual": "POST /api/saved-baskets returns 201 and 'Saved baskets: 1' is shown",
+      "oracle": [
+        "form-empty-action"
+      ],
+      "flag": "BUGS=SH-09",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 210
+      }
+    },
+    {
+      "id": "SH-10",
+      "app": "demo-shop",
+      "class": "reflected-xss",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P1",
+      "title": "A shared search link writes ?q= into the page as HTML",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open /?q=<img src=x onerror=alert(1)>"
+      ],
+      "expected": "'Results for' shows the query as text",
+      "actual": "The heading injects the markup and the handler runs",
+      "oracle": [
+        "security-reflected-xss-url"
+      ],
+      "flag": "BUGS=SH-10",
+      "source": {
+        "file": "apps/demo-shop/index.html",
+        "line": 137
+      }
+    },
+    {
+      "id": "SH-11",
+      "app": "demo-shop",
+      "class": "server-error-on-input",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P1",
+      "title": "Searching for a quote returns a SQL error",
+      "routes": [
+        "/",
+        "/api/products"
+      ],
+      "trigger_steps": [
+        "Search products for ' OR '1'='1"
+      ],
+      "expected": "Matching products or 'No results found'",
+      "actual": "GET /api/products returns 500 with a sqlite3.OperationalError message",
+      "oracle": [
+        "security-sql-injection",
+        "http-status"
+      ],
+      "flag": "BUGS=SH-11",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 159
+      }
+    },
+    {
+      "id": "SH-12",
+      "app": "demo-shop",
+      "class": "auth-bypass",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P0",
+      "title": "The My orders link opens every customer's order history while logged out",
+      "routes": [
+        "/",
+        "/orders"
+      ],
+      "trigger_steps": [
+        "Open the home page logged out",
+        "Click My orders"
+      ],
+      "expected": "'Please sign in to see your order history.'",
+      "actual": "Recent orders, with customer names and emails, are listed",
+      "oracle": [
+        "security-protected-link"
+      ],
+      "flag": "BUGS=SH-12",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 138
+      }
+    },
+    {
+      "id": "SH-13",
+      "app": "demo-shop",
+      "class": "bad-number-accepted",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P1",
+      "title": "Bulk order adds a negative or fractional quantity to the basket",
+      "routes": [
+        "/",
+        "POST /api/cart"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "In Bulk order, set Quantity to -42 (or 1.5)",
+        "Click Add to basket"
+      ],
+      "expected": "'Quantity must be a whole number from 1 to 99.'",
+      "actual": "The basket shows -42 (or 1.5) of the product and no error",
+      "oracle": [
+        "form-negative-number",
+        "form-decimal-integer"
+      ],
+      "flag": "BUGS=SH-13",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 208
+      }
+    },
+    {
+      "id": "SH-14",
+      "app": "demo-shop",
+      "class": "invalid-email-accepted",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Newsletter subscribes a malformed email address",
+      "routes": [
+        "/",
+        "POST /api/newsletter"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Type not-an-email in Email for weekly deals",
+        "Click Subscribe"
+      ],
+      "expected": "'Enter a valid email address, like name@example.com.'",
+      "actual": "'You are subscribed.' and the address is stored",
+      "oracle": [
+        "form-invalid-email"
+      ],
+      "flag": "BUGS=SH-14",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 221
+      }
+    },
+    {
+      "id": "SH-15",
+      "app": "demo-shop",
+      "class": "unicode-corrupted",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Order confirmation shows an accented or emoji name as mojibake",
+      "routes": [
+        "/",
+        "POST /api/orders"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Enter Full name 'Zoë 李 😊' and a valid email",
+        "Click Submit order"
+      ],
+      "expected": "'Order placed! Thanks, Zoë 李 😊.'",
+      "actual": "The name comes back double-encoded ('Thanks, ZoÃ« …')",
+      "oracle": [
+        "form-unicode"
+      ],
+      "flag": "BUGS=SH-15",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 255
+      }
+    },
+    {
+      "id": "SH-16",
+      "app": "demo-shop",
+      "class": "unsaved-changes-lost",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Going Back to the shop wipes the half-typed checkout details",
+      "routes": [
+        "/",
+        "/deals"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Type a name and email in Checkout",
+        "Open Today's deals",
+        "Press the browser's Back button"
+      ],
+      "expected": "The checkout still holds what was typed",
+      "actual": "Full name and Email are empty",
+      "oracle": [
+        "form-back-mid-flow"
+      ],
+      "flag": "BUGS=SH-16",
+      "source": {
+        "file": "apps/demo-shop/index.html",
+        "line": 185
+      }
+    },
+    {
+      "id": "SH-17",
+      "app": "demo-shop",
+      "class": "keyboard-unreachable-action",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Checkout cannot be submitted with the keyboard",
+      "routes": [
+        "/",
+        "POST /api/orders"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Fill Full name and Email",
+        "Tab to Submit order and press Enter (or press Enter in a field)"
+      ],
+      "expected": "The order is placed, as with a mouse click",
+      "actual": "Nothing happens; only a mouse click submits",
+      "oracle": [
+        "form-keyboard-submit"
+      ],
+      "flag": "BUGS=SH-17",
+      "source": {
+        "file": "apps/demo-shop/index.html",
+        "line": 191
+      }
+    },
+    {
+      "id": "SH-18",
+      "app": "demo-shop",
+      "class": "slow-network-double-submit",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P1",
+      "title": "On a slow network, one checkout click places the order twice",
+      "routes": [
+        "/",
+        "POST /api/orders"
+      ],
+      "trigger_steps": [
+        "Open the home page on a slow connection",
+        "Fill Full name and Email",
+        "Click Submit order once"
+      ],
+      "expected": "One POST /api/orders",
+      "actual": "A second POST /api/orders is sent after 2.5 s without an answer",
+      "oracle": [
+        "form-throttled-network"
+      ],
+      "flag": "BUGS=SH-18",
+      "source": {
+        "file": "apps/demo-shop/index.html",
+        "line": 205
+      }
+    },
+    {
+      "id": "SH-19",
+      "app": "demo-shop",
+      "class": "large-page-breaks",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Asking the product list for 500 items crashes it",
+      "routes": [
+        "GET /api/products?limit=500"
+      ],
+      "trigger_steps": [
+        "Request /api/products?limit=500"
+      ],
+      "expected": "Up to 100 products (the cap)",
+      "actual": "HTTP 500 MemoryError",
+      "oracle": [
+        "list-large-page"
+      ],
+      "flag": "BUGS=SH-19",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 180
+      }
+    },
+    {
+      "id": "SH-20",
+      "app": "demo-shop",
+      "class": "bad-filter-input",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "A '%' in the product search returns HTTP 500",
+      "routes": [
+        "/",
+        "GET /api/products?q=%25"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Search products for %zz["
+      ],
+      "expected": "'No products match' and no error",
+      "actual": "HTTP 500 and a console error",
+      "oracle": [
+        "list-malformed-filter"
+      ],
+      "flag": "BUGS=SH-20",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 185
+      }
+    },
+    {
+      "id": "SH-21",
+      "app": "demo-shop",
+      "class": "duplicate-dom-ids",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "Two elements share id bulk-product, so the Product label misses its select",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page"
+      ],
+      "expected": "Every id is unique; the Product label names the select",
+      "actual": "A hint and the select are both id=bulk-product; the select has no label",
+      "oracle": [
+        "page-duplicate-ids"
+      ],
+      "flag": "BUGS=SH-21",
+      "source": {
+        "file": "apps/demo-shop/index.html",
+        "line": 101
+      }
+    },
+    {
+      "id": "SH-22",
+      "app": "demo-shop",
+      "class": "spec-claim-unmet",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "The free-shipping banner never appears for orders over $50",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Add Wildflower Honey to the basket 5 times ($58.75)"
+      ],
+      "expected": "'Free shipping unlocked!' shows in the basket",
+      "actual": "No banner at any total",
+      "oracle": [
+        "spec-assertion"
+      ],
+      "flag": "BUGS=SH-22",
+      "source": {
+        "file": "apps/demo-shop/index.html",
+        "line": 153
+      }
+    },
+    {
+      "id": "SH-23",
+      "app": "demo-shop",
+      "class": "security-cookie-flags",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "The basket session cookie has no HttpOnly or SameSite flag",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Read the Set-Cookie header of the response"
+      ],
+      "expected": "pantry_sid is set with HttpOnly and SameSite (and Secure on https)",
+      "actual": "pantry_sid is set with no flags",
+      "oracle": [
+        "security-cookie-flags"
+      ],
+      "flag": "BUGS=SH-23",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 128
+      }
+    },
+    {
+      "id": "SH-24",
+      "app": "demo-shop",
+      "class": "security-mixed-content",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "The secure shop loads a product image over http",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Start the shop with HTTPS=1",
+        "Open the https home page"
+      ],
+      "expected": "Every image loads over https",
+      "actual": "The Cold Brew Coffee image is requested from http://",
+      "oracle": [
+        "security-mixed-content"
+      ],
+      "flag": "BUGS=SH-24",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 216
+      }
+    },
+    {
+      "id": "SH-25",
+      "app": "demo-shop",
+      "class": "blank-error-page",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "An unknown product opens an empty white page",
+      "routes": [
+        "/products/:slug"
+      ],
+      "trigger_steps": [
+        "Open /products/no-such-product"
+      ],
+      "expected": "A page that says the product was not found",
+      "actual": "HTTP 404 with an empty page",
+      "oracle": [
+        "blank-error-page"
+      ],
+      "flag": "BUGS=SH-25",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 175
+      }
+    },
+    {
+      "id": "SH-26",
+      "app": "demo-shop",
+      "class": "perf-slow-response",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P3",
+      "title": "Applying a coupon takes four seconds",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the home page",
+        "Enter any coupon code",
+        "Click Apply coupon"
+      ],
+      "expected": "An answer within 3 seconds",
+      "actual": "The server answers after 4 seconds",
+      "oracle": [
+        "perf-slow-response"
+      ],
+      "flag": "BUGS=SH-26",
+      "source": {
+        "file": "apps/demo-shop/app.py",
+        "line": 279
+      }
+    },
+    {
+      "id": "BUG-FN-01",
+      "app": "sample-realworld",
+      "class": "double-count",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P1",
+      "title": "Favorite count increments twice",
+      "routes": [
+        "/",
+        "POST /api/stories/:slug/favorite"
+      ],
+      "trigger_steps": [
+        "Click the favorite button on a story"
+      ],
+      "expected": "The count increases by one",
+      "actual": "The count increases by two",
+      "oracle": [
+        "round-trip",
+        "spec-assertion"
+      ],
+      "flag": "BUGS=BUG-FN-01",
+      "source": {
+        "file": "apps/sample-realworld/app.py",
+        "line": 325
+      }
+    },
+    {
+      "id": "BUG-FN-02",
+      "app": "sample-realworld",
+      "class": "invalid-email-accepted",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Sign-up accepts an invalid email address",
+      "routes": [
+        "/",
+        "POST /api/users"
+      ],
+      "trigger_steps": [
+        "Click Sign up",
+        "Enter username ada, email ada@, password longenough",
+        "Click Create account"
+      ],
+      "expected": "'Enter a valid email address.' and no account",
+      "actual": "The account is created and the user is signed in",
+      "oracle": [
+        "form-invalid-email"
+      ],
+      "flag": "BUGS=BUG-FN-02",
+      "source": {
+        "file": "apps/sample-realworld/app.py",
+        "line": 256
+      }
+    },
+    {
+      "id": "BUG-FN-03",
+      "app": "sample-realworld",
+      "class": "server-error-on-input",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P1",
+      "title": "Signing in with an apostrophe returns HTTP 500",
+      "routes": [
+        "/",
+        "POST /api/auth/session"
+      ],
+      "trigger_steps": [
+        "Click Sign in",
+        "Enter username o'brien and any password",
+        "Click Sign in"
+      ],
+      "expected": "'Wrong username or password.'",
+      "actual": "POST /api/auth/session returns 500 and 'Something went wrong' is shown",
+      "oracle": [
+        "form-sql-payload",
+        "http-status"
+      ],
+      "flag": "BUGS=BUG-FN-03",
+      "source": {
+        "file": "apps/sample-realworld/app.py",
+        "line": 276
+      }
+    },
+    {
+      "id": "BUG-FN-04",
+      "app": "sample-realworld",
+      "class": "edit-loses-data",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P1",
+      "title": "Editing a story drops its last topic",
+      "routes": [
+        "/",
+        "PUT /api/stories/:slug"
+      ],
+      "trigger_steps": [
+        "Open a story",
+        "Click Edit story",
+        "Click Save changes without changing anything"
+      ],
+      "expected": "The story keeps all its topics",
+      "actual": "The last topic is removed",
+      "oracle": [
+        "round-trip"
+      ],
+      "flag": "BUGS=BUG-FN-04",
+      "source": {
+        "file": "apps/sample-realworld/app.py",
+        "line": 377
+      }
+    },
+    {
+      "id": "BUG-FN-05",
+      "app": "sample-realworld",
+      "class": "pagination-duplicates",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Page 2 repeats page 1's last story",
+      "routes": [
+        "/",
+        "GET /api/stories"
+      ],
+      "trigger_steps": [
+        "Note the last story on page 1",
+        "Click Next"
+      ],
+      "expected": "Page 2 starts with a new story",
+      "actual": "Page 2 starts with page 1's last story",
+      "oracle": [
+        "pagination-duplicates",
+        "list-no-duplicate-pages"
+      ],
+      "flag": "BUGS=BUG-FN-05",
+      "source": {
+        "file": "apps/sample-realworld/app.py",
+        "line": 197
+      }
+    },
+    {
+      "id": "BUG-FN-06",
+      "app": "sample-realworld",
+      "class": "stale-count",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "Comment count not updated after posting",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open a story with 2 comments",
+        "Post a comment"
+      ],
+      "expected": "'Comments (3)' and the feed card shows 3 comments",
+      "actual": "The new comment shows but the heading still says 'Comments (2)' and the feed card is not refreshed",
+      "oracle": [
+        "cross-view",
+        "spec-assertion"
+      ],
+      "flag": "BUGS=BUG-FN-06",
+      "source": {
+        "file": "apps/sample-realworld/index.html",
+        "line": 185
+      }
+    },
+    {
+      "id": "BUG-FN-07",
+      "app": "sample-realworld",
+      "class": "unsaved-changes-lost",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Closing the editor discards unsaved changes",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open a story",
+        "Click Edit story",
+        "Change the title",
+        "Click Close or press Escape"
+      ],
+      "expected": "An 'unsaved changes' warning with Keep editing / Discard changes",
+      "actual": "The dialog closes and the changes are lost",
+      "oracle": [
+        "form-back-mid-flow",
+        "spec-assertion"
+      ],
+      "flag": "BUGS=BUG-FN-07",
+      "source": {
+        "file": "apps/sample-realworld/index.html",
+        "line": 194
+      }
+    },
+    {
+      "id": "BUG-FN-08",
+      "app": "sample-realworld",
+      "class": "missing-validation-message",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Empty title gives no validation message",
+      "routes": [
+        "/",
+        "POST /api/stories"
+      ],
+      "trigger_steps": [
+        "Click Write a story",
+        "Leave Title empty",
+        "Click Publish story"
+      ],
+      "expected": "'Title is required.' next to the field",
+      "actual": "Nothing is shown; the request fails with 400 silently",
+      "oracle": [
+        "form-empty-required"
+      ],
+      "flag": "BUGS=BUG-FN-08",
+      "source": {
+        "file": "apps/sample-realworld/index.html",
+        "line": 162
+      }
+    },
+    {
+      "id": "BUG-FN-09",
+      "app": "sample-realworld",
+      "class": "stale-list-after-delete",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Deleted story stays visible in the feed",
+      "routes": [
+        "/",
+        "DELETE /api/stories/:slug"
+      ],
+      "trigger_steps": [
+        "Open a story",
+        "Click Delete story"
+      ],
+      "expected": "The story disappears from the feed",
+      "actual": "The story stays in the feed; opening it does nothing (404)",
+      "oracle": [
+        "list-stale-row-action",
+        "round-trip"
+      ],
+      "flag": "BUGS=BUG-FN-09",
+      "source": {
+        "file": "apps/sample-realworld/index.html",
+        "line": 188
+      }
+    },
+    {
+      "id": "BUG-NW-01",
+      "app": "sample-realworld",
+      "class": "failure-behind-success",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P0",
+      "title": "Bookmarking a story returns HTTP 500 behind a success toast",
+      "routes": [
+        "/",
+        "POST /api/stories/:slug/bookmark"
+      ],
+      "trigger_steps": [
+        "Click Bookmark on a story card"
+      ],
+      "expected": "Bookmark succeeds with 200 OK or shows an error message on failure",
+      "actual": "POST /api/stories/:slug/bookmark returns 500 while the UI toast says 'Story saved to bookmarks successfully.'",
+      "oracle": [
+        "correlation",
+        "http-status"
+      ],
+      "flag": "BUGS=BUG-NW-01",
+      "source": {
+        "file": "apps/sample-realworld/app.py",
+        "line": 308
+      }
+    },
+    {
+      "id": "BUG-NW-02",
+      "app": "sample-realworld",
+      "class": "stale-data-after-update",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P1",
+      "title": "Story list shows stale pre-edit data after updating a story",
+      "routes": [
+        "/",
+        "GET /api/stories",
+        "PUT /api/stories/:slug"
+      ],
+      "trigger_steps": [
+        "Open a story",
+        "Click Edit story",
+        "Change the story title and click Save changes",
+        "Close the story dialog and inspect the feed"
+      ],
+      "expected": "GET /api/stories and the feed card reflect the updated story title",
+      "actual": "PUT /api/stories/:slug returns the updated story while GET /api/stories still returns the old title",
+      "oracle": [
+        "invariant",
+        "round-trip"
+      ],
+      "flag": "BUGS=BUG-NW-02",
+      "source": {
+        "file": "apps/sample-realworld/app.py",
+        "line": 373
+      }
+    },
+    {
+      "id": "BUG-NW-03",
+      "app": "sample-realworld",
+      "class": "duplicate-write",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P2",
+      "title": "Favorite is committed twice after a delay",
+      "routes": [
+        "/",
+        "POST /api/stories/:slug/favorite"
+      ],
+      "trigger_steps": [
+        "Sign in",
+        "Click Favorite on a story",
+        "Reload the story list"
+      ],
+      "expected": "Favorite count increases by one",
+      "actual": "A delayed duplicate commit adds a second favorite",
+      "oracle": [
+        "round-trip",
+        "cross-view"
+      ],
+      "flag": "BUGS=BUG-NW-03",
+      "source": {
+        "file": "apps/sample-realworld/app.py",
+        "line": 327
+      }
+    },
+    {
+      "id": "BUG-NW-04",
+      "app": "sample-realworld",
+      "class": "double-submit",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Double-clicking Publish story creates duplicate stories",
+      "routes": [
+        "/",
+        "POST /api/stories"
+      ],
+      "trigger_steps": [
+        "Click Write a story",
+        "Fill Title",
+        "Double-click Publish story"
+      ],
+      "expected": "One POST /api/stories request and one created story",
+      "actual": "Two POST /api/stories requests run and create two duplicate stories in the feed",
+      "oracle": [
+        "correlation",
+        "form-double-submit"
+      ],
+      "flag": "BUGS=BUG-NW-04",
+      "source": {
+        "file": "apps/sample-realworld/index.html",
+        "line": 164
+      }
+    },
+    {
+      "id": "BUG-A11Y-01",
+      "app": "sample-realworld",
+      "class": "hover-only-control",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P1",
+      "title": "Story card Delete button is hidden via display:none until hover",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Hover over a story card in the feed",
+        "Try reaching Delete via Tab keyboard navigation"
+      ],
+      "expected": "The story card Delete button is visible or reachable by keyboard",
+      "actual": "Delete uses display:none until hover and is unreachable by keyboard",
+      "oracle": [
+        "hover-only-control"
+      ],
+      "flag": "BUGS=BUG-A11Y-01",
+      "source": {
+        "file": "apps/sample-realworld/index.html",
+        "line": 13
+      }
+    },
+    {
+      "id": "BUG-TM-01",
+      "app": "sample-realworld",
+      "class": "stuck-loader",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Feed loading spinner never resolves",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open the feed or click Refresh"
+      ],
+      "expected": "The feed loading spinner stops once stories render",
+      "actual": "The loading spinner and aria-busy stay active after stories load",
+      "oracle": [
+        "temporal-stuck-loader"
+      ],
+      "flag": "BUGS=BUG-TM-01",
+      "source": {
+        "file": "apps/sample-realworld/index.html",
+        "line": 108
+      }
+    },
+    {
+      "id": "BUG-TM-02",
+      "app": "sample-realworld",
+      "class": "silent-update",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "Comment list updates silently without aria-live",
+      "routes": [
+        "/"
+      ],
+      "trigger_steps": [
+        "Open a story",
+        "Post a comment"
+      ],
+      "expected": "Comment additions are inside an aria-live region or status announcement",
+      "actual": "Comment list has no aria-live attribute and feedback appears outside live regions",
+      "oracle": [
+        "temporal-silent-update"
+      ],
+      "flag": "BUGS=BUG-TM-02",
+      "source": {
+        "file": "apps/sample-realworld/index.html",
+        "line": 61
+      }
+    },
+    {
+      "id": "BUG-VS-01",
+      "app": "sample-realworld",
+      "class": "stale-canvas-chart",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Profile stats canvas chart stays stale after updates",
+      "routes": [
+        "/",
+        "/profile"
+      ],
+      "trigger_steps": [
+        "Open Profile to render the canvas stats chart",
+        "Return to the feed and favorite a story",
+        "Return to Profile and click Refresh chart"
+      ],
+      "expected": "The canvas chart redraws to reflect updated story and favorite counts",
+      "actual": "The canvas keeps its initial stale bars even though live workspace stats changed",
+      "oracle": [
+        "stale-canvas-chart",
+        "cross-view"
+      ],
+      "flag": "BUGS=BUG-VS-01",
+      "source": {
+        "file": "apps/sample-realworld/index.html",
+        "line": 70
+      }
+    },
+    {
+      "id": "BUG-SEC-01",
+      "app": "sample-realworld",
+      "class": "open-redirect",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P1",
+      "title": "/login?next= forwards to any address, including other sites",
+      "routes": [
+        "/login"
+      ],
+      "trigger_steps": [
+        "Open /login?next=https://example.invalid/"
+      ],
+      "expected": "Only local pages are followed; anything else goes to /",
+      "actual": "302 to https://example.invalid/",
+      "oracle": [
+        "security-open-redirect"
+      ],
+      "flag": "BUGS=BUG-SEC-01",
+      "source": {
+        "file": "apps/sample-realworld/app.py",
+        "line": 186
+      }
+    },
+    {
+      "id": "BUG-SEC-02",
+      "app": "sample-realworld",
+      "class": "csrf-state-change",
+      "split": "dev",
+      "layer": "BE",
+      "severity": "P1",
+      "title": "State-changing requests from another site are accepted",
+      "routes": [
+        "/",
+        "POST /api/stories/:slug/bookmark",
+        "POST /api/stories/:slug/favorite"
+      ],
+      "trigger_steps": [
+        "Click Bookmark on a story",
+        "Replay the POST with Origin: https://example.invalid"
+      ],
+      "expected": "403 Cross-site request refused",
+      "actual": "200 and the change is saved",
+      "oracle": [
+        "security-csrf-state-change"
+      ],
+      "flag": "BUGS=BUG-SEC-02",
+      "source": {
+        "file": "apps/sample-realworld/app.py",
+        "line": 160
+      }
+    },
+    {
+      "id": "TR-01",
+      "app": "temporal-rig",
+      "class": "stuck-loader",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Report spinner never stops",
+      "routes": [
+        "/oracle_rig.html"
+      ],
+      "trigger_steps": [
+        "Click Load report"
+      ],
+      "expected": "The spinner stops and the report shows",
+      "actual": "The spinner and aria-busy stay on indefinitely",
+      "oracle": [
+        "temporal-stuck-loader"
+      ],
+      "flag": "?bugs=TR-01",
+      "source": {
+        "file": "apps/temporal-rig/oracle_rig.html",
+        "line": 71
+      }
+    },
+    {
+      "id": "TR-02",
+      "app": "temporal-rig",
+      "class": "silent-update",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "'Draft saved' is not announced",
+      "routes": [
+        "/oracle_rig.html"
+      ],
+      "trigger_steps": [
+        "Click Save draft"
+      ],
+      "expected": "The message appears in a live region",
+      "actual": "The message appears outside any live region",
+      "oracle": [
+        "temporal-silent-update"
+      ],
+      "flag": "?bugs=TR-02",
+      "source": {
+        "file": "apps/temporal-rig/oracle_rig.html",
+        "line": 77
+      }
+    },
+    {
+      "id": "TR-03",
+      "app": "temporal-rig",
+      "class": "stale-expanded",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "Details panel opens but aria-expanded stays false",
+      "routes": [
+        "/oracle_rig.html"
+      ],
+      "trigger_steps": [
+        "Click Show details"
+      ],
+      "expected": "aria-expanded becomes true",
+      "actual": "aria-expanded stays false while the panel is open",
+      "oracle": [
+        "temporal-stale-expanded"
+      ],
+      "flag": "?bugs=TR-03",
+      "source": {
+        "file": "apps/temporal-rig/oracle_rig.html",
+        "line": 85
+      }
+    },
+    {
+      "id": "TR-04",
+      "app": "temporal-rig",
+      "class": "focus-dialog",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P2",
+      "title": "Settings dialog does not take focus",
+      "routes": [
+        "/oracle_rig.html"
+      ],
+      "trigger_steps": [
+        "Click Open settings"
+      ],
+      "expected": "Focus moves into the dialog",
+      "actual": "Focus stays on the opening button",
+      "oracle": [
+        "temporal-focus-dialog"
+      ],
+      "flag": "?bugs=TR-04",
+      "source": {
+        "file": "apps/temporal-rig/oracle_rig.html",
+        "line": 91
+      }
+    },
+    {
+      "id": "TR-05",
+      "app": "temporal-rig",
+      "class": "focus-menu",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "Actions menu does not take focus",
+      "routes": [
+        "/oracle_rig.html"
+      ],
+      "trigger_steps": [
+        "Click Actions"
+      ],
+      "expected": "Focus moves to the first menu item",
+      "actual": "Focus stays on the menu button",
+      "oracle": [
+        "temporal-focus-menu"
+      ],
+      "flag": "?bugs=TR-05",
+      "source": {
+        "file": "apps/temporal-rig/oracle_rig.html",
+        "line": 103
+      }
+    },
+    {
+      "id": "TR-06",
+      "app": "temporal-rig",
+      "class": "focus-lost",
+      "split": "dev",
+      "layer": "FE",
+      "severity": "P3",
+      "title": "FAQ toggle loses focus",
+      "routes": [
+        "/oracle_rig.html"
+      ],
+      "trigger_steps": [
+        "Click an FAQ question"
+      ],
+      "expected": "Focus stays on the toggle",
+      "actual": "The toggle is re-rendered and focus drops to the page",
+      "oracle": [
+        "temporal-focus-disclosure"
+      ],
+      "flag": "?bugs=TR-06",
+      "source": {
+        "file": "apps/temporal-rig/oracle_rig.html",
+        "line": 110
+      }
+    }
+  ]
+}
