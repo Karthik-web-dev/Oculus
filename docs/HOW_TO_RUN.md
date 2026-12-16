@@ -1,0 +1,454 @@
+# How to run Argus
+
+This guide covers the Python CLI, the offline walking skeleton, and the optional UI.
+
+## Requirements
+
+- Python 3.11 or newer
+- Node.js 22 and pnpm only if you want to run the UI
+- Docker Desktop (or Docker Engine with Compose) only if you want to run the included sample app or full containerized stack
+- A target web app running locally or at an allowlisted URL reachable from your machine for browser runs
+
+You do not need Docker for the offline skeleton. The Python CLI and API need the Python setup below; the Vite UI is optional. The commands below assume PowerShell on Windows and a terminal opened at the repository root.
+
+## Install the Python packages
+
+From the repository root, create and activate a virtual environment, then install the local packages and Chromium browser binary:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -e .\packages\shared
+python -m pip install -e ".\packages\agent[dev]"
+python -m playwright install chromium
+```
+
+On macOS or Linux, activate the environment with `source .venv/bin/activate` and use the same pip commands with forward-slash paths. The `argus` command is installed by the agent package. Keep the virtual environment activated in each terminal where you run it.
+
+The equivalent repository setup shortcut is `make setup`. `make test` runs the Python test suites, and `make lint` runs the Python and UI linters. Pre-commit hooks are configured in `.pre-commit-config.yaml`; after installing `pre-commit`, enable them with `pre-commit install`.
+
+If PowerShell blocks environment activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal, then activate `.venv` again. This changes the policy only for that terminal session.
+
+## Run the offline walking skeleton
+
+The backwards-compatible top-level skeleton exercises all role interfaces with golden fixtures. It does not start a browser or contact a target application:
+
+```sh
+argus --stubs
+```
+
+To exercise role replacement, use the deterministic demo implementations for Explorer and Tester while the other roles use fixtures:
+
+```sh
+argus --stubs --real explorer,tester
+```
+
+These built-in replacements demonstrate the registry and contract boundary; they still delegate to fixture data. The command creates a run under `artifacts/runs/<run_id>/`, including `events.ndjson`, `state.json`, exported tests, and a bug report. From an installed development checkout, `make skeleton` runs the same offline command.
+
+To exercise the LangGraph orchestration with fixtures and optional role swaps, use `argus run --stubs`. This graph mode is also offline and writes a SQLite checkpoint. The bare `argus --stubs` form remains the original walking skeleton.
+
+## Run against a web application
+
+Start your target app, then run Argus with its URL and expected behavior. The live CLI runs the sequential LangGraph pipeline; `--spec` accepts a short description or a Markdown file path:
+
+```sh
+argus run http://localhost:3100 --spec spec.md
+```
+
+The run creates a unique ID and writes events, state, browser evidence, exported tests, reports, and a SQLite graph checkpoint beneath `artifacts/runs/<run_id>/`. If the process is interrupted, resume the same run with:
+
+```sh
+argus resume <run_id>
+```
+
+The live spec parser and ambiguous-step binder use the configured `cheap` model route. Set `ARGUS_MODEL_CHEAP_NAME` and `ARGUS_MODEL_CHEAP_BASE_URL` (and `ARGUS_MODEL_CHEAP_API_KEY` when required by your provider) before a live run. Without a model route, use `argus run --stubs` to exercise the full orchestration offline.
+
+To supply explicit journeys, pass a JSON file containing an array of `TestCase` objects. The checked-in golden cases describe Conduit and are intended for that sample app, so use them with the sample app rather than an unrelated site:
+
+```sh
+argus --url http://localhost:3100 --spec "Users can sign in and create an article" --journeys fixtures/test_cases.json --output artifacts
+```
+
+The original `argus --url ...` syntax remains available as a backwards-compatible shortcut. `argus --help` shows both forms.
+
+The authenticated `POST /runs` API accepts an optional, bounded `profiles` matrix. A profile selects one browser engine and either a validated viewport or a supported Playwright device preset. Profiles run as separate isolated browser contexts with unique test IDs and evidence metadata. Profile matrices require a full scan and are capped at four profiles and 400 expanded cases. Omitting `profiles` preserves the existing single-browser behavior. Example request:
+
+```json
+{
+  "url": "https://example.test",
+  "spec": "Check the sign-in journey",
+  "profiles": [
+    {"id": "desktop", "browser": "chromium", "viewport": {"width": 1440, "height": 900}},
+    {"id": "mobile", "browser": "webkit", "device_preset": "iPhone 13"}
+  ]
+}
+```
+
+### Optional axe-core accessibility audits
+
+By default, live runs use Argus's existing semantic accessibility catalog and do not add WCAG audit cases. To opt in to the bundled axe-core 4.14.1 ruleset for discovered, public routes, set these variables before starting Argus:
+
+```powershell
+$env:ARGUS_ACCESSIBILITY_AUDIT = "1"
+$env:ARGUS_ACCESSIBILITY_AUDIT_MAX_PAGES = "10"
+```
+
+Argus caps the number of routes, skips authenticated, cross-origin, and query-string routes, and stores bounded rule IDs, impact, WCAG tags, sanitized selectors, and route paths. It does not retain page text or form values from axe results. An audit timeout or axe-incomplete result is inconclusive, not a clean result. Findings are emitted through the standard evidence and replay gate. The ruleset is an automated aid and does not certify legal or WCAG conformance. The vendored axe-core asset and its applicable third-party notices are under `packages/agent/src/argus/evidence/vendor/`.
+
+Capture one page and write its ARIA snapshot, typed element catalog, state signature, and compact prompt rendering to JSON with:
+
+```powershell
+argus snapshot http://localhost:3100
+```
+
+The default output is a URL-derived file under `artifacts/snapshots/`. Choose a file and a smaller prompt budget with `--output` and `--max-tokens`:
+
+```powershell
+argus snapshot http://localhost:3100 --output artifacts/snapshots/workbench.json --max-tokens 1200
+```
+
+The runner writes state, events, and browser evidence beneath `artifacts/runs/<run_id>/` by default. It requires the target app to be reachable and Chromium to be installed. For a first manual CLI run, use the included sample app. Make sure Docker Desktop is running:
+
+```powershell
+docker compose up --build sample-app
+```
+
+Then, in a second terminal, activate the Python virtual environment and run the CLI command above against `http://localhost:3100`. Stop the sample app with `Ctrl+C` when finished.
+
+### Testing another website
+
+The CLI can navigate to any HTTP(S) URL. The API used by the frontend has an additional host allowlist, which defaults to `localhost,127.0.0.1`. To let the API open a public website, set `ARGUS_ALLOWED_DOMAINS` in the shell before starting the API. Use exact domains you trust; an entry also allows its subdomains.
+
+PowerShell example:
+
+```powershell
+$env:ARGUS_ALLOWED_DOMAINS = "localhost,127.0.0.1,example.com"
+uvicorn argus.api:app --app-dir packages/agent/src --host 127.0.0.1 --port 8000
+```
+
+macOS/Linux example:
+
+```sh
+ARGUS_ALLOWED_DOMAINS=localhost,127.0.0.1,example.com uvicorn argus.api:app --app-dir packages/agent/src --host 127.0.0.1 --port 8000
+```
+
+With that API running, the frontend can submit `https://example.com`. The CLI does not use this API allowlist; the browser runner itself still has no action guard in this current implementation, so only enter URLs you intend to inspect.
+
+## CLI options
+
+Use `argus --help` for the command list and `argus run --help` for run options:
+
+| Option | Required? | Description |
+|---|---:|---|
+| `URL` / `--url TEXT` | For a live run | Target web application URL. Not required with `--stubs`. |
+| `--spec TEXT` | For a live run | Expected behavior description or path to a Markdown spec file. Not required with `--stubs`. |
+| `--output PATH` | No | Directory for run evidence. Defaults to `artifacts`. |
+| `--journeys PATH` | No | JSON array of explicit `TestCase` objects to execute. |
+| `--stubs` | No | Run against golden fixture data without a browser or network access. |
+| `--real ROLES` | No | With `--stubs`, comma-separated role names to replace, such as `explorer,tester`. The currently registered demo replacements are `explorer` and `tester`. |
+| `--help` | No | Show command help and exit. |
+
+Examples:
+
+```sh
+argus --help
+argus run --help
+argus run --stubs --output artifacts/demo
+argus --stubs --output artifacts/demo
+argus run http://localhost:3100 --spec spec.md --output artifacts/login-run
+argus resume <run_id> --output artifacts/login-run
+```
+
+## Verify a bug's repro test
+
+Every reported bug ships with a Playwright test at `artifacts/runs/<run_id>/tests/repro/<bug_id>.spec.ts`. The test asserts that the buggy symptom is absent, so it **fails while the bug exists and passes once it is fixed**. `argus verify` re-runs that test against a target URL:
+
+```sh
+argus verify SH-03 --url http://localhost:3101
+argus verify SH-03 --url http://localhost:3101 --run-id <run_id> --output artifacts
+argus verify SH-03 --url http://localhost:3101 --dir path/to/exported-suite
+```
+
+| Option | Required? | Description |
+|---|---:|---|
+| `BUG_ID` | Yes | Bug ID whose repro should be re-run. |
+| `--url TEXT` | Yes | Target application URL (`http://` or `https://`). |
+| `--run-id TEXT` | No | Run that holds the repro. Without it, every run under `--output` is searched; an ambiguous match is an error. |
+| `--output PATH` | No | Directory containing the run artifacts. Defaults to `artifacts`. |
+| `--dir PATH` | No | An exported Playwright project containing `tests/repro`, instead of a run. |
+| `--timeout INT` | No | Seconds to allow the repro to run. Defaults to 120. |
+| `--install` | No | Run `npm install` first when `@playwright/test` is missing from the project. |
+
+The command prints one result and sets the exit code, so it can be used in scripts and CI:
+
+| Result | Exit code | Meaning |
+|---|---:|---|
+| `PASS` | 0 | The repro passed: the bug is no longer reproducible on the target. |
+| `FAIL` | 1 | A test failed: the bug is still present. |
+| `ERROR` | 2 | The check could not run (no Node.js, no repro file, missing dependencies, unreachable target, timeout, or a browser problem). The bug state is unknown. |
+
+`ERROR` is kept separate from `FAIL` so that a stopped server or a missing browser is never mistaken for a bug that is still present.
+
+Requirements: Node.js with `npx`, `@playwright/test` installed in the exported project (`npm install` there, or pass `--install`), and a Playwright browser matching that package version. Pin `@playwright/test` to the Python Playwright version (for example `npm install --save-exact @playwright/test@1.63.0`) if `npm install` pulls a newer release that needs a different browser build.
+
+Red-to-green demo with the demo shop:
+
+```sh
+BUGS=SH-03 PORT=3101 python apps/demo-shop/app.py   # terminal 1: bug enabled
+argus verify SH-03 --url http://localhost:3101       # FAIL, exit 1
+BUGS=none PORT=3101 python apps/demo-shop/app.py     # restart clean
+argus verify SH-03 --url http://localhost:3101       # PASS, exit 0
+```
+
+## Run the frontend and backend API
+
+The frontend form sends runs to the Python API at `http://localhost:8000`. First complete the Python setup above. Install Node.js 22, then enable Corepack (which supplies the repository-pinned pnpm version) if pnpm is not already available:
+
+```powershell
+corepack enable
+```
+
+Open two terminals from the repository root. Activate `.venv` in the API terminal; the UI terminal does not need Python.
+
+Terminal 1 — API:
+
+```powershell
+uvicorn argus.api:app --app-dir packages/agent/src --host 127.0.0.1 --port 8000
+```
+
+Terminal 2 — Vite frontend:
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Open `http://localhost:5173/dashboard`, enter the API token when prompted, then press **New run**. Vite proxies `/api` to the local API so the browser can use a same-origin HttpOnly session. `VITE_ARGUS_API_URL` can override the proxy path for deployments that provide their own same-origin route. The API rejects hosts outside `ARGUS_ALLOWED_DOMAINS` with HTTP 400.
+
+## Connect an MCP client
+
+Argus provides a local MCP server over `stdio`. The MCP host launches this process, and the process calls the running Argus API. It supports health checks, registered applications and deployments, recent runs, run details, report summaries, starting a run for a registered deployment, and cancelling a run. Starting or cancelling a run changes state, so only invoke those tools when the user requested the operation.
+
+Install the agent package and its dependencies in the repository environment, then configure the MCP host to launch `argus mcp serve`. For example, a Claude Desktop-style JSON configuration is:
+
+```json
+{
+  "mcpServers": {
+    "argus": {
+      "command": "E:\\path\\to\\Argus-Autonomous-QA-Agent\\.venv\\Scripts\\argus.exe",
+      "args": ["mcp", "serve"],
+      "env": {
+        "ARGUS_MCP_API_URL": "http://127.0.0.1:8000",
+        "ARGUS_API_TOKEN": "replace-with-the-same-token-used-by-the-Argus-API"
+      }
+    }
+  }
+}
+```
+
+Replace the project path with the checkout location. If development mode has no `ARGUS_API_TOKEN`, the MCP process follows the API's existing development authentication behavior. In production, set the same high-entropy API token in the MCP host configuration and the Argus API environment. Do not commit that value to the repository. The current MCP transport is local `stdio`; a remote Streamable HTTP MCP endpoint is not configured. MCP callers inherit Argus's shared API-token permissions.
+
+For a quick launch from a terminal, set `ARGUS_MCP_API_URL` and `ARGUS_API_TOKEN` in the environment, then run:
+
+```powershell
+argus mcp serve
+```
+
+The command waits for protocol messages on standard input and writes MCP responses on standard output. Use `argus mcp serve` as the command and pass each argument separately in the MCP host configuration.
+
+For the included sample app, start `docker compose up --build sample-app` in a third terminal first. The default API allowlist already permits `localhost`, so the form can submit `http://localhost:3100`. For a public website, set `ARGUS_ALLOWED_DOMAINS` in the API terminal as shown above before starting Uvicorn.
+
+The landing page is at `/` and the dashboard, which starts and shows real runs, at `/dashboard`. `/replay` shows saved sample data and needs no API. You can instead start the sample app, API, and UI with `docker compose up --build`, then open `http://localhost:3000`; Nginx proxies browser API and WebSocket requests to the agent.
+
+### Run API endpoints
+
+The API starts runs asynchronously and stores application and run history in `artifacts/platform.sqlite3` when `ARGUS_DATABASE_URL` is blank. Detailed state, events, and evidence remain under `artifacts/runs/<run_id>/`. FastAPI serves its OpenAPI page at `http://localhost:8000/docs`.
+
+`/health` is a liveness check. `/ready` also checks the configured database connection and artifact directory. Compose waits for PostgreSQL migrations and agent readiness before marking the UI service ready.
+
+For a shared PostgreSQL deployment, set `ARGUS_DATABASE_URL` in the repository-root `.env`, for example `postgresql+psycopg://argus:change-me@localhost:5432/argus`, and apply migrations before starting the API:
+
+```powershell
+alembic -c alembic.ini upgrade head
+```
+
+Docker Compose starts PostgreSQL and applies migrations in the agent container. Local SQLite tables are initialized automatically. Alembic migrations are forward-only because application and bug history can reference retained QA evidence.
+
+### PostgreSQL backup and restore check
+
+Install PostgreSQL client tools (`pg_dump`, `pg_restore`) and set `ARGUS_DATABASE_URL` in the process environment. Avoid putting the connection URL directly in shell history. The backup script passes connection fields to libpq through environment variables, does not print the URL, and creates a custom-format dump using a temporary file followed by atomic publication. Existing backup files are preserved unless `--force` is supplied.
+
+```powershell
+$env:ARGUS_DATABASE_URL = 'postgresql+psycopg://argus:...@db-host:5432/argus?sslmode=require'
+python scripts/postgres_backup.py --output backups/argus-2026-12-16.dump
+# To intentionally replace that exact backup file
+python scripts/postgres_backup.py --output backups/argus-2026-12-16.dump --force
+```
+
+The restore check populates an existing, empty disposable database. Provision it using your database administrator's normal process. Its name must begin with `argus_restore_check_`; the command also requires `--confirm-disposable`. It verifies the target has no public tables, validates the custom dump, restores in one transaction without `--clean`, `--create`, or a database drop, applies pending Alembic migrations to the disposable copy, then checks the Argus core tables and migration version. Use a fresh disposable database for every check. A failed migration may leave the disposable database partially upgraded, so discard and reprovision that test database before another attempt.
+
+```powershell
+$env:ARGUS_DATABASE_URL = 'postgresql+psycopg://argus:...@db-host:5432/argus?sslmode=require'
+python scripts/postgres_restore_check.py backups/argus-2026-12-16.dump `
+  --database argus_restore_check_20261216 --confirm-disposable
+```
+
+The operator owns backup frequency, retention, off-site copies, encryption at rest, access control, and periodic restore drills. These scripts cover PostgreSQL only. Back up the artifact volume separately because screenshots, traces, reports, and per-run checkpoints are stored outside PostgreSQL. A successful restore check proves the archive can be read and restored into that test database. It does not prove artifact recovery or a complete disaster-recovery procedure.
+
+For a local fixture run, start the API as above and submit:
+
+```powershell
+curl.exe -X POST http://localhost:8000/runs?mode=fixture `
+  -H "Content-Type: application/json" `
+  -d '{"url":"http://localhost:3100","spec":"Exercise the sample app"}'
+```
+
+For a real browser run, omit `mode=fixture` and use the target URL and behavior in the JSON body. The response contains a `run_id` and `events_url`. Read the live event stream, list previous runs, and inspect one run with:
+
+```powershell
+curl.exe -N http://localhost:8000/runs/<run_id>/events
+curl.exe http://localhost:8000/runs
+curl.exe http://localhost:8000/runs/<run_id>
+```
+
+Applications can be registered and listed through `/applications`. A run linked to a registered application must remain within its authorized origin and base path. Send `application_id` to associate its runs, bugs, and surface history. Requests without one are grouped under an automatically created application for the target URL. To request incremental analysis, include `"scan_mode":"incremental"` in a real run request. It reports surface changes and selection reasons while running every case until dependency mapping and deployment impact signals are reliable. Full scan is the default.
+
+Completed live application runs save immutable test-plan snapshots in PostgreSQL. Inspect the paginated metadata history at `/applications/{application_id}/test-plans` or the newest entry at `/applications/{application_id}/test-plans/latest`. These endpoints omit case bodies. Redis caches eligible plans by application, revision, deployment, and request spec. Argus confirms the parsed spec and fresh surface fingerprint after exploration before reusing a cached plan. Redis loss falls through to PostgreSQL, stale plans regenerate through the graph, and reused plans are rebound and executed. Plans with incomplete surface capture or dependency mapping remain in history but are not eligible for reuse.
+
+Recurring schedules can be listed and created with `/schedules`. Use `PATCH /schedules/{schedule_id}` to change `interval_seconds` or `timezone`, set `enabled` to `false` to pause, or set it to `true` to resume. A resumed schedule's next tick is set one full interval ahead, so downtime does not cause a burst of immediate runs.
+
+SSE event IDs are increasing sequence numbers. To resume after event 24, reconnect with `curl.exe -N -H "Last-Event-ID: 24" http://localhost:8000/runs/<run_id>/events`; the stream starts with event 25. Run details list artifact URLs, which can be fetched directly, for example `/runs/<run_id>/artifacts/reports/bug_reports.json`.
+
+For real Chromium runs, the UI shows a live browser panel after submission. The API captures 720p-or-smaller JPEG frames through CDP and streams them over the run's WebSocket endpoint (`/runs/<run_id>/screencast`). The frontend canvas and cursor overlay are outside the target page; action cues include their locator bounds and rationale. The `/replay` route uses a static browser-frame fixture with the recorded event stream and does not browse a site.
+
+Set `ARGUS_API_TOKEN` in the API process environment. Direct API clients can use `Authorization: Bearer <token>`. The browser asks for the token once and exchanges it for a 15-minute, signed, HttpOnly cookie with `SameSite=Strict`; it does not store the raw token or embed it in the UI bundle. Cookie-authenticated API requests include a CSRF marker header, and the screencast WebSocket checks the same-origin host before accepting the cookie. `/health` remains public. Local development defaults to `ARGUS_DEPLOYMENT_MODE=development`, where an unset API token keeps the existing open local workflow. Set `ARGUS_DEPLOYMENT_MODE=production` for deployment. Production startup requires an API token, PostgreSQL `ARGUS_DATABASE_URL`, and `ARGUS_ALLOW_PRIVATE_TARGETS=0`. Compose-published service ports are bound to loopback for local use.
+
+Production API tokens must contain at least 32 characters because the token also derives the browser-session signing key. Generate a random token with a password manager or cryptographic generator.
+
+## Signed deployment webhooks
+
+Set `ARGUS_DEPLOYMENT_WEBHOOK_SECRET` to a high-entropy secret in the API process and configure the sender with the same value. `ARGUS_DEPLOYMENT_WEBHOOK_SKEW_SECONDS` defaults to 300 seconds and can be set from 1 to 3600. Send a JSON body matching `DeploymentWebhookRequest` to `POST /webhooks/deployments`, with `X-Argus-Timestamp` set to Unix seconds and `X-Argus-Signature` set to `sha256=<hex HMAC-SHA256>`. Sign the exact raw request bytes using `timestamp + b'.' + body`. The request body is limited to 32 KiB. Duplicate deliveries of the same application deployment key enqueue the same logical run.
+
+## Demo without internet (recorded runs)
+
+A recorded run is a full run on one of our apps. The browser, tests, Evidence Gate and reports are
+live; only the model's answers come from a file in `fixtures/replays/`. It needs no API keys, tokens
+or internet, and it is labelled "Recorded model responses" in the dashboard and the report.
+
+**Before the demo**, with internet and your model keys set, record the app once and check it:
+
+```powershell
+argus replay record demo-shop
+argus replay check demo-shop
+```
+
+Recording is a real run, so it uses tokens. It starts the app itself, so stop any copy that is already
+running. The apps are listed in `fixtures/replays/apps.json`: `demo-shop`, `demo-helpdesk`,
+`sample-realworld`, `temporal-rig` and `juice-shop`. Juice Shop is the exception: start it yourself
+with Docker first, and pull its image while you still have internet. Commit the new JSON file.
+
+**At the demo:**
+
+1. Start the app: `argus replay serve demo-shop`
+2. Start the API and the dashboard as described above.
+3. In the dashboard, choose **Recorded runs** in the side bar, then **Play**.
+
+If the app isn't running, or runs with other planted bugs, the dashboard says so and shows the command.
+`argus replay play demo-shop` does the same run from the command line; `--speed 0` skips the waits.
+
+**After changing a prompt, model call, check or app**, run `argus replay check`. It lists the answers
+that are missing or no longer used and the bugs that are no longer reported, and exits with 1 if an
+answer is missing. A recorded run never asks a real model: a missing answer makes that agent use its
+fallback. `argus replay record demo-shop --missing` asks the model only for what is missing.
+
+## Run checks
+
+```sh
+make skeleton       # offline walking-skeleton smoke run
+make check-schemas  # verify generated contract schemas and UI types are current
+```
+
+To run the Python test suite from the repository root:
+
+```sh
+python -m pytest packages/shared/tests packages/agent/tests
+```
+
+## Red Team review (C-07)
+
+Every accepted finding is attacked before it is reported. The Red Team (`argus.agents.red_team`) does two things:
+
+1. **Spec re-check** – a different model (`strong_alt` tier) sees only the spec claim and the evidence bundle (never Explorer reasoning, the oracle verdict or gate counts) and answers `violation`, `no_violation` or `unclear`.
+2. **Variation replays** – five replays through `argus.replay` varying browser, viewport, cleared session and alternate path; at least 4/5 usable replays must reproduce it.
+
+Verdicts: `CONFIRMED`, `REFUTED`, `INCONCLUSIVE`. Anything that stops the review (no model configured, budget, replay failure) is `INCONCLUSIVE`, never `CONFIRMED`. Low-confidence (<0.7) temporal findings are only reported when `CONFIRMED`.
+
+Configure the model with `ARGUS_MODEL_STRONG_ALT_*`; it must differ from the Explorer's (`cheap`) model or startup fails with `ModelConfigurationError`.
+
+## Live page mirror and replays (C-08)
+
+Every test case is recorded at DOM level with [rrweb](https://github.com/rrweb-io/rrweb) (the recorder is vendored in `packages/agent/src/argus/evidence/vendor/`).
+
+- **Live:** while a run is going, the dashboard's browser panel mirrors the focused case's page about 1 second behind the real browser. With parallel workers (`ARGUS_TEST_CONCURRENCY`), the other running cases appear as tiles under the panel, one colour per worker; click a tile to bring it into focus. If a page cannot be recorded (a strict CSP, say), the panel falls back to the screencast and says so.
+- **After the run:** each bug card has a **Watch it happen** tab that opens the case's replay a couple of seconds before the step where the bug appeared. The player has play/pause, a scrubber with step markers, 1×, 1.5× and 2× speed, and skip-idle.
+- **Files:** one gzipped replay per case at `artifacts/runs/<run>/replays/<case>.json.gz`, served by `GET /runs/{id}/replays/{case}.json.gz`. A recording that reaches `ARGUS_REPLAY_MAX_MB` (default 5) stops cleanly and is marked `truncated`.
+- **Privacy:** password inputs are masked in the page by rrweb, and every event passes through the same redactor as the rest of the evidence (typed secrets, tokens), so neither reaches the file.
+- **Not evidence:** the replay is a viewing aid. The official evidence is still the screenshots, network and console logs and the Playwright trace; reproduction is still proven by the evidence gate and the repro test.
+
+Turn recording off with `ARGUS_REPLAY_ENABLED=0`. Only the tester records: evidence-gate and Red Team replays of a case never overwrite its replay.
+
+To check the recorder's cost and that it does not change what Argus finds:
+
+```sh
+python benchmarks/scripts/replay_overhead.py --app demo-shop --flags DEMO
+```
+
+## Visual baselines (D8.3)
+
+Argus exposes an operator-driven API for storing and comparing viewport PNGs. Create a baseline only from an authorized deployment with synthetic or otherwise sanitized page data. The image itself is retained in the artifact volume, so avoid screenshots that contain credentials or personal information.
+
+`POST /visual-baselines` creates an immutable baseline. Supply the `identity` object with application/deployment IDs, a path-only `route`, a stable `state_key`, profile ID, browser engine/version, viewport, and optional device, locale, timezone, color scheme, animation policy, and full-page capture mode. Supply `screenshot_png_base64` with the PNG bytes encoded as base64. A duplicate identity returns HTTP 409. To intentionally establish a new baseline, use a new deployment/state identity or delete the old baseline with `DELETE /visual-baselines/{baseline_id}` before creating it again.
+
+`POST /visual-baselines/compare` accepts the same identity and a candidate image. Its optional `threshold` is the maximum changed-pixel ratio accepted as `MATCH`, from 0 through 0.25, default 0.001. It returns `DIFF` with the changed-pixel ratio, bounds, and candidate ID when the ratio exceeds the threshold. `GET /visual-candidates/{candidate_id}/diff` retrieves the diff PNG. Delete it after review with `DELETE /visual-candidates/{candidate_id}/diff`. Missing baselines, corrupted data, dimension drift, and any identity/environment drift return `INELIGIBLE`. These responses are visual candidates and do not create findings or alter bug status.
+
+Images must be PNG, no larger than 10 MiB, 3840×2160, or 8.3 megapixels. Query strings and fragments are rejected from route identity. Baseline manifests store the identity digest and browser/profile/viewport metadata, not raw route, application, or deployment identifiers. Authenticate these endpoints with the normal API bearer token in production.
+
+The separate VLM inspection endpoint is disabled by default. Set `ARGUS_VISUAL_INSPECTION=1` and configure `ARGUS_MODEL_VLM_BASE_URL`, `ARGUS_MODEL_VLM_NAME`, and, when required by the provider, `ARGUS_MODEL_VLM_API_KEY`. `POST /visual-inspections` accepts at most a 2 MiB sanitized PNG and only the `canvas`, `video`, or `cross_origin_frame` surface types. It makes one `vlm` call with a 20-second timeout, one-call budget, and 512-token output cap, and returns a labelled `hypothesis` with provider/model, profile identity digest, confidence, supporting/contradicting observations, token use, and estimated cost when provider usage is available. It is never a Finding and cannot alter bug status. The image is sent to the configured VLM provider, so enable this only when the target data is approved for that provider. Local SigLIP/local VLM tiers and automatic run-time routing are not included.
+
+## Adaptive route cases (D8.5)
+
+Adaptive augmentation is off by default. Set `ARGUS_ADAPTIVE_CASES=1` to allow one post-pass planning call on the existing `cheap` model tier. Argus proposes at most three read-only text assertions for captured, unauthenticated same-origin routes without a passing test. The model receives opaque route IDs and failed action names, not raw route paths or page content. Generated cases can only navigate to crawler-discovered routes and assert visible text. They run through the existing action guard, cancellation checks, browser budgets, oracle, evidence gate, and reporter. The original planned test cache is not modified. The call is skipped when there are no eligible routes, the model fails, or the call/token budget is exhausted. `ARGUS_ADAPTIVE_MAX_CASES` can lower the default cap of three, and values above three are clamped.
+
+## Named authentication roles (D8.6)
+
+The run API accepts up to four `auth_roles`. Each role names credential references and explicit login selectors. Store secret values in the agent runtime environment as `ARGUS_CREDENTIAL_<NAME>` or in `ARGUS_CREDENTIALS_JSON`. For example, configure `ARGUS_CREDENTIAL_viewer_user` and `ARGUS_CREDENTIAL_viewer_password`, then send role entries with `username_credential: "viewer_user"` and `password_credential: "viewer_password"`. The request contains references, never credential values. Each role authenticates in a disposable context, and the session state stays in memory for its role-scoped tests. Browser storage state is not written to run artifacts, graph snapshots are scrubbed for known credential values, and role-scoped screenshots and live replays are disabled to avoid capturing credentials. Missing credentials or a failed login make only that role's test results inconclusive. Role runs cannot be combined with browser profile matrices or incremental scans yet.
+
+## Authorized fault profiles (D8.7)
+
+Fault injection is opt-in per run with `fault_profiles` set to `offline`, `3g`, and/or `race`. These fixed profiles authorize only the existing offline-feedback and slow-network checks, bounded `set_offline=true|false` and Chromium-only `throttle_network=3g` steps, and the deterministic double-submit schedule. Other values are rejected. A `race` profile also requires `fault_disposable_state: true` in the run request to attest that the target test data is disposable. The safety guard allows at most 20 fault actions in a run and each active network-fault window is limited to 30 seconds. Every case uses an isolated browser context that is closed during teardown, including when a run is stopped. Fault profiles apply only to the registered, authorized run target and do not expose arbitrary network interception.
+
+## Evidence-labelled cause hypotheses (D8.8)
+
+Accepted bug reports include a separate causal hypothesis with its confidence and supporting or contradicting evidence references. It remains a hypothesis and does not create findings or change bug lifecycle state. Source locations are added only when the run request includes a `source_map_manifest` whose `deployment_id` and `source_revision` exactly match the registered deployment. The manifest contains pre-resolved generated-to-source line entries with relative paths. Stale, mismatched, ambiguous, or absent mappings produce no source location. Limit manifests to 5,000 entries and do not include source contents or secrets.
+
+## Jira Cloud issue synchronization
+
+Set `ARGUS_JIRA_BASE_URL` to `https://<site>.atlassian.net`, then provide `ARGUS_JIRA_EMAIL`, `ARGUS_JIRA_API_TOKEN`, and `ARGUS_JIRA_PROJECT_KEY`. `ARGUS_JIRA_ISSUE_TYPE` defaults to `Bug`. Keep the API token in the agent runtime environment or deployment secret store. Do not put it in UI configuration, logs, or checked-in environment files.
+
+Configuration changes take effect after the agent restarts. Jira sync is queued for bug lifecycle events recorded while Jira is enabled. Enabling Jira does not backfill bugs detected earlier.
+
+The configured Jira user needs permission to browse and create issues in the selected project and edit the created issues. Argus uses Jira Cloud REST API v3 Basic authentication and enhanced JQL search for create reconciliation. Jira issue create/edit uses ADF for descriptions. Argus does not perform workflow transitions. `GET /integrations/jira` and the Applications screen expose sync health and linked issue keys.
+
+The outbox retries transient HTTP failures up to its configured attempt limit and honors Jira `Retry-After` for HTTP 429. An uncertain create result is reconciled by the stable `argus-bug-<id>` label before another create can occur. If Jira cannot confirm whether an issue exists, the mapping remains in an uncertain state and retries reconciliation. When attempts are exhausted, the failed outbox job and mapping error remain visible for operator review. An operator may need to inspect Jira and resolve a persistent permission or indexing problem. Evidence files, evidence paths, and raw test output are excluded from Jira descriptions.
+
+## Jira and Linear fix-verification webhooks
+
+Set `ARGUS_JIRA_WEBHOOK_SECRET` and/or `ARGUS_LINEAR_WEBHOOK_SECRET` in the agent runtime environment and restart the service. Configure Jira Cloud to send issue-updated webhooks to `https://<argus-host>/webhooks/jira/issues` with the same webhook secret. Configure a Linear Issue update webhook to `https://<argus-host>/webhooks/linear/issues` with the same secret. Both endpoints verify the provider's HMAC signature over the exact raw request body. Jira uses `X-Hub-Signature`; Linear uses `Linear-Signature` and `Linear-Delivery`. The webhook endpoints do not use the browser/API bearer token, but requests without a valid signature are rejected.
+
+Only a recognized resolved/done status transition for an issue already mapped to an Argus bug is queued. Unmapped, non-resolution, and ineligible events are acknowledged and ignored. Invalid or stale signed events are rejected. Accepted delivery IDs and payload hashes are persisted before returning `202`, so provider retries cannot create duplicate verification jobs. The durable worker replays the latest saved bug reproduction against the deployment recorded at enqueue time. Verification results follow the normal evidence rules and never resolve a bug merely because a tracker reports it closed. Keep the webhook URL reachable only from the intended providers where deployment networking allows it, and use a distinct high-entropy secret per provider.
+
+`GET /integrations/{slack|jira|linear}` requires API authentication and exposes delivery counts and safe recent error text. The Applications dashboard provides a retry button for failed rows. The retry endpoint only queues a failed row. It does not deliver synchronously or expose provider payloads. Repeated retry requests while a row is queued/running are rejected.
+
+## Linear issue synchronization
+
+Set `ARGUS_LINEAR_API_KEY` and the target team's UUID in `ARGUS_LINEAR_TEAM_ID`. Keep both values in the runtime environment or deployment secret store. The integration uses Linear's fixed HTTPS GraphQL endpoint and creates/updates mapped issues through a transactional outbox. Argus severity maps to Linear's native priority scale, and the current Argus state is included in the issue description. Argus does not attempt Linear workflow-state transitions because teams may use different workflow states. An Argus marker in the issue description is used to reconcile an uncertain create outcome before another create can be attempted. `GET /integrations/linear` and the Applications screen report delivery health and linked issue keys without returning credentials. Configure an Issue update webhook separately if automatic fix verification is desired.

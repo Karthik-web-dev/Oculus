@@ -1,0 +1,40 @@
+# Project progress
+
+This is a concise handoff snapshot. The chronological record and exact test history are maintained in [`docs/implementation-progress.md`](../docs/implementation-progress.md).
+
+## Current implementation
+
+The repository includes the Argus agent API and dashboard, PostgreSQL persistence and Alembic migrations, durable run and integration workers, incremental selection, Slack/Jira/Linear integrations, PostgreSQL backup and restore-check scripts, MCP stdio support, run profiles, accessibility checks, visual-baseline and hosted-visual inspection APIs, adaptive case augmentation, role-aware workflows, bounded fault campaigns, and evidence-labelled cause hypotheses.
+
+## Recent D8.6–D8.8 verification
+
+- Role, hypothesis, deployment, and graph tests passed with 27 passed and 1 browser-profile case deselected.
+- Safety tests passed with 100 passed and 4 browser-launch cases deselected.
+- API tests passed with 32 passed and 1 browser-backed run deselected.
+- UI tests passed with 18 passed. TypeScript checking and a Vite production build passed.
+- Schema generation check, Python compileall, focused Ruff import/undefined-name checks, and `git diff --check` passed.
+
+The current Windows session could not launch local Chromium because its Playwright binary is missing. Docker engine access was denied in this session. Earlier PostgreSQL migration and backup/restore drills are recorded in the main progress document.
+
+## CI Ruff follow-up — 2026-12-16
+
+The first Actions run on Oculus stopped at Ruff before tests or schema checks ran. Ruff reported a missing `json` import in adaptive planning and flagged a broad exception handler that deliberately records an infrastructure failure as an inconclusive verification result. The import is now present, and the intentional exception boundary has a narrow Ruff suppression with its safety rationale. The complete backend Ruff command passed locally. Adaptive, verification lifecycle, and verification API tests passed (11 passed plus 1 API case). Contract schema check and Python compileall passed. A fresh GitHub Actions run is still needed to verify the hosted CI result.
+
+The first hosted rerun fixed lint and UI checks, then exposed 56 backend test failures. The main clusters were loopback test targets blocked by target policy, absent authorization for tests that intentionally inject network faults, missing audit records for target-policy rejections, and a concurrent visual-baseline publication race on POSIX. Browser-based failures were also reviewed against the exact hosted logs. These fixes are in the local follow-up batch. Ruff passes locally, 20 live-playbook and visual-baseline tests pass, and the targeted red-team and safety tests pass. The available Windows environment has no Playwright Chromium executable, so browser-backed checks remain for hosted CI.
+
+The next hosted run passed UI build, lint, tests, Python compileall, Ruff, and smoke checks. Its backend test command reached 89% and was canceled at the configured 40-minute job limit. Two safety-test failures appeared without their end-of-suite tracebacks. The CI agent timeout is now 60 minutes to allow a complete diagnostic run.
+
+The completed run then finished in 36 minutes 49 seconds with 1,157 passed, 4 skipped, and two failures. Both failures were log-capture assertions in `test_safety.py` after shared logging state changes from preceding tests. The assertions now use a fixture that temporarily enables the relevant logger and restores the prior global logging state afterward. Both tests pass locally. Hosted verification is pending.
+
+Hosted CI for commit `436228d` is green. Backend tests passed (1,159 passed, 4 skipped), schema checks passed, and the UI build/lint/tests and skeleton smoke job passed.
+
+## Clean Git import — 2026-12-17
+
+- Reinitialized the local repository after confirming the working tree was clean and the recreated Oculus remote was empty. The local Git identity is `EmberFalls <aaryan.patil.professional@gmail.com>`.
+- Added a 14-commit phased import plan and an upstream attribution note. All new commits use only the account above, with no co-author trailers. The original source history included other contributors and is documented in `UPSTREAM_ATTRIBUTION.md`.
+- The ignore rules keep `.env`, caches, and build output out of commits. Generated Python `egg-info` metadata was caught during staging and excluded. The localhost-only demo TLS key is kept with the sample app.
+- Next steps are to commit remaining docs and CI files, audit the full tree and commit metadata, push `main`, then stop Argus project services as requested.
+
+## Release status
+
+Core implementation is substantial, but the repository is not certified by a complete, clean multi-browser and live-provider release matrix. Remaining work is listed in [IMPLEMENTATION_LEFT.md](IMPLEMENTATION_LEFT.md). Do not treat mocked provider tests as live acceptance or offline benchmark harness tests as measured model savings.
