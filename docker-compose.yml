@@ -1,0 +1,97 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: argus
+      POSTGRES_USER: argus
+      POSTGRES_PASSWORD: ${ARGUS_POSTGRES_PASSWORD:-argus-local-only}
+    ports:
+      - "127.0.0.1:${ARGUS_COMPOSE_POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - argus-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U argus -d argus"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  sample-app:
+    build:
+      context: ./apps/sample-realworld
+    ports:
+      - "127.0.0.1:3100:3100"
+    environment:
+      BUGS: ${BUGS:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3100/api/health')"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  temporal-rig:
+    build:
+      context: ./apps/temporal-rig
+    ports:
+      - "127.0.0.1:3200:3200"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3200/api/health')"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  ui:
+    build:
+      context: .
+      dockerfile: packages/ui/Dockerfile
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      agent:
+        condition: service_healthy
+  agent:
+    build:
+      context: .
+      dockerfile: packages/agent/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      ARGUS_ARTIFACT_DIR: /data/artifacts
+      ARGUS_DEPLOYMENT_MODE: ${ARGUS_DEPLOYMENT_MODE:-development}
+      ARGUS_DATABASE_URL: postgresql+psycopg://argus:${ARGUS_POSTGRES_PASSWORD:-argus-local-only}@postgres:5432/argus
+      ARGUS_API_TOKEN: ${ARGUS_API_TOKEN:-}
+      ARGUS_ALLOWED_DOMAINS: ${ARGUS_ALLOWED_DOMAINS:-localhost,127.0.0.1,sample-app,temporal-rig}
+      ARGUS_ALLOW_PRIVATE_TARGETS: ${ARGUS_ALLOW_PRIVATE_TARGETS:-1}
+      ARGUS_REDIS_URL: redis://redis:6379/0
+      ARGUS_CACHE_NAMESPACE: ${ARGUS_CACHE_NAMESPACE:-argus}
+      ARGUS_CACHE_SCHEMA_VERSION: ${ARGUS_CACHE_SCHEMA_VERSION:-1}
+      ARGUS_CACHE_TTL_SECONDS: ${ARGUS_CACHE_TTL_SECONDS:-300}
+      ARGUS_SLACK_WEBHOOK_URL: ${ARGUS_SLACK_WEBHOOK_URL:-}
+      ARGUS_JIRA_BASE_URL: ${ARGUS_JIRA_BASE_URL:-}
+      ARGUS_JIRA_EMAIL: ${ARGUS_JIRA_EMAIL:-}
+      ARGUS_JIRA_API_TOKEN: ${ARGUS_JIRA_API_TOKEN:-}
+      ARGUS_JIRA_PROJECT_KEY: ${ARGUS_JIRA_PROJECT_KEY:-}
+      ARGUS_JIRA_ISSUE_TYPE: ${ARGUS_JIRA_ISSUE_TYPE:-Bug}
+      ARGUS_JIRA_WEBHOOK_SECRET: ${ARGUS_JIRA_WEBHOOK_SECRET:-}
+      ARGUS_LINEAR_API_KEY: ${ARGUS_LINEAR_API_KEY:-}
+      ARGUS_LINEAR_TEAM_ID: ${ARGUS_LINEAR_TEAM_ID:-}
+      ARGUS_LINEAR_WEBHOOK_SECRET: ${ARGUS_LINEAR_WEBHOOK_SECRET:-}
+    volumes:
+      - argus-artifacts:/data/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+volumes:
+  argus-artifacts:
+  argus-postgres:
