@@ -33,7 +33,8 @@ Hosted CI for commit `436228d` is green. Backend tests passed (1,159 passed, 4 s
 - Reinitialized the local repository after confirming the working tree was clean and the recreated Oculus remote was empty. The local Git identity is `EmberFalls <aaryan.patil.professional@gmail.com>`.
 - Added a 14-commit phased import plan and an upstream attribution note. All new commits use only the account above, with no co-author trailers. The original source history included other contributors and is documented in `UPSTREAM_ATTRIBUTION.md`.
 - The ignore rules keep `.env`, caches, and build output out of commits. Generated Python `egg-info` metadata was caught during staging and excluded. The localhost-only demo TLS key is kept with the sample app.
-- Next steps are to commit remaining docs and CI files, audit the full tree and commit metadata, push `main`, then stop Argus project services as requested.
+- The full tree and commit metadata were audited, and `main` was pushed to `https://github.com/EmberFalls/Oculus`. The pushed history contains 14 phased commits authored and committed by `EmberFalls <aaryan.patil.professional@gmail.com>`.
+- The repository's Docker Compose project has been shut down. Containers and its Compose network were removed, while persistent volumes were retained. A process scan found no remaining process whose command line references this repository.
 
 ## Release status
 
