@@ -1,0 +1,49 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "application_id": {
+      "title": "Application Id",
+      "type": "string"
+    },
+    "interval_seconds": {
+      "maximum": 2592000,
+      "minimum": 60,
+      "title": "Interval Seconds",
+      "type": "integer"
+    },
+    "timezone": {
+      "title": "Timezone",
+      "type": "string"
+    },
+    "enabled": {
+      "title": "Enabled",
+      "type": "boolean"
+    },
+    "next_run_at": {
+      "format": "date-time",
+      "title": "Next Run At",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "application_id",
+    "interval_seconds",
+    "timezone",
+    "enabled",
+    "next_run_at",
+    "created_at"
+  ],
+  "title": "ScheduleSummary",
+  "type": "object"
+}

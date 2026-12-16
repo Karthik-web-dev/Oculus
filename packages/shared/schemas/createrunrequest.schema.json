@@ -1,0 +1,313 @@
+{
+  "$defs": {
+    "AuthRole": {
+      "additionalProperties": false,
+      "description": "A named login flow. Credentials are references resolved only at runtime.",
+      "properties": {
+        "id": {
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "username_credential": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Username Credential",
+          "type": "string"
+        },
+        "password_credential": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Password Credential",
+          "type": "string"
+        },
+        "username_locator": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Username Locator",
+          "type": "string"
+        },
+        "password_locator": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Password Locator",
+          "type": "string"
+        },
+        "submit_locator": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Submit Locator",
+          "type": "string"
+        },
+        "authenticated_locator": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Authenticated Locator",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "username_credential",
+        "password_credential",
+        "username_locator",
+        "password_locator",
+        "submit_locator",
+        "authenticated_locator"
+      ],
+      "title": "AuthRole",
+      "type": "object"
+    },
+    "RunProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "browser": {
+          "enum": [
+            "chromium",
+            "firefox",
+            "webkit"
+          ],
+          "title": "Browser",
+          "type": "string"
+        },
+        "viewport": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Viewport"
+        },
+        "device_preset": {
+          "anyOf": [
+            {
+              "enum": [
+                "Desktop Chrome",
+                "Desktop Firefox",
+                "Desktop Safari",
+                "iPhone 13",
+                "Pixel 7"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Device Preset"
+        }
+      },
+      "required": [
+        "id",
+        "browser"
+      ],
+      "title": "RunProfile",
+      "type": "object"
+    },
+    "SourceMapEntry": {
+      "additionalProperties": false,
+      "description": "One pre-resolved generated-to-source line from a deployment source map.",
+      "properties": {
+        "bundle_file": {
+          "maxLength": 260,
+          "minLength": 1,
+          "title": "Bundle File",
+          "type": "string"
+        },
+        "generated_line": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "title": "Generated Line",
+          "type": "integer"
+        },
+        "generated_column": {
+          "anyOf": [
+            {
+              "maximum": 10000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generated Column"
+        },
+        "source_file": {
+          "maxLength": 260,
+          "minLength": 1,
+          "title": "Source File",
+          "type": "string"
+        },
+        "source_line": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "title": "Source Line",
+          "type": "integer"
+        },
+        "source_column": {
+          "anyOf": [
+            {
+              "maximum": 10000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Column"
+        }
+      },
+      "required": [
+        "bundle_file",
+        "generated_line",
+        "source_file",
+        "source_line"
+      ],
+      "title": "SourceMapEntry",
+      "type": "object"
+    },
+    "SourceMapManifest": {
+      "additionalProperties": false,
+      "properties": {
+        "deployment_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Deployment Id",
+          "type": "string"
+        },
+        "source_revision": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Source Revision",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/SourceMapEntry"
+          },
+          "maxItems": 5000,
+          "minItems": 1,
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "deployment_id",
+        "source_revision",
+        "entries"
+      ],
+      "title": "SourceMapManifest",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    },
+    "spec": {
+      "minLength": 1,
+      "title": "Spec",
+      "type": "string"
+    },
+    "application_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Application Id"
+    },
+    "scan_mode": {
+      "default": "full",
+      "enum": [
+        "full",
+        "incremental"
+      ],
+      "title": "Scan Mode",
+      "type": "string"
+    },
+    "profiles": {
+      "items": {
+        "$ref": "#/$defs/RunProfile"
+      },
+      "maxItems": 4,
+      "title": "Profiles",
+      "type": "array"
+    },
+    "auth_roles": {
+      "items": {
+        "$ref": "#/$defs/AuthRole"
+      },
+      "maxItems": 4,
+      "title": "Auth Roles",
+      "type": "array"
+    },
+    "fault_profiles": {
+      "items": {
+        "enum": [
+          "offline",
+          "3g",
+          "race"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Fault Profiles",
+      "type": "array"
+    },
+    "fault_disposable_state": {
+      "default": false,
+      "title": "Fault Disposable State",
+      "type": "boolean"
+    },
+    "source_map_manifest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SourceMapManifest"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "url",
+    "spec"
+  ],
+  "title": "CreateRunRequest",
+  "type": "object"
+}

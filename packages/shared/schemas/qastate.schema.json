@@ -1,0 +1,1917 @@
+{
+  "$defs": {
+    "AccessibilityAudit": {
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "const": "axe-core",
+          "default": "axe-core",
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "page_path": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Page Path",
+          "type": "string"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "violations": {
+          "items": {
+            "$ref": "#/$defs/AccessibilityViolation"
+          },
+          "maxItems": 200,
+          "title": "Violations",
+          "type": "array"
+        },
+        "incomplete_rule_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Incomplete Rule Ids",
+          "type": "array"
+        },
+        "incomplete_node_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Incomplete Node Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "engine_version",
+        "page_path",
+        "complete",
+        "duration_ms"
+      ],
+      "title": "AccessibilityAudit",
+      "type": "object"
+    },
+    "AccessibilityViolation": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "impact": {
+          "anyOf": [
+            {
+              "enum": [
+                "minor",
+                "moderate",
+                "serious",
+                "critical"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Impact"
+        },
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "help": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Help",
+          "type": "string"
+        },
+        "help_url": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Help Url"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Tags",
+          "type": "array"
+        },
+        "targets": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Targets",
+          "type": "array"
+        },
+        "target_count": {
+          "minimum": 0,
+          "title": "Target Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rule_id",
+        "description",
+        "target_count"
+      ],
+      "title": "AccessibilityViolation",
+      "type": "object"
+    },
+    "AppGraph": {
+      "additionalProperties": false,
+      "properties": {
+        "adjacency": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Adjacency",
+          "type": "object"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/AppGraphNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/AppGraphEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "auth_role_status": {
+          "items": {
+            "$ref": "#/$defs/AuthRoleOutcome"
+          },
+          "title": "Auth Role Status",
+          "type": "array"
+        }
+      },
+      "title": "AppGraph",
+      "type": "object"
+    },
+    "AppGraphEdge": {
+      "additionalProperties": false,
+      "description": "A user action that transitions between two discovered states.",
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "minLength": 1,
+          "title": "Target",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "link",
+            "button"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "locator": {
+          "minLength": 1,
+          "title": "Locator",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "action",
+        "locator"
+      ],
+      "title": "AppGraphEdge",
+      "type": "object"
+    },
+    "AppGraphNode": {
+      "additionalProperties": false,
+      "description": "A distinct reachable UI state in a crawled application.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "url": {
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        },
+        "signature": {
+          "minLength": 1,
+          "title": "Signature",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "accessibility_snapshot": {
+          "default": "",
+          "title": "Accessibility Snapshot",
+          "type": "string"
+        },
+        "elements": {
+          "items": {
+            "$ref": "#/$defs/ElementCatalogEntry"
+          },
+          "title": "Elements",
+          "type": "array"
+        },
+        "authenticated": {
+          "default": false,
+          "title": "Authenticated",
+          "type": "boolean"
+        },
+        "auth_role_id": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Auth Role Id"
+        },
+        "captured": {
+          "default": true,
+          "title": "Captured",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "signature"
+      ],
+      "title": "AppGraphNode",
+      "type": "object"
+    },
+    "AuthRoleOutcome": {
+      "additionalProperties": false,
+      "properties": {
+        "role_id": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Role Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "authenticated",
+            "inconclusive"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "enum": [
+            "",
+            "credential_missing",
+            "login_failed"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role_id",
+        "status"
+      ],
+      "title": "AuthRoleOutcome",
+      "type": "object"
+    },
+    "BugReport": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "P0",
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "oracle_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Oracle Id"
+        },
+        "symptom_signature": {
+          "default": "",
+          "title": "Symptom Signature",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "expected": {
+          "title": "Expected",
+          "type": "string"
+        },
+        "actual": {
+          "title": "Actual",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "playwright_repro_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Playwright Repro Path"
+        },
+        "affected_paths": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Affected Paths",
+          "type": "array"
+        },
+        "verified_by": {
+          "default": "none",
+          "enum": [
+            "red_team",
+            "none"
+          ],
+          "title": "Verified By",
+          "type": "string"
+        },
+        "replay_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReplayRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "also_seen": {
+          "items": {
+            "$ref": "#/$defs/ReplayRef"
+          },
+          "title": "Also Seen",
+          "type": "array"
+        },
+        "causal_hypothesis": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CausalHypothesis"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "severity",
+        "title",
+        "category",
+        "expected",
+        "actual",
+        "evidence"
+      ],
+      "title": "BugReport",
+      "type": "object"
+    },
+    "CausalHypothesis": {
+      "additionalProperties": false,
+      "description": "Evidence-labelled likely cause. It never confirms or files a bug by itself.",
+      "properties": {
+        "status": {
+          "const": "hypothesis",
+          "default": "hypothesis",
+          "title": "Status",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "supporting_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Supporting Evidence",
+          "type": "array"
+        },
+        "contradicting_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Contradicting Evidence",
+          "type": "array"
+        },
+        "source_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceLocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source_location_status": {
+          "default": "unavailable",
+          "enum": [
+            "unavailable",
+            "matched"
+          ],
+          "title": "Source Location Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "explanation",
+        "confidence"
+      ],
+      "title": "CausalHypothesis",
+      "type": "object"
+    },
+    "ConsoleEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "debug",
+            "info",
+            "warning",
+            "error"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp"
+        },
+        "step_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Index"
+        }
+      },
+      "required": [
+        "level",
+        "message"
+      ],
+      "title": "ConsoleEvent",
+      "type": "object"
+    },
+    "CookieFlags": {
+      "additionalProperties": false,
+      "description": "One Set-Cookie header without its value: only the name and protection flags are saved.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "http_only": {
+          "default": false,
+          "title": "Http Only",
+          "type": "boolean"
+        },
+        "secure": {
+          "default": false,
+          "title": "Secure",
+          "type": "boolean"
+        },
+        "same_site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Same Site"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "CookieFlags",
+      "type": "object"
+    },
+    "ElementCatalogEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "role": {
+          "minLength": 1,
+          "title": "Role",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "state": {
+          "additionalProperties": true,
+          "title": "State",
+          "type": "object"
+        },
+        "semantic_locator": {
+          "minLength": 1,
+          "title": "Semantic Locator",
+          "type": "string"
+        },
+        "form_group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Form Group"
+        },
+        "visible": {
+          "title": "Visible",
+          "type": "boolean"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "in_viewport": {
+          "title": "In Viewport",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "semantic_locator",
+        "visible",
+        "enabled",
+        "in_viewport"
+      ],
+      "title": "ElementCatalogEntry",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "finding_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finding Id"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "expected": {
+          "default": "",
+          "title": "Expected",
+          "type": "string"
+        },
+        "actual": {
+          "default": "",
+          "title": "Actual",
+          "type": "string"
+        },
+        "failure_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "assertion",
+                "interaction",
+                "timeout",
+                "setup"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failure Kind"
+        },
+        "failed_step_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failed Step Index"
+        },
+        "network": {
+          "items": {
+            "$ref": "#/$defs/NetworkEvent"
+          },
+          "title": "Network",
+          "type": "array"
+        },
+        "console": {
+          "items": {
+            "$ref": "#/$defs/ConsoleEvent"
+          },
+          "title": "Console",
+          "type": "array"
+        },
+        "screenshots": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Screenshots",
+          "type": "array"
+        },
+        "step_evidence": {
+          "items": {
+            "$ref": "#/$defs/StepEvidence"
+          },
+          "title": "Step Evidence",
+          "type": "array"
+        },
+        "accessibility_audits": {
+          "items": {
+            "$ref": "#/$defs/AccessibilityAudit"
+          },
+          "title": "Accessibility Audits",
+          "type": "array"
+        },
+        "profile_id": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profile Id"
+        },
+        "browser_engine": {
+          "anyOf": [
+            {
+              "enum": [
+                "chromium",
+                "firefox",
+                "webkit"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Browser Engine"
+        },
+        "browser_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Browser Version"
+        },
+        "viewport": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Viewport"
+        },
+        "device_preset": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Device Preset"
+        },
+        "dom_snapshot_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dom Snapshot After"
+        },
+        "animation_timeline": {
+          "anyOf": [
+            {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Animation Timeline"
+        },
+        "reproduction": {
+          "$ref": "#/$defs/ReproductionResult"
+        },
+        "trace_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trace Path"
+        },
+        "video_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Video Path"
+        },
+        "replay": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReplayInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "oracle_id": {
+          "minLength": 1,
+          "title": "Oracle Id",
+          "type": "string"
+        },
+        "symptom_signature": {
+          "minLength": 1,
+          "title": "Symptom Signature",
+          "type": "string"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "profile_id": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profile Id"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "evidence_ref": {
+          "minLength": 1,
+          "title": "Evidence Ref",
+          "type": "string"
+        },
+        "expected": {
+          "default": "",
+          "title": "Expected",
+          "type": "string"
+        },
+        "actual": {
+          "default": "",
+          "title": "Actual",
+          "type": "string"
+        },
+        "affected_paths": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Affected Paths",
+          "type": "array"
+        },
+        "replay_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReplayRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "oracle_id",
+        "symptom_signature",
+        "confidence",
+        "evidence_ref"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "NetworkEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "method": {
+          "default": "GET",
+          "title": "Method",
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "maximum": 599,
+              "minimum": 100,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        },
+        "failed": {
+          "default": false,
+          "title": "Failed",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp"
+        },
+        "step_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Index"
+        },
+        "resource_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resource Type"
+        },
+        "response_seq": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Seq"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "request_body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Body"
+        },
+        "response_body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Body"
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failure"
+        },
+        "page_origin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page Origin"
+        },
+        "response_headers": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Headers"
+        },
+        "set_cookies": {
+          "items": {
+            "$ref": "#/$defs/CookieFlags"
+          },
+          "title": "Set Cookies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "NetworkEvent",
+      "type": "object"
+    },
+    "ReplayInfo": {
+      "additionalProperties": false,
+      "description": "A case's DOM replay (C-08): where it is saved and where each step starts in it.",
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "step_offsets_ms": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Step Offsets Ms",
+          "type": "object"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "fallback": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fallback"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "ReplayInfo",
+      "type": "object"
+    },
+    "ReplayRef": {
+      "additionalProperties": false,
+      "description": "Where in a case's replay a finding happened.",
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "offset_ms": {
+          "minimum": 0,
+          "title": "Offset Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "offset_ms"
+      ],
+      "title": "ReplayRef",
+      "type": "object"
+    },
+    "ReproductionResult": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "successes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Successes",
+          "type": "integer"
+        },
+        "contexts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Contexts",
+          "type": "array"
+        }
+      },
+      "title": "ReproductionResult",
+      "type": "object"
+    },
+    "SourceLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "maxLength": 260,
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "line": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "column": {
+          "anyOf": [
+            {
+              "maximum": 10000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column"
+        }
+      },
+      "required": [
+        "file",
+        "line"
+      ],
+      "title": "SourceLocation",
+      "type": "object"
+    },
+    "Spec": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "journeys": {
+          "items": {
+            "$ref": "#/$defs/TestCase"
+          },
+          "title": "Journeys",
+          "type": "array"
+        },
+        "claims": {
+          "items": {
+            "$ref": "#/$defs/SpecClaim"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "entities": {
+          "items": {
+            "$ref": "#/$defs/SpecEntity"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "validation_rules": {
+          "items": {
+            "$ref": "#/$defs/ValidationRule"
+          },
+          "title": "Validation Rules",
+          "type": "array"
+        },
+        "auth_requirements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Auth Requirements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "description"
+      ],
+      "title": "Spec",
+      "type": "object"
+    },
+    "SpecClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "priority": {
+          "default": "normal",
+          "enum": [
+            "critical",
+            "high",
+            "normal",
+            "low"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "journey_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Journey Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "statement"
+      ],
+      "title": "SpecClaim",
+      "type": "object"
+    },
+    "SpecEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "SpecEntity",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "goto",
+            "click",
+            "fill",
+            "hover",
+            "wait",
+            "assert",
+            "press",
+            "type_text",
+            "double_click",
+            "back",
+            "reload",
+            "set_viewport",
+            "set_offline",
+            "throttle_network",
+            "assert_no_broken_images",
+            "assert_internal_links",
+            "assert_no_console_errors",
+            "assert_invalid",
+            "assert_password_masked",
+            "assert_value_length",
+            "assert_numeric_value",
+            "assert_input_value",
+            "assert_no_new_console_errors",
+            "assert_no_unsafe_markup",
+            "assert_empty_state",
+            "assert_no_text_overflow",
+            "assert_named_control",
+            "assert_pagination_boundaries",
+            "assert_protected_route",
+            "assert_idor_isolation",
+            "assert_sort_stability",
+            "assert_numeric_boundary",
+            "assert_double_submit",
+            "assert_mobile_layout",
+            "assert_back_mid_flow",
+            "assert_refresh_mid_flow",
+            "assert_keyboard_submit",
+            "assert_empty_action_rejected",
+            "assert_no_open_redirect",
+            "assert_csrf_protected",
+            "assert_session_invalidated",
+            "assert_input_rejected",
+            "assert_text_preserved",
+            "assert_draft_kept",
+            "assert_inputs_kept",
+            "assert_all_errors_shown",
+            "assert_optional_submits",
+            "assert_offline_feedback",
+            "assert_slow_submit",
+            "assert_sort_order",
+            "assert_sort_repeatable",
+            "assert_page_beyond_last",
+            "assert_pages_distinct",
+            "assert_large_page",
+            "assert_filter_resets_page",
+            "assert_stale_row_action",
+            "assert_long_name_layout",
+            "assert_unique_ids",
+            "assert_accessibility",
+            "assert_control_responds",
+            "assert_missing_page_explained",
+            "assert_single_submit",
+            "assert_keyboard_operable",
+            "assert_refresh_consistent",
+            "assert_row_identity",
+            "assert_threshold_message"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "locator": {
+          "default": "",
+          "title": "Locator",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "timeout_ms": {
+          "default": 10000,
+          "exclusiveMinimum": 0,
+          "maximum": 120000,
+          "title": "Timeout Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "StepEvidence": {
+      "additionalProperties": false,
+      "description": "Per-step browser captures, with zero-based indexing into Evidence.steps.",
+      "properties": {
+        "step_index": {
+          "minimum": 0,
+          "title": "Step Index",
+          "type": "integer"
+        },
+        "screenshot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Screenshot"
+        },
+        "element_screenshot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Element Screenshot"
+        },
+        "dom_snapshot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dom Snapshot"
+        }
+      },
+      "required": [
+        "step_index"
+      ],
+      "title": "StepEvidence",
+      "type": "object"
+    },
+    "TestCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "journey": {
+          "minLength": 1,
+          "title": "Journey",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "expected": {
+          "default": "",
+          "title": "Expected",
+          "type": "string"
+        },
+        "claim_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Claim Ids",
+          "type": "array"
+        },
+        "category": {
+          "default": "journey",
+          "enum": [
+            "journey",
+            "edge_case",
+            "security"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "source": {
+          "default": "spec",
+          "enum": [
+            "spec",
+            "playbook"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "dependency_surfaces": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dependency Surfaces",
+          "type": "array"
+        },
+        "dependencies_complete": {
+          "default": false,
+          "title": "Dependencies Complete",
+          "type": "boolean"
+        },
+        "profile_id": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profile Id"
+        },
+        "browser": {
+          "anyOf": [
+            {
+              "enum": [
+                "chromium",
+                "firefox",
+                "webkit"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Browser"
+        },
+        "viewport": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Viewport"
+        },
+        "device_preset": {
+          "anyOf": [
+            {
+              "enum": [
+                "Desktop Chrome",
+                "Desktop Firefox",
+                "Desktop Safari",
+                "iPhone 13",
+                "Pixel 7"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Device Preset"
+        },
+        "auth_role_id": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Auth Role Id"
+        }
+      },
+      "required": [
+        "id",
+        "journey",
+        "description"
+      ],
+      "title": "TestCase",
+      "type": "object"
+    },
+    "TestResult": {
+      "additionalProperties": false,
+      "properties": {
+        "test_id": {
+          "minLength": 1,
+          "title": "Test Id",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "test_id",
+        "verdict",
+        "evidence",
+        "duration_ms"
+      ],
+      "title": "TestResult",
+      "type": "object"
+    },
+    "ValidationRule": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "rule": {
+          "minLength": 1,
+          "title": "Rule",
+          "type": "string"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        }
+      },
+      "required": [
+        "field",
+        "rule"
+      ],
+      "title": "ValidationRule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Runtime state; the documented writer column defines mutation ownership.",
+  "properties": {
+    "target_url": {
+      "anyOf": [
+        {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Url"
+    },
+    "spec": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Spec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "app_graph": {
+      "$ref": "#/$defs/AppGraph"
+    },
+    "discovered_elements": {
+      "items": {
+        "$ref": "#/$defs/ElementCatalogEntry"
+      },
+      "title": "Discovered Elements",
+      "type": "array"
+    },
+    "test_cases": {
+      "items": {
+        "$ref": "#/$defs/TestCase"
+      },
+      "title": "Test Cases",
+      "type": "array"
+    },
+    "test_results": {
+      "items": {
+        "$ref": "#/$defs/TestResult"
+      },
+      "title": "Test Results",
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "accepted_findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Accepted Findings",
+      "type": "array"
+    },
+    "verified_findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Verified Findings",
+      "type": "array"
+    },
+    "rejected_findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Rejected Findings",
+      "type": "array"
+    },
+    "bugs_found": {
+      "items": {
+        "$ref": "#/$defs/BugReport"
+      },
+      "title": "Bugs Found",
+      "type": "array"
+    },
+    "coverage": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Coverage",
+      "type": "object"
+    },
+    "metrics": {
+      "additionalProperties": true,
+      "title": "Metrics",
+      "type": "object"
+    },
+    "incremental_analysis": {
+      "additionalProperties": true,
+      "title": "Incremental Analysis",
+      "type": "object"
+    },
+    "iteration": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Iteration",
+      "type": "integer"
+    },
+    "complete": {
+      "default": false,
+      "title": "Complete",
+      "type": "boolean"
+    }
+  },
+  "title": "QAState",
+  "type": "object"
+}

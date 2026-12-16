@@ -1,0 +1,264 @@
+{
+  "$defs": {
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "goto",
+            "click",
+            "fill",
+            "hover",
+            "wait",
+            "assert",
+            "press",
+            "type_text",
+            "double_click",
+            "back",
+            "reload",
+            "set_viewport",
+            "set_offline",
+            "throttle_network",
+            "assert_no_broken_images",
+            "assert_internal_links",
+            "assert_no_console_errors",
+            "assert_invalid",
+            "assert_password_masked",
+            "assert_value_length",
+            "assert_numeric_value",
+            "assert_input_value",
+            "assert_no_new_console_errors",
+            "assert_no_unsafe_markup",
+            "assert_empty_state",
+            "assert_no_text_overflow",
+            "assert_named_control",
+            "assert_pagination_boundaries",
+            "assert_protected_route",
+            "assert_idor_isolation",
+            "assert_sort_stability",
+            "assert_numeric_boundary",
+            "assert_double_submit",
+            "assert_mobile_layout",
+            "assert_back_mid_flow",
+            "assert_refresh_mid_flow",
+            "assert_keyboard_submit",
+            "assert_empty_action_rejected",
+            "assert_no_open_redirect",
+            "assert_csrf_protected",
+            "assert_session_invalidated",
+            "assert_input_rejected",
+            "assert_text_preserved",
+            "assert_draft_kept",
+            "assert_inputs_kept",
+            "assert_all_errors_shown",
+            "assert_optional_submits",
+            "assert_offline_feedback",
+            "assert_slow_submit",
+            "assert_sort_order",
+            "assert_sort_repeatable",
+            "assert_page_beyond_last",
+            "assert_pages_distinct",
+            "assert_large_page",
+            "assert_filter_resets_page",
+            "assert_stale_row_action",
+            "assert_long_name_layout",
+            "assert_unique_ids",
+            "assert_accessibility",
+            "assert_control_responds",
+            "assert_missing_page_explained",
+            "assert_single_submit",
+            "assert_keyboard_operable",
+            "assert_refresh_consistent",
+            "assert_row_identity",
+            "assert_threshold_message"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "locator": {
+          "default": "",
+          "title": "Locator",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "timeout_ms": {
+          "default": 10000,
+          "exclusiveMinimum": 0,
+          "maximum": 120000,
+          "title": "Timeout Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "Step",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "journey": {
+      "minLength": 1,
+      "title": "Journey",
+      "type": "string"
+    },
+    "description": {
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "expected": {
+      "default": "",
+      "title": "Expected",
+      "type": "string"
+    },
+    "claim_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Claim Ids",
+      "type": "array"
+    },
+    "category": {
+      "default": "journey",
+      "enum": [
+        "journey",
+        "edge_case",
+        "security"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "source": {
+      "default": "spec",
+      "enum": [
+        "spec",
+        "playbook"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "dependency_surfaces": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Dependency Surfaces",
+      "type": "array"
+    },
+    "dependencies_complete": {
+      "default": false,
+      "title": "Dependencies Complete",
+      "type": "boolean"
+    },
+    "profile_id": {
+      "anyOf": [
+        {
+          "maxLength": 40,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Profile Id"
+    },
+    "browser": {
+      "anyOf": [
+        {
+          "enum": [
+            "chromium",
+            "firefox",
+            "webkit"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Browser"
+    },
+    "viewport": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Viewport"
+    },
+    "device_preset": {
+      "anyOf": [
+        {
+          "enum": [
+            "Desktop Chrome",
+            "Desktop Firefox",
+            "Desktop Safari",
+            "iPhone 13",
+            "Pixel 7"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Device Preset"
+    },
+    "auth_role_id": {
+      "anyOf": [
+        {
+          "maxLength": 40,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Auth Role Id"
+    }
+  },
+  "required": [
+    "id",
+    "journey",
+    "description"
+  ],
+  "title": "TestCase",
+  "type": "object"
+}

@@ -1,0 +1,867 @@
+{
+  "$defs": {
+    "AccessibilityAudit": {
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "const": "axe-core",
+          "default": "axe-core",
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "page_path": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Page Path",
+          "type": "string"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "violations": {
+          "items": {
+            "$ref": "#/$defs/AccessibilityViolation"
+          },
+          "maxItems": 200,
+          "title": "Violations",
+          "type": "array"
+        },
+        "incomplete_rule_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Incomplete Rule Ids",
+          "type": "array"
+        },
+        "incomplete_node_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Incomplete Node Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "engine_version",
+        "page_path",
+        "complete",
+        "duration_ms"
+      ],
+      "title": "AccessibilityAudit",
+      "type": "object"
+    },
+    "AccessibilityViolation": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "impact": {
+          "anyOf": [
+            {
+              "enum": [
+                "minor",
+                "moderate",
+                "serious",
+                "critical"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Impact"
+        },
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "help": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Help",
+          "type": "string"
+        },
+        "help_url": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Help Url"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Tags",
+          "type": "array"
+        },
+        "targets": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Targets",
+          "type": "array"
+        },
+        "target_count": {
+          "minimum": 0,
+          "title": "Target Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rule_id",
+        "description",
+        "target_count"
+      ],
+      "title": "AccessibilityViolation",
+      "type": "object"
+    },
+    "ConsoleEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "debug",
+            "info",
+            "warning",
+            "error"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp"
+        },
+        "step_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Index"
+        }
+      },
+      "required": [
+        "level",
+        "message"
+      ],
+      "title": "ConsoleEvent",
+      "type": "object"
+    },
+    "CookieFlags": {
+      "additionalProperties": false,
+      "description": "One Set-Cookie header without its value: only the name and protection flags are saved.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "http_only": {
+          "default": false,
+          "title": "Http Only",
+          "type": "boolean"
+        },
+        "secure": {
+          "default": false,
+          "title": "Secure",
+          "type": "boolean"
+        },
+        "same_site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Same Site"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "CookieFlags",
+      "type": "object"
+    },
+    "NetworkEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "method": {
+          "default": "GET",
+          "title": "Method",
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "maximum": 599,
+              "minimum": 100,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        },
+        "failed": {
+          "default": false,
+          "title": "Failed",
+          "type": "boolean"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp"
+        },
+        "step_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Index"
+        },
+        "resource_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resource Type"
+        },
+        "response_seq": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Seq"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "request_body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Body"
+        },
+        "response_body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Body"
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failure"
+        },
+        "page_origin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page Origin"
+        },
+        "response_headers": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Headers"
+        },
+        "set_cookies": {
+          "items": {
+            "$ref": "#/$defs/CookieFlags"
+          },
+          "title": "Set Cookies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "NetworkEvent",
+      "type": "object"
+    },
+    "ReplayInfo": {
+      "additionalProperties": false,
+      "description": "A case's DOM replay (C-08): where it is saved and where each step starts in it.",
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "step_offsets_ms": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Step Offsets Ms",
+          "type": "object"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "fallback": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fallback"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "ReplayInfo",
+      "type": "object"
+    },
+    "ReproductionResult": {
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "successes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Successes",
+          "type": "integer"
+        },
+        "contexts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Contexts",
+          "type": "array"
+        }
+      },
+      "title": "ReproductionResult",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "goto",
+            "click",
+            "fill",
+            "hover",
+            "wait",
+            "assert",
+            "press",
+            "type_text",
+            "double_click",
+            "back",
+            "reload",
+            "set_viewport",
+            "set_offline",
+            "throttle_network",
+            "assert_no_broken_images",
+            "assert_internal_links",
+            "assert_no_console_errors",
+            "assert_invalid",
+            "assert_password_masked",
+            "assert_value_length",
+            "assert_numeric_value",
+            "assert_input_value",
+            "assert_no_new_console_errors",
+            "assert_no_unsafe_markup",
+            "assert_empty_state",
+            "assert_no_text_overflow",
+            "assert_named_control",
+            "assert_pagination_boundaries",
+            "assert_protected_route",
+            "assert_idor_isolation",
+            "assert_sort_stability",
+            "assert_numeric_boundary",
+            "assert_double_submit",
+            "assert_mobile_layout",
+            "assert_back_mid_flow",
+            "assert_refresh_mid_flow",
+            "assert_keyboard_submit",
+            "assert_empty_action_rejected",
+            "assert_no_open_redirect",
+            "assert_csrf_protected",
+            "assert_session_invalidated",
+            "assert_input_rejected",
+            "assert_text_preserved",
+            "assert_draft_kept",
+            "assert_inputs_kept",
+            "assert_all_errors_shown",
+            "assert_optional_submits",
+            "assert_offline_feedback",
+            "assert_slow_submit",
+            "assert_sort_order",
+            "assert_sort_repeatable",
+            "assert_page_beyond_last",
+            "assert_pages_distinct",
+            "assert_large_page",
+            "assert_filter_resets_page",
+            "assert_stale_row_action",
+            "assert_long_name_layout",
+            "assert_unique_ids",
+            "assert_accessibility",
+            "assert_control_responds",
+            "assert_missing_page_explained",
+            "assert_single_submit",
+            "assert_keyboard_operable",
+            "assert_refresh_consistent",
+            "assert_row_identity",
+            "assert_threshold_message"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "locator": {
+          "default": "",
+          "title": "Locator",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "timeout_ms": {
+          "default": 10000,
+          "exclusiveMinimum": 0,
+          "maximum": 120000,
+          "title": "Timeout Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "StepEvidence": {
+      "additionalProperties": false,
+      "description": "Per-step browser captures, with zero-based indexing into Evidence.steps.",
+      "properties": {
+        "step_index": {
+          "minimum": 0,
+          "title": "Step Index",
+          "type": "integer"
+        },
+        "screenshot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Screenshot"
+        },
+        "element_screenshot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Element Screenshot"
+        },
+        "dom_snapshot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dom Snapshot"
+        }
+      },
+      "required": [
+        "step_index"
+      ],
+      "title": "StepEvidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "finding_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finding Id"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/Step"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "expected": {
+      "default": "",
+      "title": "Expected",
+      "type": "string"
+    },
+    "actual": {
+      "default": "",
+      "title": "Actual",
+      "type": "string"
+    },
+    "failure_kind": {
+      "anyOf": [
+        {
+          "enum": [
+            "assertion",
+            "interaction",
+            "timeout",
+            "setup"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Failure Kind"
+    },
+    "failed_step_index": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Failed Step Index"
+    },
+    "network": {
+      "items": {
+        "$ref": "#/$defs/NetworkEvent"
+      },
+      "title": "Network",
+      "type": "array"
+    },
+    "console": {
+      "items": {
+        "$ref": "#/$defs/ConsoleEvent"
+      },
+      "title": "Console",
+      "type": "array"
+    },
+    "screenshots": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Screenshots",
+      "type": "array"
+    },
+    "step_evidence": {
+      "items": {
+        "$ref": "#/$defs/StepEvidence"
+      },
+      "title": "Step Evidence",
+      "type": "array"
+    },
+    "accessibility_audits": {
+      "items": {
+        "$ref": "#/$defs/AccessibilityAudit"
+      },
+      "title": "Accessibility Audits",
+      "type": "array"
+    },
+    "profile_id": {
+      "anyOf": [
+        {
+          "maxLength": 40,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Profile Id"
+    },
+    "browser_engine": {
+      "anyOf": [
+        {
+          "enum": [
+            "chromium",
+            "firefox",
+            "webkit"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Browser Engine"
+    },
+    "browser_version": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Browser Version"
+    },
+    "viewport": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Viewport"
+    },
+    "device_preset": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Device Preset"
+    },
+    "dom_snapshot_after": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dom Snapshot After"
+    },
+    "animation_timeline": {
+      "anyOf": [
+        {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Animation Timeline"
+    },
+    "reproduction": {
+      "$ref": "#/$defs/ReproductionResult"
+    },
+    "trace_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trace Path"
+    },
+    "video_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Video Path"
+    },
+    "replay": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReplayInfo"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "title": "Evidence",
+  "type": "object"
+}

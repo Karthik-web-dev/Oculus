@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "AccessibilityViolation": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "impact": {
+          "anyOf": [
+            {
+              "enum": [
+                "minor",
+                "moderate",
+                "serious",
+                "critical"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Impact"
+        },
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "help": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Help",
+          "type": "string"
+        },
+        "help_url": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Help Url"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Tags",
+          "type": "array"
+        },
+        "targets": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Targets",
+          "type": "array"
+        },
+        "target_count": {
+          "minimum": 0,
+          "title": "Target Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rule_id",
+        "description",
+        "target_count"
+      ],
+      "title": "AccessibilityViolation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "engine": {
+      "const": "axe-core",
+      "default": "axe-core",
+      "title": "Engine",
+      "type": "string"
+    },
+    "engine_version": {
+      "maxLength": 32,
+      "minLength": 1,
+      "title": "Engine Version",
+      "type": "string"
+    },
+    "page_path": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Page Path",
+      "type": "string"
+    },
+    "complete": {
+      "title": "Complete",
+      "type": "boolean"
+    },
+    "duration_ms": {
+      "minimum": 0,
+      "title": "Duration Ms",
+      "type": "integer"
+    },
+    "violations": {
+      "items": {
+        "$ref": "#/$defs/AccessibilityViolation"
+      },
+      "maxItems": 200,
+      "title": "Violations",
+      "type": "array"
+    },
+    "incomplete_rule_ids": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Incomplete Rule Ids",
+      "type": "array"
+    },
+    "incomplete_node_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Incomplete Node Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "engine_version",
+    "page_path",
+    "complete",
+    "duration_ms"
+  ],
+  "title": "AccessibilityAudit",
+  "type": "object"
+}

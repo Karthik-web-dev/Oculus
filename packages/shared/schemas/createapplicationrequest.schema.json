@@ -1,0 +1,44 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    },
+    "environment": {
+      "default": "staging",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Environment",
+      "type": "string"
+    },
+    "spec": {
+      "minLength": 1,
+      "title": "Spec",
+      "type": "string"
+    },
+    "critical_paths": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Critical Paths",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "url",
+    "spec"
+  ],
+  "title": "CreateApplicationRequest",
+  "type": "object"
+}

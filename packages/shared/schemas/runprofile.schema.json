@@ -1,0 +1,61 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "browser": {
+      "enum": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "title": "Browser",
+      "type": "string"
+    },
+    "viewport": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Viewport"
+    },
+    "device_preset": {
+      "anyOf": [
+        {
+          "enum": [
+            "Desktop Chrome",
+            "Desktop Firefox",
+            "Desktop Safari",
+            "iPhone 13",
+            "Pixel 7"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Device Preset"
+    }
+  },
+  "required": [
+    "id",
+    "browser"
+  ],
+  "title": "RunProfile",
+  "type": "object"
+}

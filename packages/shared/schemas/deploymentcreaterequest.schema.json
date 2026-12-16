@@ -1,0 +1,44 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "deployment_key": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Deployment Key",
+      "type": "string"
+    },
+    "target_url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Target Url",
+      "type": "string"
+    },
+    "environment": {
+      "default": "staging",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Environment",
+      "type": "string"
+    },
+    "source_revision": {
+      "anyOf": [
+        {
+          "maxLength": 160,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Revision"
+    }
+  },
+  "required": [
+    "deployment_key",
+    "target_url"
+  ],
+  "title": "DeploymentCreateRequest",
+  "type": "object"
+}

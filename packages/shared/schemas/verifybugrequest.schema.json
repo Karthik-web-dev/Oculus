@@ -1,0 +1,34 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "deployment_id": {
+      "minLength": 1,
+      "title": "Deployment Id",
+      "type": "string"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Run Id"
+    },
+    "timeout_seconds": {
+      "default": 120,
+      "maximum": 600,
+      "minimum": 10,
+      "title": "Timeout Seconds",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "deployment_id"
+  ],
+  "title": "VerifyBugRequest",
+  "type": "object"
+}

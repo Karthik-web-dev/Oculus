@@ -1,0 +1,100 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    },
+    "environment": {
+      "title": "Environment",
+      "type": "string"
+    },
+    "spec": {
+      "title": "Spec",
+      "type": "string"
+    },
+    "critical_paths": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Critical Paths",
+      "type": "array"
+    },
+    "revision": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "current_deployment_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Current Deployment Id"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    },
+    "last_run_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Run At"
+    },
+    "run_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Run Count",
+      "type": "integer"
+    },
+    "open_bug_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Open Bug Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "url",
+    "environment",
+    "spec",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "ApplicationSummary",
+  "type": "object"
+}
