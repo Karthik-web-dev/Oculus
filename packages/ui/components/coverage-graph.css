@@ -1,0 +1,559 @@
+.cov-graph-panel {
+  border: 1px solid #ffffff14;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.cov-graph-head {
+  min-height: 62px;
+  padding: 12px 15px;
+  border-bottom: 1px solid #ffffff12;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cov-graph-title h2 {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text);
+}
+
+.cov-graph-title small {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cov-graph-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.cov-graph-meter {
+  min-width: 170px;
+  display: grid;
+  gap: 5px;
+}
+
+.cov-graph-meter-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.cov-graph-meter-row strong {
+  color: var(--lime);
+  font-weight: 600;
+}
+
+.cov-graph-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.cov-graph-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--lime), var(--lime));
+  transition: width 0.28s ease-out;
+}
+
+.cov-graph-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cov-metric-pill {
+  padding: 4px 8px;
+  border: 1px solid #ffffff14;
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.cov-metric-pill strong {
+  color: var(--lime);
+  font-weight: 600;
+}
+
+.cov-graph-toolbar {
+  padding: 9px 15px;
+  border-bottom: 1px solid #ffffff0e;
+  background: var(--surface);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cov-filter-group,
+.cov-zoom-group,
+.cov-view-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.cov-toolbar-btn {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.cov-toolbar-btn:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.cov-toolbar-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cov-toolbar-btn[aria-pressed="true"] {
+  background: var(--surface-3);
+  border-color: var(--lime);
+  color: var(--text);
+}
+
+.cov-search-wrap {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cov-search-input {
+  min-height: 28px;
+  width: min(210px, 46vw);
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.cov-search-input::placeholder {
+  color: var(--muted);
+}
+
+.cov-graph-viewport {
+  position: relative;
+  height: 360px;
+  overflow: auto;
+  background:
+    radial-gradient(circle at 1px 1px, #ffffff0a 1px, transparent 0) 0 0 / 24px 24px,
+    var(--surface);
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
+}
+
+.cov-graph-viewport.is-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.cov-graph-stage {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.cov-graph-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cov-edge-path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  transition: stroke 0.22s ease, opacity 0.22s ease, stroke-width 0.22s ease;
+}
+
+.cov-edge-path.is-active {
+  stroke: var(--lime);
+  stroke-width: 2.2;
+}
+
+.cov-edge-path.is-highlighted {
+  stroke: var(--lime);
+  stroke-width: 2.4;
+}
+
+.cov-edge-path.is-dimmed {
+  opacity: 0.18;
+}
+
+.cov-graph-node {
+  position: absolute;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  text-align: left;
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 5px;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    opacity 0.2s ease,
+    box-shadow 0.25s ease;
+}
+
+.cov-graph-node:hover {
+  border-color: var(--line-strong);
+}
+
+.cov-graph-node.is-dimmed {
+  opacity: 0.26;
+}
+
+.cov-graph-node.is-selected {
+  box-shadow: 0 0 0 2px color-mix(in srgb,var(--lime) 53%,transparent);
+}
+
+.cov-graph-node.status-discovered {
+  border-color: var(--amber);
+  background: var(--surface-2);
+  color: var(--lime);
+}
+
+.cov-graph-node.status-tested {
+  border-color: var(--lime);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.cov-graph-node.status-failed {
+  border-color: var(--coral);
+  background: var(--surface-2);
+  color: var(--coral);
+}
+
+.cov-graph-node.status-finding {
+  border-color: var(--coral);
+  background: var(--surface-3);
+  color: var(--coral);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cov-graph-node.is-recent {
+    animation: cov-node-pulse 1.1s ease-out 1;
+  }
+}
+
+@keyframes cov-node-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb,var(--lime) 53%,transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px color-mix(in srgb,var(--lime) 0%,transparent);
+  }
+}
+
+.cov-node-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cov-node-icon {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface-3);
+  color: var(--muted);
+}
+
+.status-discovered .cov-node-icon {
+  background: var(--surface-3);
+  color: var(--amber);
+}
+
+.status-tested .cov-node-icon {
+  background: var(--surface-3);
+  color: var(--lime);
+}
+
+.status-failed .cov-node-icon,
+.status-finding .cov-node-icon {
+  background: color-mix(in srgb,var(--coral) 14%,var(--surface));
+  color: var(--coral);
+}
+
+.cov-node-route {
+  min-width: 0;
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cov-node-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cov-node-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--surface-3);
+}
+
+.cov-node-fill > i {
+  display: block;
+  height: 100%;
+  background: var(--lime);
+  transition: width 0.3s ease-out, background-color 0.25s ease;
+}
+
+.status-discovered .cov-node-fill > i {
+  background: var(--amber);
+}
+
+.status-failed .cov-node-fill > i,
+.status-finding .cov-node-fill > i {
+  background: var(--coral);
+}
+
+.cov-graph-inspector {
+  padding: 10px 15px;
+  border-top: 1px solid #ffffff12;
+  background: var(--surface-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.cov-inspector-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cov-inspector-route {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.cov-inspector-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cov-table-wrap {
+  max-height: 360px;
+  overflow: auto;
+  background: var(--surface);
+}
+
+.cov-routes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.cov-routes-table caption {
+  text-align: left;
+  padding: 10px 15px 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cov-routes-table th,
+.cov-routes-table td {
+  padding: 8px 15px;
+  border-bottom: 1px solid #ffffff0d;
+  text-align: left;
+}
+
+.cov-routes-table th {
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.cov-routes-table td code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.cov-status-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.cov-status-badge.status-untested {
+  background: var(--surface-3);
+  color: var(--muted);
+}
+
+.cov-status-badge.status-discovered {
+  background: var(--surface-3);
+  color: var(--amber);
+}
+
+.cov-status-badge.status-tested {
+  background: var(--surface-3);
+  color: var(--lime);
+}
+
+.cov-status-badge.status-failed,
+.cov-status-badge.status-finding {
+  background: var(--surface-3);
+  color: var(--coral);
+}
+
+.cov-graph-legend {
+  padding: 8px 15px;
+  border-top: 1px solid #ffffff0c;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: var(--mono);
+}
+
+.cov-graph-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cov-legend-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+
+.cov-legend-swatch.discovered {
+  background: var(--amber);
+}
+
+.cov-legend-swatch.tested {
+  background: var(--lime);
+}
+
+.cov-legend-swatch.finding {
+  background: var(--coral);
+}
+
+.cov-visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.cov-graph-panel button:focus-visible,
+.cov-graph-panel input:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+@media (max-width: 780px) {
+  .cov-search-wrap {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .cov-search-input {
+    width: 100%;
+  }
+
+  .cov-graph-viewport {
+    height: 300px;
+  }
+}
+
+/* The coverage graph inside the dashboard's run output, above the percentages. */
+.run-coverage-graph { min-height: 420px; margin-bottom: 10px; }
+/* The report screen stacks its panels; its fixed split rows collapsed the coverage strip
+   to zero height, so let rows size to their content there. */
+.workspace-layout.results-layout { grid-template-rows: none !important; grid-auto-rows: auto; height: auto; }
+.coverage-panel:has(.run-coverage-graph) { height: auto; }
+/* On the report screen, coverage and tests come first, above the findings. */
+.workspace-layout.results-layout > .workspace-bottom { order: -1; }
+.workspace-layout.results-layout > .split-handle.horizontal { display: none; }
