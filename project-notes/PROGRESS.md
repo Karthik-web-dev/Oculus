@@ -34,7 +34,14 @@ Hosted CI for commit `436228d` is green. Backend tests passed (1,159 passed, 4 s
 - Added a 14-commit phased import plan and an upstream attribution note. All new commits use only the account above, with no co-author trailers. The original source history included other contributors and is documented in `UPSTREAM_ATTRIBUTION.md`.
 - The ignore rules keep `.env`, caches, and build output out of commits. Generated Python `egg-info` metadata was caught during staging and excluded. The localhost-only demo TLS key is kept with the sample app.
 - The full tree and commit metadata were audited, and `main` was pushed to `https://github.com/EmberFalls/Oculus`. The pushed history contains 14 phased commits authored and committed by `EmberFalls <aaryan.patil.professional@gmail.com>`.
-- The repository's Docker Compose project has been shut down. Containers and its Compose network were removed, while persistent volumes were retained. A process scan found no remaining process whose command line references this repository.
+- The Compose project was initially shut down with persistent volumes retained, then restarted so the user could view the frontend. Docker Desktop and project containers remain running. The localhost dashboard tab has since been closed on request.
+
+## MCP diagnostic context — 2026-12-17
+
+- Added read-only MCP tools for per-report diagnostic context and selected report artifacts. Report lookups are run-scoped, output is bounded/redacted, and artifact retrieval uses only validated references already attached to the matched report.
+- Focused verification passed: MCP server tests (17 passed, including a real MCP-to-FastAPI report/reproduction/replay integration), report/replay/artifact API tests (6 passed, 27 deselected), Ruff, Python compileall, and `git diff --check`.
+- A verification audit found and fixed a replay-output size edge case for large Unicode metadata. A regression test confirms the sanitized replay remains within the 64 KB cap.
+- The new implementation and documentation are local and uncommitted. The pre-existing untracked brief `docs/mcp-coding-agent-diagnostic-context-report.md` was left untouched.
 
 ## Release status
 
