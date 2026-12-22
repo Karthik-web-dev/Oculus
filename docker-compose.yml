@@ -5,8 +5,6 @@ services:
       POSTGRES_DB: argus
       POSTGRES_USER: argus
       POSTGRES_PASSWORD: ${ARGUS_POSTGRES_PASSWORD:-argus-local-only}
-    ports:
-      - "127.0.0.1:${ARGUS_COMPOSE_POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
       - argus-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -14,6 +12,7 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+    networks: [argus-backend]
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no"]
@@ -22,11 +21,11 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+    networks: [argus-backend]
   sample-app:
     build:
       context: ./apps/sample-realworld
-    ports:
-      - "127.0.0.1:3100:3100"
+    cap_drop: [ALL]
     environment:
       BUGS: ${BUGS:-}
     healthcheck:
@@ -34,35 +33,93 @@ services:
       interval: 2s
       timeout: 2s
       retries: 20
+    networks: [argus-targets]
   temporal-rig:
     build:
       context: ./apps/temporal-rig
-    ports:
-      - "127.0.0.1:3200:3200"
+    cap_drop: [ALL]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3200/api/health')"]
       interval: 2s
       timeout: 2s
       retries: 20
+    networks: [argus-targets]
   ui:
     build:
       context: .
       dockerfile: packages/ui/Dockerfile
-    ports:
-      - "127.0.0.1:3000:80"
     depends_on:
       agent:
         condition: service_healthy
+    networks: [argus-backend]
+  host-ingress:
+    build:
+      context: .
+      dockerfile: packages/ui/Dockerfile.ingress
+    ports:
+      - "127.0.0.1:${ARGUS_COMPOSE_UI_HOST_PORT:-3000}:3000"
+      - "127.0.0.1:${ARGUS_COMPOSE_AGENT_HOST_PORT:-8000}:8000"
+      - "127.0.0.1:${ARGUS_COMPOSE_SAMPLE_HOST_PORT:-3100}:3100"
+      - "127.0.0.1:${ARGUS_COMPOSE_TEMPORAL_HOST_PORT:-3200}:3200"
+      - "127.0.0.1:${ARGUS_COMPOSE_POSTGRES_HOST_PORT:-5432}:5432"
+    depends_on:
+      ui:
+        condition: service_started
+      agent:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      sample-app:
+        condition: service_healthy
+      temporal-rig:
+        condition: service_healthy
+    networks:
+      argus-backend: {}
+      argus-targets: {}
+      argus-host-ingress: {}
+  egress-proxy:
+    build:
+      context: .
+      dockerfile: packages/agent/Dockerfile.egress
+    cap_drop: [ALL]
+    expose:
+      - "3128"
+    command:
+      - python
+      - /opt/argus/egress_proxy.py
+      - --host
+      - 0.0.0.0
+      - --port
+      - "3128"
+      - --allow-client
+      - ${ARGUS_EGRESS_AGENT_IP:-172.31.250.2}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 3128), timeout=2).close()"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+    networks:
+      argus-targets: {}
+      argus-egress: {}
+      argus-egress-control:
+        ipv4_address: ${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}
   agent:
     build:
       context: .
       dockerfile: packages/agent/Dockerfile
-    ports:
-      - "127.0.0.1:8000:8000"
     environment:
       ARGUS_ARTIFACT_DIR: /data/artifacts
       ARGUS_DEPLOYMENT_MODE: ${ARGUS_DEPLOYMENT_MODE:-development}
       ARGUS_DATABASE_URL: postgresql+psycopg://argus:${ARGUS_POSTGRES_PASSWORD:-argus-local-only}@postgres:5432/argus
+      ARGUS_BROWSER_PROXY_URL: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      HTTP_PROXY: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      HTTPS_PROXY: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      ALL_PROXY: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      http_proxy: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      https_proxy: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      all_proxy: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      NO_PROXY: localhost,127.0.0.1,::1,postgres,redis,sample-app,temporal-rig,egress-proxy
+      no_proxy: localhost,127.0.0.1,::1,postgres,redis,sample-app,temporal-rig,egress-proxy
       ARGUS_API_TOKEN: ${ARGUS_API_TOKEN:-}
       ARGUS_ALLOWED_DOMAINS: ${ARGUS_ALLOWED_DOMAINS:-localhost,127.0.0.1,sample-app,temporal-rig}
       ARGUS_ALLOW_PRIVATE_TARGETS: ${ARGUS_ALLOW_PRIVATE_TARGETS:-1}
@@ -92,6 +149,25 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      egress-proxy:
+        condition: service_healthy
+    networks:
+      argus-backend: {}
+      argus-targets: {}
+      argus-egress-control:
+        ipv4_address: ${ARGUS_EGRESS_AGENT_IP:-172.31.250.2}
 volumes:
   argus-artifacts:
   argus-postgres:
+networks:
+  argus-backend:
+    internal: true
+  argus-targets:
+    internal: true
+  argus-egress-control:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${ARGUS_EGRESS_CONTROL_SUBNET:-172.31.250.0/29}
+  argus-egress:
+  argus-host-ingress:

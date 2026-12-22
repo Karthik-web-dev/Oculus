@@ -158,7 +158,8 @@ class BrowserSessionFactory:
 
     def __init__(self, *, artifact_dir: str | Path = "artifacts/browser",
                  concurrency_cap: int = 4, headless: bool = True,
-                 ignore_https_errors: bool | None = None) -> None:
+                 ignore_https_errors: bool | None = None,
+                 browser_proxy_url: str | None = None) -> None:
         if concurrency_cap < 1:
             raise ValueError("concurrency_cap must be at least 1")
         self.artifact_dir = Path(artifact_dir)
@@ -168,7 +169,12 @@ class BrowserSessionFactory:
             from argus.config import settings
 
             ignore_https_errors = settings.ignore_https_errors
+        if browser_proxy_url is None:
+            from argus.config import settings
+
+            browser_proxy_url = settings.browser_proxy_url
         self.ignore_https_errors = ignore_https_errors
+        self.browser_proxy_url = browser_proxy_url.strip()
         self._slots = asyncio.Semaphore(concurrency_cap)
         self._playwright: Playwright | None = None
         self._browsers: dict[str, Browser] = {}
@@ -320,6 +326,8 @@ class BrowserSessionFactory:
                 assert self._playwright is not None
                 engine = getattr(self._playwright, browser_type)
                 options: dict[str, Any] = {"headless": self.headless}
+                if self.browser_proxy_url:
+                    options["proxy"] = {"server": self.browser_proxy_url}
                 if browser_type == "chromium" and is_offline_path(self.artifact_dir):
                     # A recorded run must behave the same with and without internet.
                     options["args"] = [_LOCAL_ONLY]

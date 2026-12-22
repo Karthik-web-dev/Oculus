@@ -9,6 +9,39 @@ import pytest
 from argus.browser.session import BrowserSessionFactory
 
 
+async def test_factory_passes_configured_egress_proxy_to_browser_launch(tmp_path):
+    captured = {}
+
+    class _Browser:
+        def is_connected(self):
+            return True
+
+        async def close(self):
+            pass
+
+    class _Engine:
+        async def launch(self, **options):
+            captured.update(options)
+            return _Browser()
+
+    class _Playwright:
+        chromium = _Engine()
+
+        async def stop(self):
+            pass
+
+    factory = BrowserSessionFactory(
+        artifact_dir=tmp_path,
+        browser_proxy_url="http://egress-proxy:3128",
+    )
+    factory._playwright = _Playwright()
+    try:
+        await factory._browser("chromium")
+        assert captured["proxy"] == {"server": "http://egress-proxy:3128"}
+    finally:
+        await factory.close()
+
+
 class _PageHandler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         if self.path == "/sw.js":

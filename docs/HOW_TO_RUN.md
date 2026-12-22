@@ -303,7 +303,44 @@ python scripts/postgres_restore_check.py backups/argus-2026-12-16.dump `
   --database argus_restore_check_20261216 --confirm-disposable
 ```
 
-The operator owns backup frequency, retention, off-site copies, encryption at rest, access control, and periodic restore drills. These scripts cover PostgreSQL only. Back up the artifact volume separately because screenshots, traces, reports, and per-run checkpoints are stored outside PostgreSQL. A successful restore check proves the archive can be read and restored into that test database. It does not prove artifact recovery or a complete disaster-recovery procedure.
+### Backup retention and artifact recovery
+
+The repository's recommended baseline is one paired PostgreSQL and artifact backup every 24 hours, 30-day retention, a 24-hour recovery point objective, and a four-hour recovery time objective. Run a restore drill monthly. These values are a proposed small-deployment baseline. A production operator should replace them when the service's data-loss or recovery commitments require tighter limits. Keep both archives encrypted at rest with the destination's managed encryption or an approved encryption tool, restrict restore access, and keep at least one encrypted copy outside the Compose host. Argus does not store encryption keys or delete expired backups. Apply retention through the chosen backup-storage policy, and verify that policy in the monthly drill.
+
+Take the pair during one maintenance window so PostgreSQL references and artifact files describe the same stopped run set. Stop the API/worker first, create the database dump and artifact archive, then start the service again. The commands below assume a `backups` directory at the repository root and Docker Compose is running with its normal `argus-artifacts` volume.
+
+```powershell
+$backupDirectory = (New-Item -ItemType Directory -Force backups).FullName
+docker compose stop agent
+try {
+  if ($LASTEXITCODE -ne 0) { throw "Could not stop the agent cleanly" }
+  $env:ARGUS_DATABASE_URL = 'postgresql+psycopg://argus:<password>@localhost:5432/argus'
+  python scripts/postgres_backup.py --output "$backupDirectory/argus-2026-12-17.dump"
+  if ($LASTEXITCODE -ne 0) { throw "PostgreSQL backup failed" }
+  docker compose run --rm --no-deps `
+    --volume "${backupDirectory}:/backup" `
+    agent python /workspace/scripts/artifact_archive.py backup `
+    --source /data/artifacts --archive /backup/argus-2026-12-17-artifacts.tar.gz
+  if ($LASTEXITCODE -ne 0) { throw "Artifact backup failed" }
+} finally {
+  docker compose start agent
+}
+```
+
+Use the actual host port configured by `ARGUS_COMPOSE_POSTGRES_HOST_PORT` in `ARGUS_DATABASE_URL`. Keep the database URL in the process environment, not in a committed file or shell history. If either backup command fails, do not mark that day's pair complete. Restart the agent in an operator cleanup step even after a failed backup.
+
+For the monthly drill, provision a new empty PostgreSQL database and run `scripts/postgres_restore_check.py` against the database archive. Create a new disposable named volume for the artifact check, then restore the artifact archive into that empty volume. Replace the volume and dated filenames with unique values for each drill:
+
+```powershell
+docker volume create argus-artifacts-restore-check-20261217
+docker compose run --rm --no-deps `
+  --volume "${backupDirectory}:/backup:ro" `
+  --volume "argus-artifacts-restore-check-20261217:/restore" `
+  agent python /workspace/scripts/artifact_archive.py restore-check `
+  --archive /backup/argus-2026-12-17-artifacts.tar.gz --destination /restore
+```
+
+The artifact command validates archive paths and file types, refuses a non-empty destination, and never removes existing data. The disposable restore volume is not automatically deleted. The PostgreSQL restore check likewise targets only an already-provisioned empty database. A successful drill verifies both archives independently. It does not test a full service cutover, off-site access, encryption-key recovery, or provider-side retention unless the operator includes those steps in the drill.
 
 For a local fixture run, start the API as above and submit:
 
@@ -331,9 +368,19 @@ SSE event IDs are increasing sequence numbers. To resume after event 24, reconne
 
 For real Chromium runs, the UI shows a live browser panel after submission. The API captures 720p-or-smaller JPEG frames through CDP and streams them over the run's WebSocket endpoint (`/runs/<run_id>/screencast`). The frontend canvas and cursor overlay are outside the target page; action cues include their locator bounds and rationale. The `/replay` route uses a static browser-frame fixture with the recorded event stream and does not browse a site.
 
-Set `ARGUS_API_TOKEN` in the API process environment. Direct API clients can use `Authorization: Bearer <token>`. The browser asks for the token once and exchanges it for a 15-minute, signed, HttpOnly cookie with `SameSite=Strict`; it does not store the raw token or embed it in the UI bundle. Cookie-authenticated API requests include a CSRF marker header, and the screencast WebSocket checks the same-origin host before accepting the cookie. `/health` remains public. Local development defaults to `ARGUS_DEPLOYMENT_MODE=development`, where an unset API token keeps the existing open local workflow. Set `ARGUS_DEPLOYMENT_MODE=production` for deployment. Production startup requires an API token, PostgreSQL `ARGUS_DATABASE_URL`, and `ARGUS_ALLOW_PRIVATE_TARGETS=0`. Compose-published service ports are bound to loopback for local use.
+Set `ARGUS_API_TOKEN` in the API process environment. Direct API clients can use `Authorization: Bearer <token>`. The browser asks for the token once and exchanges it for a 15-minute, signed, HttpOnly cookie with `SameSite=Strict`; it does not store the raw token or embed it in the UI bundle. Cookie-authenticated API requests include a CSRF marker header, and the screencast WebSocket checks the same-origin host before accepting the cookie. `/health` remains public. Local development defaults to `ARGUS_DEPLOYMENT_MODE=development`, where an unset API token keeps the existing open local workflow. Set `ARGUS_DEPLOYMENT_MODE=production` for deployment. Production startup requires an API token, PostgreSQL `ARGUS_DATABASE_URL`, `ARGUS_ALLOW_PRIVATE_TARGETS=0`, and `ARGUS_BROWSER_PROXY_URL`. Compose-published service ports are bound to loopback for local use.
 
 Production API tokens must contain at least 32 characters because the token also derives the browser-session signing key. Generate a random token with a password manager or cryptographic generator.
+
+## Browser and service egress in Docker Compose
+
+Compose runs the agent on internal-only networks. The `egress-proxy` sidecar alone has an externally routed network. Browser contexts use that proxy explicitly, and the agent's HTTP clients use it for public model and issue-tracker calls. The proxy resolves each requested host itself, rejects a host if any DNS answer is non-public, and connects directly to a validated numeric address. It permits only HTTP port 80 and HTTPS CONNECT port 443 for public destinations. The only private-address exceptions are the exact demo services `sample-app:3100` and `temporal-rig:3200`. The proxy is not published on a host port.
+
+The `host-ingress` service publishes fixed reverse-proxy routes on loopback for the dashboard (3000), API (8000), sample app (3100), temporal rig (3200), and PostgreSQL (the configured host port, 5432 by default). These are fixed upstreams, not a general-purpose proxy. The agent remains on internal networks, so direct public egress remains blocked while the existing local development URLs continue to work.
+
+The Compose policy is a fail-closed deployment boundary because the agent has no direct external route. `ARGUS_ALLOWED_DOMAINS` remains the application-level target allowlist. From a run submitted to the Compose agent, use `http://sample-app:3100` or `http://temporal-rig:3200` for the included demo targets. `localhost` refers to the agent container and private targets beyond the two demo services are not reachable through the proxy. Direct, non-Compose development can leave `ARGUS_BROWSER_PROXY_URL` unset, and retains the application's URL checks but not transport-level DNS pinning. Do not use that mode for production. A standalone production deployment must also prevent direct agent egress at its network boundary and route the configured browser proxy through an equivalent address-validating implementation.
+
+Validate the generated topology without starting containers with `docker compose config --quiet`. The proxy's destination and parsing policy has focused tests in `packages/agent/tests/test_browser_egress_proxy.py`. Full container-network verification requires a working Docker Engine. The agent egress network is deliberately isolated, so add any further internal target only through a reviewed exact hostname-and-port exception in the proxy policy.
 
 ## Signed deployment webhooks
 
@@ -462,3 +509,15 @@ Only a recognized resolved/done status transition for an issue already mapped to
 ## Linear issue synchronization
 
 Set `ARGUS_LINEAR_API_KEY` and the target team's UUID in `ARGUS_LINEAR_TEAM_ID`. Keep both values in the runtime environment or deployment secret store. The integration uses Linear's fixed HTTPS GraphQL endpoint and creates/updates mapped issues through a transactional outbox. Argus severity maps to Linear's native priority scale, and the current Argus state is included in the issue description. Argus does not attempt Linear workflow-state transitions because teams may use different workflow states. An Argus marker in the issue description is used to reconcile an uncertain create outcome before another create can be attempted. `GET /integrations/linear` and the Applications screen report delivery health and linked issue keys without returning credentials. Configure an Issue update webhook separately if automatic fix verification is desired.
+
+## Live provider acceptance
+
+Adapter and outbox tests use mocked provider responses. Before enabling Slack, Jira, or Linear for a real deployment, run acceptance against dedicated sandbox destinations with test-only credentials. Verify one issue/message creation, a subsequent update, duplicate event delivery, transient failure and retry, signed resolved-status callback where configured, and authenticated status output. Confirm no token or webhook secret appears in API output or logs, and remove only the test issues/messages created for the acceptance run.
+
+The local test suite can validate adapter behavior without those accounts:
+
+```powershell
+python -m pytest packages/agent/tests/test_slack_adapter.py packages/agent/tests/test_jira_adapter.py packages/agent/tests/test_linear_adapter.py packages/agent/tests/test_integration_outbox.py -q
+```
+
+A passing mocked suite is not live-provider acceptance. Do not mark live delivery verified until sandbox credentials and test destinations are configured and the external results have been observed.

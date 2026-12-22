@@ -51,6 +51,9 @@ class Settings:
     deployment_webhook_secret: str = os.getenv("ARGUS_DEPLOYMENT_WEBHOOK_SECRET", "").strip()
     deployment_webhook_skew_seconds: int = min(3600, max(1, int(os.getenv("ARGUS_DEPLOYMENT_WEBHOOK_SKEW_SECONDS", "300"))))
     browser: str = os.getenv("ARGUS_BROWSER", "chromium")
+    # Optional browser-only egress proxy. Production deployments require a
+    # connection-boundary proxy so browser DNS checks cannot be rebound later.
+    browser_proxy_url: str = os.getenv("ARGUS_BROWSER_PROXY_URL", "").strip()
     # Live-run budget: keeps a demo run to a few minutes instead of hundreds of cases.
     playbook_max_cases: int = int(os.getenv("ARGUS_PLAYBOOK_MAX_CASES", "100"))
     playbook_max_targets_per_check: int = int(os.getenv("ARGUS_PLAYBOOK_MAX_TARGETS_PER_CHECK", "2"))
@@ -132,3 +135,5 @@ def validate_production_configuration(config: Settings = settings) -> None:
         raise RuntimeError("Production requires a PostgreSQL ARGUS_DATABASE_URL")
     if bool(getattr(config, "allow_private_targets", False)):
         raise RuntimeError("ARGUS_ALLOW_PRIVATE_TARGETS must be disabled in production")
+    if not str(getattr(config, "browser_proxy_url", "")).strip():
+        raise RuntimeError("ARGUS_BROWSER_PROXY_URL is required in production")

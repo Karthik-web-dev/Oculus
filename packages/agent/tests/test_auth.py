@@ -36,5 +36,18 @@ def test_production_configuration_fails_closed(config, message):
         validate_production_configuration(type("Config", (), config)())
 
 
+def test_production_configuration_requires_browser_egress_proxy():
+    config = {
+        "deployment_mode": "production",
+        "api_token": "s" * 32,
+        "database_url": "postgresql+psycopg://db",
+        "allow_private_targets": False,
+    }
+    with pytest.raises(RuntimeError, match="ARGUS_BROWSER_PROXY_URL"):
+        validate_production_configuration(type("Config", (), config)())
+    config["browser_proxy_url"] = "http://egress-proxy:3128"
+    validate_production_configuration(type("Config", (), config)())
+
+
 def test_development_configuration_preserves_local_open_mode():
     validate_production_configuration(type("Config", (), {"deployment_mode": "development"})())

@@ -112,12 +112,12 @@ Acceptance: every D8 item is explicitly classified implemented, partially implem
 - [x] R3 Compose parse correction and static validation
 - [ ] R4 Live Jira/Linear acceptance
 - [ ] R5 Controlled benchmark and held-out evaluation
-- [ ] R6 Network-level egress/IP enforcement
-- [ ] R7 Operational retention and artifact recovery policy
+- [x] R6 Compose network boundary was applied to the full running stack. Actual Chromium public access, internal sample-app access, metadata denial, unauthorized-peer rejection, and blocked direct egress were verified. The fixed-upstream host-ingress service preserves loopback ports without attaching the agent to an external network. Standalone deployments still need an equivalent enforced boundary.
+- [ ] R7 Retention/recovery baseline and artifact archive/restore-check code are in place. File tests and a Docker named-volume round-trip passed. The selected destination's encryption, off-site copy, lifecycle policy, and full service recovery drill remain operational acceptance items.
 - [ ] R8 D8 scope classification and follow-up plan
 
 R1 and R3 runtime acceptance are complete in the Docker agent image as recorded in the verified runtime update below. The Windows-host browser binaries are separate from the container engine install.
-R5 offline scorer tests and bug-class catalog validation are complete. Live benchmark trials and independent held-out evaluation remain blocked by the missing model credentials and held-out dataset.
+R5 offline scorer tests and bug-class catalog validation are complete. Live benchmark trials and independent held-out evaluation remain blocked by the missing model credentials and held-out dataset. R4 live provider acceptance remains blocked by missing sandbox credentials and destinations.
 
 ### Verified runtime and D8 update — 2026-12-16
 
@@ -125,3 +125,8 @@ R5 offline scorer tests and bug-class catalog validation are complete. Live benc
 - R3 is complete. All six Compose services are healthy. Agent readiness reports PostgreSQL and artifact storage healthy, UI returns HTTP 200, and Alembic is current through revision `0009_external_verification_jobs`. Compose exposes PostgreSQL on host port 5433 because the host's 5432 is occupied. The running agent image was built with a temporary ignored Linux wheelhouse because the container PyPI path timed out. `packages/agent/Dockerfile` now uses the version-matched Playwright image and avoids redundant browser/apt installation. A clean build still requires registry/PyPI access, with a longer pip timeout configured.
 - D8.1 and D8.2 are implemented and tested. Follow-up D8 work is authorized and tracked in `implementation-plan-d8.md`. D8.3–D8.8 remain unfinished.
 - R4 and R5 remain blocked by missing live provider credentials and held-out benchmark data. R6 network-level DNS pinning and R7 artifact retention/recovery policy remain deployment/operations work.
+
+### Hackathon hardening follow-up — 2026-12-17
+
+- R6 now has a tested address-validating proxy, Playwright proxy wiring, Compose internal-network isolation, and a source-IP allowlist. The proxy image and isolated Chromium/proxy runtime checks passed. The source allowlist is scoped to the agent's static control-network address; if the configured subnet overlaps another host network, change the subnet and both static addresses together. The currently running full Compose project was not recreated with the new network topology.
+- R7 now includes `scripts/artifact_archive.py`, safe path/type validation, overwrite protection, and disposable restore checks. Focused archive tests and a Docker named-volume round trip passed. The backup baseline is daily paired PostgreSQL/artifact archives, 30-day retention, 24-hour RPO, four-hour RTO, and monthly restore drills. These are recommended defaults pending the deployment operator's requirements. Off-site encryption, lifecycle enforcement, and full service recovery still depend on the selected infrastructure.
