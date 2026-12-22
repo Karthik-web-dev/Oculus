@@ -53,3 +53,9 @@ Hosted CI for commit `436228d` is green. Backend tests passed (1,159 passed, 4 s
 ## Release status
 
 Core implementation is substantial, but the repository is not certified by a complete, clean multi-browser and live-provider release matrix. Remaining work is listed in [IMPLEMENTATION_LEFT.md](IMPLEMENTATION_LEFT.md). Do not treat mocked provider tests as live acceptance or offline benchmark harness tests as measured model savings.
+
+## Sprint S2 & S5 documentation and demo-path verification — 2026-12-22
+
+- Verified clean-start setup from the shared baseline (`10590da`) on macOS (Python 3.13.3, Node.js 22.20.0, pnpm 11.25.0): offline walking skeleton (`argus --stubs`, `argus run --stubs`), schema drift check (`scripts/generate_schemas.py --check`), backend Ruff, shared contract tests (30 passed), frontend lint/tests (18 passed)/production build, and `docker compose config --quiet` all passed.
+- Verified the live-browser recorded-model `demo-shop` journey including planted bug `SH-03` (`ARGUS_ALLOW_PRIVATE_TARGETS=1 argus replay play demo-shop --speed 0`), which completed in 177 s with 0 missing model answers, 24 verified bug reports (including P0 `SH-03`: *"The page says it worked, but POST /api/orders failed (HTTP 500)"*), 24 exported Playwright repro tests, 76 gzipped DOM replays, and 1,777 run events.
+- Updated `docs/HOW_TO_RUN.md`, `README.md`, and added `docs/submission-copy.md` with verified setup instructions, `SH-03` demo runbook, architecture/stack inventory, AI and tool disclosures, and honest limitations for Devpost assembly (docs-only changes; no application code modified).
