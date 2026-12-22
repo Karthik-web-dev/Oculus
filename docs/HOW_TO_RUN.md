@@ -29,6 +29,101 @@ The equivalent repository setup shortcut is `make setup`. `make test` runs the P
 
 If PowerShell blocks environment activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal, then activate `.venv` again. This changes the policy only for that terminal session.
 
+## Clean-start demo path (verified — `demo-shop` / `SH-03`)
+
+Use this sequence from a clean checkout (`main` at `10590da`) to verify both the offline pipeline and a live Chromium QA journey against `demo-shop` (highlighting planted bug **`SH-03`**: silent order failure where `POST /api/orders` returns HTTP 500 while the UI still reports success) without needing external LLM API keys or Docker.
+
+### 1. Offline walking skeleton (no browser, no network)
+
+```sh
+argus --stubs --output artifacts
+argus run --stubs --output artifacts
+```
+
+Expected output: `Walking skeleton complete (stub run): 3 findings, 1 verified report(s), 60 events` and a run folder under `artifacts/runs/<run_id>/` containing `events.ndjson`, `state.json`, exported Playwright tests, and a verified bug report.
+
+### 2. Live browser QA journey with recorded model responses (`demo-shop` with `SH-03`)
+
+Argus target authorization is **fail-closed** by default: loopback and private-network targets (`localhost`, `127.0.0.1`) are blocked unless `ARGUS_ALLOW_PRIVATE_TARGETS=1` is set in the process environment.
+
+Run the full recorded-model browser journey from the CLI (this starts `apps/demo-shop/app.py` with `BUGS=DEMO`, which includes `SH-03`, launches real Playwright Chromium, runs exploration, playbook execution, Evidence Gate, Red Team, reporting, and Playwright export, then stops the demo server):
+
+macOS / Linux:
+
+```sh
+ARGUS_ALLOW_PRIVATE_TARGETS=1 argus replay play demo-shop --speed 0 --output artifacts/demo
+```
+
+Windows PowerShell:
+
+```powershell
+$env:ARGUS_ALLOW_PRIVATE_TARGETS = "1"
+argus replay play demo-shop --speed 0 --output artifacts/demo
+```
+
+Observed clean-start result:
+- Completes with `0 answers were missing` (no live model API calls).
+- Produces `artifacts/demo/runs/<run_id>/` with `events.ndjson`, `app_graph.json`, `checkpoints.sqlite3`, `reports/bug_reports.json` and `reports/bug_report.html` (labelled *Recorded model responses*, 24 verified bug reports including P0 `SH-03`: *"The page says it worked, but POST /api/orders failed (HTTP 500)"*), `replays/*.json.gz` DOM replays, and `tests/repro/finding-*.spec.ts` Playwright repro tests.
+- The fail-closed safety guard intentionally blocks `assert_double_submit` actions unless the `race` fault profile and disposable-state attestation are explicitly authorized.
+
+### 3. Red-to-green `SH-03` verification (`argus verify`)
+
+Using the `finding-<id>` exported for the P0 `POST /api/orders` HTTP 500 report in `artifacts/demo/runs/<run_id>/tests/repro/`:
+
+```sh
+# Terminal 1 (bug enabled):
+BUGS=SH-03 PORT=3101 python apps/demo-shop/app.py
+
+# Terminal 2 (expect FAIL, exit code 1):
+argus verify <finding_id> --url http://localhost:3101 --run-id <run_id> --output artifacts/demo --install
+
+# Terminal 1 (restart clean):
+BUGS=none PORT=3101 python apps/demo-shop/app.py
+
+# Terminal 2 (expect PASS, exit code 0):
+argus verify <finding_id> --url http://localhost:3101 --run-id <run_id> --output artifacts/demo
+```
+
+### 4. Interactive dashboard demo (API + Vite UI + `demo-shop`)
+
+Open three terminals at the repository root (activate `.venv` in Terminals 1 and 2):
+
+- **Terminal 1 — Demo target (`http://localhost:3101`):**
+  ```sh
+  argus replay serve demo-shop
+  ```
+- **Terminal 2 — Argus API (`http://127.0.0.1:8000`):**
+  - macOS / Linux:
+    ```sh
+    ARGUS_ALLOW_PRIVATE_TARGETS=1 uvicorn argus.api:app --app-dir packages/agent/src --host 127.0.0.1 --port 8000
+    ```
+  - Windows PowerShell:
+    ```powershell
+    $env:ARGUS_ALLOW_PRIVATE_TARGETS = "1"
+    uvicorn argus.api:app --app-dir packages/agent/src --host 127.0.0.1 --port 8000
+    ```
+- **Terminal 3 — Vite dashboard (`http://localhost:5173`):**
+  ```sh
+  pnpm install
+  pnpm dev
+  ```
+
+Open `http://localhost:5173/dashboard` (when `ARGUS_API_TOKEN` is unset in development mode, no login prompt is shown), select **Recorded runs** in the sidebar, and click **Play** for **Demo shop**.
+
+### Required environment variables and limits
+
+| Variable | When required | Purpose |
+| --- | --- | --- |
+| `ARGUS_ALLOW_PRIVATE_TARGETS=1` | Local/loopback targets (`localhost`, `127.0.0.1`) | Opts in to testing private/loopback targets; cloud metadata and link-local IPs remain blocked. Keep `0` in production. |
+| `ARGUS_ALLOWED_DOMAINS` | Public targets via API | Comma-separated host allowlist (defaults to `localhost,127.0.0.1`). |
+| `ARGUS_MODEL_CHEAP_*` | Live unrecorded LLM runs only | Model provider, endpoint, name, and key. Not required for `--stubs` or `argus replay play`. |
+| `ARGUS_API_TOKEN` | Production deployments (`>= 32` chars) | Bearer token for API/MCP and browser session cookie signing. Optional in local `development` mode. |
+| `ARGUS_DATABASE_URL` | Shared PostgreSQL / Compose | Authoritative product database. Local development falls back to `artifacts/platform.sqlite3` when unset. |
+
+Known demo limitations:
+- `argus replay play demo-shop` uses checked-in model responses (`fixtures/replays/demo-shop.json`) while executing real browser navigation, oracles, Evidence Gate, and report generation. Live LLM token/cost measurements require configured model credentials.
+- Slack, Jira, and Linear integrations are verified with mocked provider suites unless sandbox accounts and credentials are configured.
+
 ## Run the offline walking skeleton
 
 The backwards-compatible top-level skeleton exercises all role interfaces with golden fixtures. It does not start a browser or contact a target application:
@@ -132,7 +227,7 @@ macOS/Linux example:
 ARGUS_ALLOWED_DOMAINS=localhost,127.0.0.1,example.com uvicorn argus.api:app --app-dir packages/agent/src --host 127.0.0.1 --port 8000
 ```
 
-With that API running, the frontend can submit `https://example.com`. The CLI does not use this API allowlist; the browser runner itself still has no action guard in this current implementation, so only enter URLs you intend to inspect.
+With that API running, the frontend can submit `https://example.com`. Both the CLI and API enforce Argus's fail-closed safety guard: private/loopback IP targets require `ARGUS_ALLOW_PRIVATE_TARGETS=1`, cloud metadata and link-local addresses are always blocked, destructive actions require `ARGUS_ALLOW_DESTRUCTIVE=1`, and per-host action rate limits apply. Only target applications you are authorized to test.
 
 ## CLI options
 
@@ -406,12 +501,14 @@ with Docker first, and pull its image while you still have internet. Commit the 
 
 **At the demo:**
 
+Set `ARGUS_ALLOW_PRIVATE_TARGETS=1` in the API/CLI shell so the fail-closed target policy permits `http://localhost:3101` (or copy `.env.example` to `.env` for local development).
+
 1. Start the app: `argus replay serve demo-shop`
-2. Start the API and the dashboard as described above.
+2. Start the API (`ARGUS_ALLOW_PRIVATE_TARGETS=1 uvicorn argus.api:app --app-dir packages/agent/src --host 127.0.0.1 --port 8000`) and the dashboard (`pnpm dev`) as described above.
 3. In the dashboard, choose **Recorded runs** in the side bar, then **Play**.
 
 If the app isn't running, or runs with other planted bugs, the dashboard says so and shows the command.
-`argus replay play demo-shop` does the same run from the command line; `--speed 0` skips the waits.
+`ARGUS_ALLOW_PRIVATE_TARGETS=1 argus replay play demo-shop` does the same run from the command line; `--speed 0` skips the waits.
 
 **After changing a prompt, model call, check or app**, run `argus replay check`. It lists the answers
 that are missing or no longer used and the bugs that are no longer reported, and exits with 1 if an
