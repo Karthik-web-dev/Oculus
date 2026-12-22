@@ -1,4 +1,4 @@
-"""apps/temporal-rig: served on a fixed port, with a positive and a negative example per rule.
+"""apps/temporal-rig: served behind localhost ingress with positive and negative examples.
 
 The temporal oracle rules (TR-01..06) are checked bug-by-bug and clean in
 test_temporal_oracles.py; this file covers the server and the hover rules (HP-01..03).
@@ -52,10 +52,17 @@ def _get(url: str) -> tuple[int, str]:
         return response.status, response.read().decode("utf-8")
 
 
-def test_fixed_port_and_pages(rig):
+def test_fixed_port_uses_localhost_ingress_and_serves_pages(rig):
     assert _serve_module().DEFAULT_PORT == 3200
     compose = (RIG.parents[1] / "docker-compose.yml").read_text(encoding="utf-8")
-    assert '"127.0.0.1:3200:3200"' in compose
+    assert '"127.0.0.1:${ARGUS_COMPOSE_TEMPORAL_HOST_PORT:-3200}:3200"' in compose
+    temporal_service = compose.split("  temporal-rig:", 1)[1].split("\n  ui:", 1)[0]
+    assert "\n    ports:" not in temporal_service
+    ingress = (RIG.parents[1] / "packages" / "ui" / "host-ingress.conf").read_text(
+        encoding="utf-8"
+    )
+    assert "listen 3200;" in ingress
+    assert "set $upstream http://temporal-rig:3200;" in ingress
     assert _get(rig + "/api/health") == (200, '{"ok": true}')
     for page in ("index.html", "oracle_rig.html", "hover_probe_rig.html", "settle_rig.html"):
         assert _get(f"{rig}/{page}")[0] == 200
