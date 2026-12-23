@@ -39,7 +39,7 @@ logger = logging.getLogger("argus.safety")
 
 # The action allowlist from the spec. Anything not listed here is denied.
 STRICT_ACTIONS = frozenset({"click", "fill", "hover", "goto", "press"})
-# Engine-level variants and non-interactive steps that Argus's own deterministic
+# Engine-level variants and non-interactive steps that Oculus's own deterministic
 # tester needs. A model-driven agent should use the "strict" profile instead.
 TESTER_EXTRA_ACTIONS = frozenset({
     "type_text", "double_click", "wait", "back", "reload",

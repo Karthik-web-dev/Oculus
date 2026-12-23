@@ -91,7 +91,7 @@ async def test_deployment_run_listing_and_cancellation_use_fixed_api_routes():
         if request.url.path == "/runs/run-1/cancel":
             assert request.method == "POST"
             return httpx.Response(202, json={"run_id": "run-1", "status": "cancelling"})
-        raise AssertionError(f"unexpected Argus API request {request.url}")
+        raise AssertionError(f"unexpected Oculus API request {request.url}")
 
     server = create_mcp_server("https://argus.test", "token", transport=httpx.MockTransport(handle))
     async with Client(server, raise_exceptions=True) as client:
@@ -109,7 +109,7 @@ async def test_deployment_run_listing_and_cancellation_use_fixed_api_routes():
 @pytest.mark.asyncio
 async def test_mcp_tools_reject_invalid_ids_and_limits_before_api_call():
     def fail_if_called(request: httpx.Request) -> httpx.Response:
-        raise AssertionError(f"unexpected Argus API request {request.url}")
+        raise AssertionError(f"unexpected Oculus API request {request.url}")
 
     server = create_mcp_server("https://argus.test", transport=httpx.MockTransport(fail_if_called))
     invalid_id = await _call_tool(server, "get_run", {"run_id": "../private"})
@@ -299,7 +299,7 @@ async def test_bug_report_context_handles_missing_optional_evidence_and_unknown_
 @pytest.mark.asyncio
 async def test_bug_report_context_rejects_invalid_identifiers_before_api_call():
     def fail_if_called(request: httpx.Request) -> httpx.Response:
-        raise AssertionError(f"unexpected Argus API request {request.url}")
+        raise AssertionError(f"unexpected Oculus API request {request.url}")
 
     server = create_mcp_server("https://argus.test", transport=httpx.MockTransport(fail_if_called))
     invalid_run = await _call_tool(server, "get_bug_report_context", {"run_id": "../run", "report_id": "report-1"})

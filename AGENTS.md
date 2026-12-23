@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Argus is an evidence-first autonomous QA system for web applications. This is a monorepo. The Python runtime and API live in `packages/agent`, shared Pydantic contracts and generated JSON Schemas live in `packages/shared`, and the React/TypeScript dashboard lives in `packages/ui`.
+Oculus is an evidence-first autonomous QA system for web applications. This is a monorepo. The Python runtime and API live in `packages/agent`, shared Pydantic contracts and generated JSON Schemas live in `packages/shared`, and the React/TypeScript dashboard lives in `packages/ui`.
 
 ## Working conventions
 

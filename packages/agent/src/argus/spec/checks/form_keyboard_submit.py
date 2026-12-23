@@ -6,7 +6,7 @@ CHECK = define_check(
     category="forms",
     family="form",
     action="fill",
-    value="Argus keyboard test input",
+    value="Oculus keyboard test input",
     expected="The form can be completed and submitted using the keyboard alone.",
     flow="keyboard",
 )

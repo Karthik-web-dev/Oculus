@@ -38,7 +38,7 @@ export function BugsScreen() {
         if (!response.ok) throw new Error(body.detail || `Bug history is unavailable (${response.status}).`);
         if (active) { setItems(body.items ?? []); setError(""); }
       } catch (reason) {
-        if (active) setError(reason instanceof TypeError ? `Can't reach the Argus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Bug history is unavailable.");
+        if (active) setError(reason instanceof TypeError ? `Can't reach the Oculus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Bug history is unavailable.");
       } finally {
         if (active) setLoaded(true);
       }
@@ -68,7 +68,7 @@ export function BugsScreen() {
       setSelected(updated);
       setItems((current) => current.map((item) => item.id === updated.id ? updated : item));
     } catch (reason) {
-      setError(reason instanceof TypeError ? `Can't reach the Argus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Bug status could not be updated.");
+      setError(reason instanceof TypeError ? `Can't reach the Oculus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Bug status could not be updated.");
     } finally {
       setUpdating(false);
     }
@@ -93,7 +93,7 @@ export function BugsScreen() {
       setSelected(updated);
       setItems((current) => current.map((item) => item.id === updated.id ? updated : item));
     } catch (reason) {
-      setError(reason instanceof TypeError ? `Can't reach the Argus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Fix verification could not run.");
+      setError(reason instanceof TypeError ? `Can't reach the Oculus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Fix verification could not run.");
     } finally { setVerifying(false); }
   }
 

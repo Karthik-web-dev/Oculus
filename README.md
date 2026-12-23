@@ -1,6 +1,6 @@
-# Argus
+# Oculus
 
-Argus is an evidence-first autonomous QA agent for web applications. This repository contains the initial monorepo foundation from the implementation dossier. The Python package has a working deterministic browser runner and evidence/report pipeline; model-driven exploration, adversarial review, and vision backends remain explicit extension points.
+Oculus is an evidence-first autonomous QA agent for web applications. This repository contains the initial monorepo foundation from the implementation dossier. The Python package has a working deterministic browser runner and evidence/report pipeline; model-driven exploration, adversarial review, and vision backends remain explicit extension points.
 
 ## Quick start
 

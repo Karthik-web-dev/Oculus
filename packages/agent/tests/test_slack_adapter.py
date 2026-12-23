@@ -78,7 +78,7 @@ async def test_delivers_payload_without_returning_webhook_secret() -> None:
     assert follow_redirects is False
     assert timeout == 2.5
     assert payload == {
-        "text": "Argus detected a bug\nTitle: Checkout failed\nBug ID: BUG-17",
+        "text": "Oculus detected a bug\nTitle: Checkout failed\nBug ID: BUG-17",
         "mrkdwn": False,
     }
     assert "secret-token" not in repr(result)

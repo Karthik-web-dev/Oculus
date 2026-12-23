@@ -48,7 +48,7 @@ def control_label(trigger: dict[str, Any]) -> str:
 
 def shows_effect(url: str) -> bool:
     """Whether a request to ``url`` means the control works. Analytics do not count; a
-    navigation that Argus itself blocked (another site, a generated file) does."""
+    navigation that Oculus itself blocked (another site, a generated file) does."""
     from argus.safety.guard import was_blocked
 
     return was_blocked(url) or not is_ignored_resource(url)

@@ -24,7 +24,7 @@ ALLOWED_EXPLORER_ACTIONS: tuple[str, ...] = (
     "done",
 )
 
-EXPLORER_SYSTEM_PROMPT = f"""You are the Argus autonomous web-application explorer.
+EXPLORER_SYSTEM_PROMPT = f"""You are the Oculus autonomous web-application explorer.
 Inspect the current page observation and decide the next single browser action
 to map application states and controls into an AppGraph.
 

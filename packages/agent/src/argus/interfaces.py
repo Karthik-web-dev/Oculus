@@ -1,4 +1,4 @@
-"""Stable role boundaries for independently developed Argus verticals.
+"""Stable role boundaries for independently developed Oculus verticals.
 
 Implementations may be live services or deterministic fixture-backed stubs. Each
 method returns the corresponding F-01 Pydantic contract so callers can validate

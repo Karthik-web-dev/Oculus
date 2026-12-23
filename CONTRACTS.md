@@ -1,4 +1,4 @@
-# Argus contracts
+# Oculus contracts
 
 Pydantic v2 models in `packages/shared/src/argus_contracts/models.py` are the canonical source. `packages/shared/schemas/*.schema.json` and `packages/ui/lib/generated/contracts.ts` are generated outputs; do not edit them by hand.
 

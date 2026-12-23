@@ -1,6 +1,6 @@
 # Benchmark protocol
 
-The benchmark measures how many planted bugs Argus finds and how much noise it reports. The ground truth is fixed **before** anything is measured, and it is never given to the agent: no manifest content goes into prompts, specs or runtime inputs.
+The benchmark measures how many planted bugs Oculus finds and how much noise it reports. The ground truth is fixed **before** anything is measured, and it is never given to the agent: no manifest content goes into prompts, specs or runtime inputs.
 
 ## Files
 
@@ -9,7 +9,7 @@ The benchmark measures how many planted bugs Argus finds and how much noise it r
 | `benchmarks/manifest.schema.json` | JSON Schema for a manifest (draft 2020-12). |
 | `benchmarks/manifest.json` | The **dev** split: 81 planted bugs, with source locations. |
 | Private held-out manifest (not in this repo) | The **held-out** split, same schema, **no `source` field** (the schema rejects one). Kept by the benchmark lead. |
-| `benchmarks/classes.json` | The bug classes Argus claims: for each, its detector, planted bugs, claim status and the signals that identify it. |
+| `benchmarks/classes.json` | The bug classes Oculus claims: for each, its detector, planted bugs, claim status and the signals that identify it. |
 | `benchmarks/overrides.json` | Human decisions that beat the matching rule. |
 | `benchmarks/scripts/matching.py` | The matching rule and every metric, as pure functions. |
 | `benchmarks/scripts/score.py` | Command-line scorer: a run's `bug_reports.json` in, metrics out. |
@@ -35,7 +35,7 @@ Variants of one symptom are one class. "Accepts -3", "accepts 0" and "accepts 2.
 
 ### Bug-class catalog and claim rules
 
-`classes.json` is the one source of truth for which bug classes Argus claims, and for the evidence behind each claim. Every class has:
+`classes.json` is the one source of truth for which bug classes Oculus claims, and for the evidence behind each claim. Every class has:
 
 | Field | Meaning |
 |---|---|
@@ -157,9 +157,9 @@ The report prints the proven, built-unproven and planned counts, a row per class
 | TR-05 | temporal-rig | focus-menu | FE |
 | TR-06 | temporal-rig | focus-lost | FE |
 
-All 81 are **dev**: every one was seen while Argus was being built. Held-out bugs must be planted by someone who is not tuning the agent, and kept out of this repo until the final measurement.
+All 81 are **dev**: every one was seen while Oculus was being built. Held-out bugs must be planted by someone who is not tuning the agent, and kept out of this repo until the final measurement.
 
-SH-24 shows only when the shop is served over https. Start it with `HTTPS=1` (it uses the self-signed `apps/demo-shop/localhost-dev.pem`), let Argus accept that certificate with `ARGUS_IGNORE_HTTPS_ERRORS=1`, and pass `--url https://127.0.0.1:3101/` to `run_benchmark.py`. `mutation_check.py` serves apps over http, so it cannot catch SH-24.
+SH-24 shows only when the shop is served over https. Start it with `HTTPS=1` (it uses the self-signed `apps/demo-shop/localhost-dev.pem`), let Oculus accept that certificate with `ARGUS_IGNORE_HTTPS_ERRORS=1`, and pass `--url https://127.0.0.1:3101/` to `run_benchmark.py`. `mutation_check.py` serves apps over http, so it cannot catch SH-24.
 
 ## Matching rule
 
@@ -212,16 +212,16 @@ Run cost and time (time to first found bug, cost per found bug) are read from th
 ## Clean-build false-positive procedure
 
 1. Start each app with **no** bug flags (`BUGS=` unset; rig pages with `?clean`).
-2. Run Argus with the same settings as the measured run.
+2. Run Oculus with the same settings as the measured run.
 3. Score with `--clean`: no manifest bug can match, so every report is a false positive unless a human marks it `bonus` (a real bug in the base app; fix it or record it).
 4. Report the count per app next to the planted-build scores. A clean build should give **zero** reports.
 
 ## Held-out procedure
 
-The held-out split measures whether Argus generalizes: different instances of the dev bug classes, in different places, that no detector was tuned against.
+The held-out split measures whether Oculus generalizes: different instances of the dev bug classes, in different places, that no detector was tuned against.
 
 - **Where it lives:** a private `argus-heldout` repository, never this one. It holds `heldout.patch` (the planted bugs, behind the same `BUGS` flag mechanism), `manifest.json` (same schema, `split: held-out`, no `source`) and its own verification tests.
-- **Who may read it:** the benchmark owner (Dev C). Anyone changing detectors, oracles, playbook checks or prompts must not read it, and no detector change may be made "to catch" a held-out bug. A held-out bug that Argus misses stays missed until the next held-out set.
+- **Who may read it:** the benchmark owner (Dev C). Anyone changing detectors, oracles, playbook checks or prompts must not read it, and no detector change may be made "to catch" a held-out bug. A held-out bug that Oculus misses stays missed until the next held-out set.
 - **Never copy** held-out bug details into this repo, issues, PRs, commit messages, prompts or specs.
 
 ### Running it
@@ -239,7 +239,7 @@ The held-out split measures whether Argus generalizes: different instances of th
 
 `benchmarks/scripts/run_benchmark.py` turns one configuration into measured, repeatable numbers.
 
-**Configurations** live in `benchmarks/configs/` (`conduit`, `helpdesk`, `shop`): the app folder, the bug flags, the spec Argus is given, the number of runs and the replays per finding. Specs describe intended behaviour only, never the planted bugs.
+**Configurations** live in `benchmarks/configs/` (`conduit`, `helpdesk`, `shop`): the app folder, the bug flags, the spec Oculus is given, the number of runs and the replays per finding. Specs describe intended behaviour only, never the planted bugs.
 
 **What one benchmark does:**
 
@@ -276,7 +276,7 @@ python benchmarks/scripts/score.py --app demo-shop --clean --reports <clean run>
 
 ## Mutation check for exported tests
 
-`benchmarks/scripts/mutation_check.py` shows whether the Playwright tests Argus exports actually catch bugs. It runs the exported suite once on the clean app, then once for each planted bug with only that bug's flag on. A bug is **caught** when at least one test that passed on clean fails with the bug on. A test that already fails on clean never counts as a catch.
+`benchmarks/scripts/mutation_check.py` shows whether the Playwright tests Oculus exports actually catch bugs. It runs the exported suite once on the clean app, then once for each planted bug with only that bug's flag on. A bug is **caught** when at least one test that passed on clean fails with the bug on. A test that already fails on clean never counts as a catch.
 
 ```
 cd artifacts/runs/<run_id>/tests && npm install && npx playwright install chromium

@@ -110,7 +110,7 @@ class MetricCoverage(BaseModel):
 
 
 class CoverageReport(BaseModel):
-    """Aggregated four-metric coverage report for an Argus run."""
+    """Aggregated four-metric coverage report for an Oculus run."""
 
     model_config = ConfigDict(extra="forbid")
 

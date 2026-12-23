@@ -93,7 +93,7 @@ if not logging.getLogger().handlers:
     )
 logging.getLogger("argus").setLevel(logging.INFO)
 
-app = FastAPI(title="Argus QA API", version="0.2.0")
+app = FastAPI(title="Oculus QA API", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -934,7 +934,7 @@ async def readiness() -> dict[str, str]:
         with run_service.store.engine.connect() as connection:
             connection.execute(text("SELECT 1"))
     except Exception as exc:
-        logger.warning("Argus database readiness check failed: %s", exc)
+        logger.warning("Oculus database readiness check failed: %s", exc)
         raise HTTPException(status_code=503, detail="Database is unavailable") from exc
     return {"status": "ready", "database": "ok", "artifact_storage": "ok"}
 

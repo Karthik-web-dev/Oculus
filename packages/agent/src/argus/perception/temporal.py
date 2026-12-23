@@ -13,7 +13,7 @@ of the page finishing (not after a fixed sleep).
 
 The script only uses observers, listeners and a timer, and keeps its state on a single
 window property. It never adds DOM nodes or styles and never starts an animation, so
-what Argus measures is the page's own behaviour.
+what Oculus measures is the page's own behaviour.
 """
 
 from __future__ import annotations

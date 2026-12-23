@@ -59,7 +59,7 @@ _ADD_BUTTON = re.compile(r"^\s*(\+\s*)?add\b(?!.*\b(comment|note|filter|field|ro
                          re.IGNORECASE)
 _TEXT_FIELD_TYPES = {"text", "textarea", "search"}
 # Plausible values for the other fields of a form, so the browser lets it submit.
-_SIBLING_VALUES = {"email": "argus+{{unique}}@example.test", "password": "Argus-Test-Passw0rd!",
+_SIBLING_VALUES = {"email": "argus+{{unique}}@example.test", "password": "Oculus-Test-Passw0rd!",
                    "url": "https://example.test/", "tel": "5550100", "date": "2026-01-01"}
 _NON_FILLABLE_TYPES = {"button", "checkbox", "color", "file", "hidden", "image", "radio", "range", "reset", "select", "submit"}
 _PAGE_CHECKS = {"assert_no_broken_images", "assert_internal_links", "assert_no_console_errors",
@@ -251,7 +251,7 @@ def define_check(
             steps = [Step(action="assert_stale_row_action", locator=target.semantic_locator)]
         elif flow == "long_name":
             submit = _submit_for(elements, target)
-            long_name = ("Qa7long " + "Argus long item name " * 10).strip()
+            long_name = ("Qa7long " + "Oculus long item name " * 10).strip()
             max_length = target.state.get("max_length")
             if isinstance(max_length, int) and max_length > 0:
                 long_name = long_name[:max_length].rstrip()
@@ -329,12 +329,12 @@ def define_check(
         elif flow == "double_submit":
             steps = [Step(action="assert_double_submit", locator=target.semantic_locator)]
         elif flow in {"back", "refresh", "keyboard"}:
-            steps = [Step(action="fill", locator=target.semantic_locator, value="Argus test input")]
+            steps = [Step(action="fill", locator=target.semantic_locator, value="Oculus test input")]
             if flow != "back":
                 steps = [Step(action="fill", locator=target.semantic_locator, value=_plausible_value(target))]
             if flow == "back":
                 steps.append(Step(action="assert_back_mid_flow", locator=target.semantic_locator,
-                                   value="Argus test input"))
+                                   value="Oculus test input"))
             elif flow == "refresh":
                 submit = next((element for element in elements
                                if element.visible and element.enabled and element.role.casefold() == "button"
@@ -358,7 +358,7 @@ def define_check(
         elif flow == "mobile":
             submit = _submit_for(elements, target)
             steps = [Step(action="set_viewport", value="375x667"),
-                     Step(action="fill", locator=target.semantic_locator, value="Argus mobile test input"),
+                     Step(action="fill", locator=target.semantic_locator, value="Oculus mobile test input"),
                      Step(action="assert_mobile_layout", locator=target.semantic_locator,
                           value=submit.semantic_locator if submit is not None else None)]
         elif flow in {"throttled", "offline"}:
@@ -489,7 +489,7 @@ def _plausible_value(element: ElementCatalogEntry) -> str:
     field_type = str(element.state.get("field_type") or "text")
     if element.role.casefold() == "spinbutton" or field_type == "number":
         return str(element.state.get("min_value") or "1")
-    value = _SIBLING_VALUES.get(field_type, "Argus security check")
+    value = _SIBLING_VALUES.get(field_type, "Oculus security check")
     max_length = element.state.get("max_length")
     if isinstance(max_length, int) and max_length > 0 and "{{" not in value:
         value = value[:max_length]

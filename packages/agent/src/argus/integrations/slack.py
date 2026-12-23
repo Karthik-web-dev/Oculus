@@ -95,7 +95,7 @@ def build_slack_payload(event: Mapping[str, Any]) -> dict[str, Any]:
     if not isinstance(event, Mapping):
         raise TypeError("Bug event must be a mapping")
 
-    lines = ["Argus detected a bug"]
+    lines = ["Oculus detected a bug"]
     for key, label in _ALLOWED_FIELDS:
         value = _clean_value(event.get(key))
         if value:

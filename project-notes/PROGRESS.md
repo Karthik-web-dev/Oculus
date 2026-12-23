@@ -4,7 +4,7 @@ This is a concise handoff snapshot. The chronological record and exact test hist
 
 ## Current implementation
 
-The repository includes the Argus agent API and dashboard, PostgreSQL persistence and Alembic migrations, durable run and integration workers, incremental selection, Slack/Jira/Linear integrations, PostgreSQL backup and restore-check scripts, MCP stdio support, run profiles, accessibility checks, visual-baseline and hosted-visual inspection APIs, adaptive case augmentation, role-aware workflows, bounded fault campaigns, and evidence-labelled cause hypotheses.
+The repository includes the Oculus agent API and dashboard, PostgreSQL persistence and Alembic migrations, durable run and integration workers, incremental selection, Slack/Jira/Linear integrations, PostgreSQL backup and restore-check scripts, MCP stdio support, run profiles, accessibility checks, visual-baseline and hosted-visual inspection APIs, adaptive case augmentation, role-aware workflows, bounded fault campaigns, and evidence-labelled cause hypotheses.
 
 ## Recent D8.6–D8.8 verification
 

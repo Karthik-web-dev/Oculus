@@ -30,7 +30,7 @@ Files to modify or create:
 - `packages/agent/tests/test_integration_webhooks.py`, `test_persistence_migrations.py`, `test_fix_verification.py` — signature, stale/replay, duplicate, unmapped issue, wrong transition, concurrent delivery, and verification enqueue coverage.
 - `.env.example`, `docs/HOW_TO_RUN.md`, `docs/architecture.md` — secrets, registration guidance, retry behavior and loop prevention.
 
-Edge cases include duplicate/reordered events, unknown status names, unmapped issue IDs, disabled integrations, stale timestamps, signature changes from JSON reserialization, concurrent redelivery, and Argus-originated updates. Verification is requested only for a mapped issue transitioning to a configured resolved state. Existing pending/verified bugs are not enqueued again for the same delivery.
+Edge cases include duplicate/reordered events, unknown status names, unmapped issue IDs, disabled integrations, stale timestamps, signature changes from JSON reserialization, concurrent redelivery, and Oculus-originated updates. Verification is requested only for a mapped issue transitioning to a configured resolved state. Existing pending/verified bugs are not enqueued again for the same delivery.
 
 ### Phase B — Operator-visible outbox retry and Linear issue provider
 
@@ -38,7 +38,7 @@ Files to modify or create:
 
 - `packages/agent/src/argus/persistence.py` and migration `0009` if needed — provider-specific external issue mappings and retry audit fields. Keep uniqueness scoped by provider/project/application/bug.
 - `packages/agent/src/argus/integrations/outbox_worker.py` — retain the existing narrow asynchronous delivery callback contract for provider adapters. A separate provider base class is optional and was not introduced because the existing worker already provides the common lease/retry boundary.
-- `packages/agent/src/argus/integrations/linear.py` — implement Linear GraphQL create/update/search with bounded requests, no redirects, token redaction, stable Argus marker, severity-to-priority mapping and ambiguous-create reconciliation.
+- `packages/agent/src/argus/integrations/linear.py` — implement Linear GraphQL create/update/search with bounded requests, no redirects, token redaction, stable Oculus marker, severity-to-priority mapping and ambiguous-create reconciliation.
 - `packages/agent/src/argus/integrations/outbox_worker.py` — provider-aware delivery, retry, dead-letter and manual-requeue behavior with job ID/provider validation and attempt audit.
 - `packages/agent/src/argus/run_store.py`, `api/__init__.py` — authenticated integration retry endpoint, with bounded retries and no direct delivery in request handling.
 - `packages/agent/tests/test_linear_adapter.py`, `test_integration_outbox.py`, `test_api.py` — mock GraphQL, malformed/error/rate-limit responses, ambiguous create, dedupe, scopes and retry permissions.

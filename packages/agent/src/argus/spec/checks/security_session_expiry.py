@@ -8,7 +8,7 @@ CHECK = define_check(
     category="security",
     family="password",
     action="fill",
-    value="Argus-Test-Passw0rd!",
+    value="Oculus-Test-Passw0rd!",
     expected="Expired sessions are redirected safely and private data is cleared.",
     flow="session_expiry",
 )

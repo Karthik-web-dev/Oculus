@@ -51,7 +51,7 @@ class TestDataFactory:
             "token": token,
             "email": f"argus+{token}@example.test",
             "username": f"argus-{token}",
-            "display_name": f"Argus {token}",
+            "display_name": f"Oculus {token}",
             "whitespace": "   \t  ",
         }
 

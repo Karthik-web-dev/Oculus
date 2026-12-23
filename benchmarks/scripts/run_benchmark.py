@@ -192,7 +192,7 @@ def benchmark(config: dict[str, Any], *, runs: int, seed: int, clean: bool, held
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run, replay and score an Argus benchmark configuration")
+    parser = argparse.ArgumentParser(description="Run, replay and score an Oculus benchmark configuration")
     parser.add_argument("--config", type=Path, required=True, help="benchmarks/configs/<name>.json")
     parser.add_argument("--runs", type=int, default=None, help="number of runs (default: the config's)")
     parser.add_argument("--seed", type=int, default=1000)

@@ -1,3 +1,3 @@
-"""Argus autonomous QA agent."""
+"""Oculus autonomous QA agent."""
 
 __version__ = "0.1.0"

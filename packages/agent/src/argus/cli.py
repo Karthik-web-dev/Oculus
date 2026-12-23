@@ -27,13 +27,13 @@ replay_app = typer.Typer(help="Full runs with recorded model answers: no API key
                          no_args_is_help=True)
 app.add_typer(replay_app, name="replay")
 
-mcp_app = typer.Typer(help="Connect MCP clients to the Argus API.", no_args_is_help=True)
+mcp_app = typer.Typer(help="Connect MCP clients to the Oculus API.", no_args_is_help=True)
 app.add_typer(mcp_app, name="mcp")
 
 
 @mcp_app.command(name="serve")
 def serve_mcp() -> None:
-    """Serve Argus tools over stdio for a local MCP client."""
+    """Serve Oculus tools over stdio for a local MCP client."""
     from argus.mcp.server import run_stdio
 
     run_stdio()

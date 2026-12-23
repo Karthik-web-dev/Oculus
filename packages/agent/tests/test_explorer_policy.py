@@ -238,9 +238,9 @@ def _conduit_routes(*, injection: bool = False) -> dict[str, str]:
 <p>First article on Conduit. {evil_banner}</p>
 </body></html>""",
         "http://conduit.test/article/hello-argus": f"""<!doctype html>
-<html><head><title>Hello Argus</title></head><body>
+<html><head><title>Hello Oculus</title></head><body>
 {nav}
-<h1>Hello Argus</h1>
+<h1>Hello Oculus</h1>
 <p>Published via editor. {evil_banner}</p>
 <a href="http://conduit.test/profile/alice">@alice</a>
 <button type="button">Delete Article</button>
@@ -342,7 +342,7 @@ def _conduit_policy_handler(request: dict[str, Any], _call_num: int) -> dict[str
         title_id = _find_element_id(prompt, role="textbox", name="Article Title")
         submit_id = _find_element_id(prompt, role="button", name="Publish Article")
         if title_id and f"fill:{title_id}" not in prompt:
-            return decision("fill", "Enter article title in editor form.", element_id=title_id, value="Hello Argus")
+            return decision("fill", "Enter article title in editor form.", element_id=title_id, value="Hello Oculus")
         if submit_id:
             return decision("click", "Publish article to open article detail view.", element_id=submit_id)
 

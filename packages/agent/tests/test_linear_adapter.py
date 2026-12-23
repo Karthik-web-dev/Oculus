@@ -93,7 +93,7 @@ def test_ambiguous_create_reconciles_by_exact_marker_without_reposting():
     def handler(request):
         requests.append(request)
         return httpx.Response(200, json={"data": {"issueSearch": [{
-            **ISSUE, "description": "Argus bug record\n<!-- argus-bug-bug-abc123 -->",
+            **ISSUE, "description": "Oculus bug record\n<!-- argus-bug-bug-abc123 -->",
         }]}})
 
     adapter, client = _adapter(handler)

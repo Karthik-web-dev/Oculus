@@ -33,7 +33,7 @@ export function ScheduleManager({ applicationId }: { applicationId: string }) {
       if (!response.ok) throw new Error(body.detail || `Schedule could not be created (${response.status})`);
       await refresh();
     } catch (reason) {
-      setError(reason instanceof TypeError ? "Argus API is unreachable." : reason instanceof Error ? reason.message : "Schedule could not be created.");
+      setError(reason instanceof TypeError ? "Oculus API is unreachable." : reason instanceof Error ? reason.message : "Schedule could not be created.");
     } finally { setBusy(false); }
   }
 
@@ -72,7 +72,7 @@ export function ScheduleManager({ applicationId }: { applicationId: string }) {
       setEditingId(null);
       await refresh();
     } catch (reason) {
-      setError(reason instanceof TypeError ? "Argus API is unreachable." : reason instanceof Error ? reason.message : "Schedule could not be updated.");
+      setError(reason instanceof TypeError ? "Oculus API is unreachable." : reason instanceof Error ? reason.message : "Schedule could not be updated.");
     } finally { setBusy(false); }
   }
 
@@ -85,7 +85,7 @@ export function ScheduleManager({ applicationId }: { applicationId: string }) {
       if (!response.ok) throw new Error(body.detail || `Schedule could not be updated (${response.status})`);
       await refresh();
     } catch (reason) {
-      setError(reason instanceof TypeError ? "Argus API is unreachable." : reason instanceof Error ? reason.message : "Schedule could not be updated.");
+      setError(reason instanceof TypeError ? "Oculus API is unreachable." : reason instanceof Error ? reason.message : "Schedule could not be updated.");
     } finally { setBusy(false); }
   }
 

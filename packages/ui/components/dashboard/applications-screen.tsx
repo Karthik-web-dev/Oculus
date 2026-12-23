@@ -31,7 +31,7 @@ export function ApplicationsScreen({ onRun }: { onRun: (app: ApplicationSummary)
       setItems((body as ApplicationResponse).items);
       setError("");
     } catch (reason) {
-      setError(reason instanceof TypeError ? `Can't reach the Argus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Applications could not be loaded.");
+      setError(reason instanceof TypeError ? `Can't reach the Oculus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Applications could not be loaded.");
     } finally {
       setLoaded(true);
     }
@@ -59,7 +59,7 @@ export function ApplicationsScreen({ onRun }: { onRun: (app: ApplicationSummary)
       setDraft({ name: "", url: "", environment: "staging", spec: "", criticalPaths: "" });
       await refresh();
     } catch (reason) {
-      setError(reason instanceof TypeError ? `Can't reach the Argus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Application could not be registered.");
+      setError(reason instanceof TypeError ? `Can't reach the Oculus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Application could not be registered.");
     } finally {
       setSaving(false);
     }
@@ -85,7 +85,7 @@ export function ApplicationsScreen({ onRun }: { onRun: (app: ApplicationSummary)
       setEditingId(null);
       await refresh();
     } catch (reason) {
-      setError(reason instanceof TypeError ? `Can't reach the Argus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Application could not be updated.");
+      setError(reason instanceof TypeError ? `Can't reach the Oculus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Application could not be updated.");
     } finally { setSaving(false); }
   }
 
@@ -119,7 +119,7 @@ export function ApplicationsScreen({ onRun }: { onRun: (app: ApplicationSummary)
       if (!response.ok) throw new Error("detail" in body ? body.detail || `Registration failed (${response.status})` : `Registration failed (${response.status})`);
       setDeploymentDraft({ ...deploymentDraft, deploymentKey: "", sourceRevision: "" });
       await loadDeployments(deploymentApp);
-    } catch (reason) { setError(reason instanceof TypeError ? `Can't reach the Argus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Deployment could not be registered."); }
+    } catch (reason) { setError(reason instanceof TypeError ? `Can't reach the Oculus API at ${argusApiUrl}.` : reason instanceof Error ? reason.message : "Deployment could not be registered."); }
     finally { setSaving(false); }
   }
 

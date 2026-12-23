@@ -1,4 +1,4 @@
-"""Persist Argus-to-Jira issue mappings.
+"""Persist Oculus-to-Jira issue mappings.
 
 Revision ID: 0008_jira_issue_mappings
 Revises: 0007_test_plan_snapshots

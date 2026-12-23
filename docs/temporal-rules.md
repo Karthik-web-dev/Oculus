@@ -6,7 +6,7 @@ a page behaved **over time**, which a single snapshot cannot show.
 
 ## How the data is collected
 
-- Every browser context Argus opens carries the observer, installed with `add_init_script`. It
+- Every browser context Oculus opens carries the observer, installed with `add_init_script`. It
   adds no DOM nodes or styles.
 - After each test step, the tester waits for the page to settle and then collects what the
   observer recorded since the previous step. These per-step chunks are stored in

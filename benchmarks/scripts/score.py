@@ -1,4 +1,4 @@
-"""Score Argus runs against the benchmark manifest (rules and formulas in docs/benchmark.md).
+"""Score Oculus runs against the benchmark manifest (rules and formulas in docs/benchmark.md).
 
 One run directory:
     python benchmarks/scripts/score.py --app demo-shop --run artifacts/runs/<id>
@@ -241,7 +241,7 @@ def load_inputs(manifest: Path, classes: Path, overrides: Path) -> tuple[dict, d
 
 
 def main(argv: Iterable[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Score Argus runs against the benchmark manifest")
+    parser = argparse.ArgumentParser(description="Score Oculus runs against the benchmark manifest")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--run", type=Path, action="append", help="run directory (repeat for several runs)")
     source.add_argument("--reports", type=Path, help="a bug_reports.json on its own")

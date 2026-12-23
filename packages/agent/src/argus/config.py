@@ -27,7 +27,7 @@ class Settings:
         ).split(",")
         if domain.strip()
     )
-    # Set only when this Argus instance is intended to test services on private
+    # Set only when this Oculus instance is intended to test services on private
     # networks (including local fixtures). Public deployments should leave disabled.
     allow_private_targets: bool = os.getenv("ARGUS_ALLOW_PRIVATE_TARGETS", "0").strip().lower() in {
         "1", "true", "yes", "on",

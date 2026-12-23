@@ -1,4 +1,4 @@
-"""Signature and event validation for tracker-to-Argus callbacks."""
+"""Signature and event validation for tracker-to-Oculus callbacks."""
 
 from __future__ import annotations
 

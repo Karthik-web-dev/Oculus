@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "description": "Bug classes Argus claims to detect, and the evidence behind each claim. A manifest bug names one class; a report matches it only if the report shows one of the class's signals. To add a class, append an entry: nothing else changes. Signals are oracle ids, playbook check ids, step actions (assert_*) or derived tags (http-5xx, console-error). status: proven (a planted bug was found with at least 4 of 5 replays; proven_by lists it), built-unproven (the detector exists but no planted bug has been found with it yet), planned (no detector yet). Rules in docs/benchmark.md.",
+  "description": "Bug classes Oculus claims to detect, and the evidence behind each claim. A manifest bug names one class; a report matches it only if the report shows one of the class's signals. To add a class, append an entry: nothing else changes. Signals are oracle ids, playbook check ids, step actions (assert_*) or derived tags (http-5xx, console-error). status: proven (a planted bug was found with at least 4 of 5 replays; proven_by lists it), built-unproven (the detector exists but no planted bug has been found with it yet), planned (no detector yet). Rules in docs/benchmark.md.",
   "families": [
     "security",
     "input-validation",

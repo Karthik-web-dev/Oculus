@@ -1,4 +1,4 @@
-# Argus F1–F7 Implementation Plan
+# Oculus F1–F7 Implementation Plan
 
 This plan follows the user's seven-item list from the preceding conversation. The inline feature list in the latest request was still a placeholder, so the feature IDs below preserve that prior list:
 

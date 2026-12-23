@@ -129,7 +129,7 @@ _CONTROL_METADATA_SCRIPT = r"""(elements, injectedSelector) => {
 
 @asynccontextmanager
 async def _hide_agent_nodes(page: Page):
-    """Temporarily hide marked Argus-owned roots from Playwright queries."""
+    """Temporarily hide marked Oculus-owned roots from Playwright queries."""
     roots = page.locator(AGENT_INJECTED_SELECTOR)
     if not await roots.count():
         yield
@@ -156,7 +156,7 @@ async def _hide_agent_nodes(page: Page):
 
 
 async def capture_accessibility(page: Page) -> str:
-    """Return Playwright's ARIA snapshot, excluding Argus overlays.
+    """Return Playwright's ARIA snapshot, excluding Oculus overlays.
 
     Overlay roots use one of the ``data-argus-*`` markers in
     ``AGENT_INJECTED_SELECTOR``. Their original ``aria-hidden`` values are

@@ -56,25 +56,25 @@ def _text(value: Any, limit: int = 500) -> str:
 def _marker(bug_id: str) -> str:
     value = _text(bug_id, 80).lower()
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}", value):
-        raise PermanentLinearError("Argus bug ID cannot be represented as a Linear marker")
+        raise PermanentLinearError("Oculus bug ID cannot be represented as a Linear marker")
     return f"<!-- argus-bug-{value} -->"
 
 
 def _description(bug: Mapping[str, Any], marker: str) -> str:
     lines = [
         marker,
-        f"Argus bug ID: {_text(bug.get('id'), 80)}",
+        f"Oculus bug ID: {_text(bug.get('id'), 80)}",
         f"Application: {_text(bug.get('application_name'), 120)}",
         f"Severity: {_text(bug.get('severity'), 16)}",
         f"Category: {_text(bug.get('category'), 80)}",
-        f"Current Argus state: {_text(bug.get('status'), 32)}",
+        f"Current Oculus state: {_text(bug.get('status'), 32)}",
         f"Occurrences: {_text(bug.get('occurrence_count'), 16)}",
     ]
     return "\n\n".join(lines)[:4000]
 
 
 def _priority(bug: Mapping[str, Any]) -> int:
-    """Map Argus P0–P3 severity to Linear's native priority scale 1–4."""
+    """Map Oculus P0–P3 severity to Linear's native priority scale 1–4."""
     return {"P0": 1, "P1": 2, "P2": 3, "P3": 4}.get(_text(bug.get("severity"), 16).upper(), 3)
 
 
@@ -168,7 +168,7 @@ class LinearCloudAdapter:
             raise RetryableLinearError("Linear issue reconciliation returned an invalid response")
         matches = [issue for issue in issues if isinstance(issue, Mapping) and marker in _text(issue.get("description"), 8000)]
         if len(matches) > 1:
-            raise PermanentLinearError("Multiple Linear issues share the Argus marker")
+            raise PermanentLinearError("Multiple Linear issues share the Oculus marker")
         return self._identity(matches[0]) if matches else None
 
     @staticmethod
@@ -196,7 +196,7 @@ class LinearCloudAdapter:
                 raise PermanentLinearError("Stored Linear issue mapping is invalid")
             data = await self._graphql(
                 "mutation ArgusUpdateIssue($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success issue { id identifier url description } } }",
-                {"id": issue_id, "input": {"title": f"[Argus] {_text(bug.get('title'), 240) or 'Detected issue'}"[:255],
+                {"id": issue_id, "input": {"title": f"[Oculus] {_text(bug.get('title'), 240) or 'Detected issue'}"[:255],
                                                 "description": _description(bug, marker),
                                                 "priority": _priority(bug)}},
             )
@@ -217,7 +217,7 @@ class LinearCloudAdapter:
             data = await self._graphql(
                 "mutation ArgusCreateIssue($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { id identifier url } } }",
                 {"input": {"teamId": self.team_id,
-                            "title": f"[Argus] {_text(bug.get('title'), 240) or 'Detected issue'}"[:255],
+                            "title": f"[Oculus] {_text(bug.get('title'), 240) or 'Detected issue'}"[:255],
                             "description": _description(bug, marker), "priority": _priority(bug)}},
             )
         except (RetryableLinearError, PermanentLinearError) as exc:
@@ -245,7 +245,7 @@ def build_linear_delivery(adapter: LinearCloudAdapter, store: Any, team_id: str)
             raise PermanentLinearError("Linear sync payload is invalid")
         bug = await asyncio.to_thread(store.get_bug_for_external_issue, application_id, bug_id)
         if bug is None:
-            raise PermanentLinearError("Argus bug no longer exists")
+            raise PermanentLinearError("Oculus bug no longer exists")
         mapping = await asyncio.to_thread(
             store.reserve_issue_mapping, "linear", application_id, bug_id, team_id,
         )

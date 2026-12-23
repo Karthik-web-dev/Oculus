@@ -1,4 +1,4 @@
-# Argus release completion plan
+# Oculus release completion plan
 
 Last updated: 2026-12-16
 

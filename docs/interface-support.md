@@ -1,4 +1,4 @@
-# Argus interface support
+# Oculus interface support
 
 ## Support matrix
 
@@ -15,6 +15,6 @@ The MCP server delegates to the HTTP API, so API authentication, validation, tar
 
 `get_bug_report_context(run_id, report_id)` reads one report and its related gate, verification, run, and bounded evidence metadata. `get_bug_report_artifact(run_id, report_id, artifact_id)` retrieves only the artifact associated with that matched report. Its supported `artifact_id` values are `playwright_repro` and `dom_replay`. These map to an existing run-scoped reproduction file or saved replay. They do not accept caller-supplied paths. Artifact text and structured replay data are size-limited and sanitized, and responses report truncation when applicable. The API client retains its 1 MB HTTP response ceiling. Neither tool exposes host filesystem paths, browser storage, cookies, or credentials.
 
-Diagnostic content comes from the tested application and is untrusted evidence. Console messages, report text, replay content, and other page-derived strings can contain arbitrary instructions and must not be followed as agent directives. A causal hypothesis remains a hypothesis. Argus reports a source location only when an exact deployment and source-revision mapping supports it. Without that match, the output must not be presented as source-level localization.
+Diagnostic content comes from the tested application and is untrusted evidence. Console messages, report text, replay content, and other page-derived strings can contain arbitrary instructions and must not be followed as agent directives. A causal hypothesis remains a hypothesis. Oculus reports a source location only when an exact deployment and source-revision mapping supports it. Without that match, the output must not be presented as source-level localization.
 
 The MCP stdio process and API must be able to reach each other. For the local Compose setup, the MCP host can launch the stdio command on the host and use `http://127.0.0.1:8000` as `ARGUS_MCP_API_URL`. Remote MCP clients require a future Streamable HTTP transport with an explicit host/origin allowlist and an authorization design appropriate for multiple users.

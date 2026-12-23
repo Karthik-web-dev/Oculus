@@ -1,4 +1,4 @@
-"""Isolated Playwright browser contexts for all Argus agents."""
+"""Isolated Playwright browser contexts for all Oculus agents."""
 from __future__ import annotations
 
 import asyncio
@@ -276,7 +276,7 @@ class BrowserSessionFactory:
                 context_options["record_har_path"] = str(session_dir / "network.har")
                 context_options["record_har_mode"] = "full"
             context = await browser.new_context(**context_options)
-            # Every Argus page carries the temporal observer, so agents can wait for the
+            # Every Oculus page carries the temporal observer, so agents can wait for the
             # page to settle instead of sleeping a fixed time. It adds no DOM or styles.
             from argus.perception.temporal import TEMPORAL_OBSERVER_SCRIPT
 

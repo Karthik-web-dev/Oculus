@@ -108,7 +108,7 @@ def test_a_case_is_recorded_in_order_with_step_markers_and_no_secrets(tmp_path):
     assert list(info.step_offsets_ms) == ["0", "1", "2", "3"]
     assert document["worker_id"] == 2 and document["case_id"] == "sign-in"
     assert "Welcome back" in raw  # the page's reaction is in the recording
-    # Passwords are masked in the page by rrweb, typed secrets are redacted by Argus.
+    # Passwords are masked in the page by rrweb, typed secrets are redacted by Oculus.
     assert PASSWORD not in raw
     assert TOKEN not in raw
 

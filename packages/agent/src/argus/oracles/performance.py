@@ -29,7 +29,7 @@ RULE_IDS = (SLOW_RESPONSE, REDUNDANT_REQUESTS)
 BURST_SECONDS = 0.7
 #: Steps that are one user action. Typing is one action per key, and most checks do several things.
 _SINGLE_ACTIONS = frozenset({"goto", "click", "press", "fill", "hover", "assert_control_responds"})
-#: Steps after which Argus itself slows the network down.
+#: Steps after which Oculus itself slows the network down.
 _SLOWED_BY_ARGUS = frozenset({"throttle_network", "set_offline"})
 
 

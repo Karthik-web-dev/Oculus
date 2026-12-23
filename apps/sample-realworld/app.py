@@ -1,4 +1,4 @@
-"""Small, resettable Conduit-inspired target for Argus development.
+"""Small, resettable Conduit-inspired target for Oculus development.
 
 Planted functional bugs (all off unless named in ``BUGS``; ``BUGS=DEMO`` turns all on):
 
@@ -400,7 +400,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "3100"))
     print(f"Workbench sample listening on 0.0.0.0:{port}; enabled bug flags: {sorted(BUGS.flags)}")
-    # Parallel Argus workers open several browser contexts at once; the default listen
+    # Parallel Oculus workers open several browser contexts at once; the default listen
     # backlog (5) would refuse some of their connections.
     ThreadingHTTPServer.request_queue_size = 128
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()

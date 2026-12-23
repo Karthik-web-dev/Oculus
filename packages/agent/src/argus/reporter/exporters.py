@@ -86,7 +86,7 @@ def report_markdown(report: BugReport, *, target_url: str = "", heading: str = "
 
 
 def reports_markdown(reports: Sequence[BugReport], *, target_url: str, run_id: str, note: str = "") -> str:
-    header = [f"# Argus bug report: {target_url}", "",
+    header = [f"# Oculus bug report: {target_url}", "",
               f"Run `{run_id}`, generated {_now()}. {len(reports)} bug(s) found.", ""]
     if note:
         header += [f"_{note}_", ""]
@@ -104,7 +104,7 @@ def github_issue_markdown(report: BugReport, *, target_url: str, run_id: str) ->
     front = ["---", f"title: {json.dumps(f'[{report.severity}] {report.title}')}",
              f"labels: {json.dumps(labels)}", "---", ""]
     body = report_markdown(report, target_url=target_url, heading="##").split("\n", 2)[2]
-    footer = ["", "---", f"_Filed by Argus from run `{run_id}` against {target_url}._", ""]
+    footer = ["", "---", f"_Filed by Oculus from run `{run_id}` against {target_url}._", ""]
     return "\n".join(front) + body + "\n".join(footer)
 
 
@@ -130,7 +130,7 @@ def junit_xml(results: Sequence[TestResult], cases: Sequence[TestCase], reports:
         case = by_case.get(result.test_id)
         suites.setdefault(_suite_name(case), []).append(result)
 
-    root = ET.Element("testsuites", name=f"Argus run {run_id}")
+    root = ET.Element("testsuites", name=f"Oculus run {run_id}")
     totals = {"tests": 0, "failures": 0, "skipped": 0, "time": 0.0}
     for suite_name, items in suites.items():
         suite = ET.SubElement(root, "testsuite", name=suite_name)

@@ -9,7 +9,7 @@ export type DownloadKind = "pdf" | "zip";
 
 /** A readable message; fetch reports an unreachable API only as "Failed to fetch". */
 function errorMessage(error: unknown, fallback: string): string {
-  if (error instanceof TypeError) return `Can't reach the Argus API at ${argusApiUrl}.`;
+  if (error instanceof TypeError) return `Can't reach the Oculus API at ${argusApiUrl}.`;
   return error instanceof Error ? error.message : fallback;
 }
 

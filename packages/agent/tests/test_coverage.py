@@ -149,7 +149,7 @@ def _conduit_routes() -> dict[str, str]:
             "</form></body></html>"
         ),
         "http://conduit.test/article/hello-argus": (
-            f"<!doctype html><html><title>Hello Argus</title><body>{nav}<h1>Hello Argus</h1></body></html>"
+            f"<!doctype html><html><title>Hello Oculus</title><body>{nav}<h1>Hello Oculus</h1></body></html>"
         ),
         "http://conduit.test/profile/alice": (
             f"<!doctype html><html><title>Profile</title><body>{nav}<h1>alice</h1></body></html>"
@@ -184,7 +184,7 @@ def _conduit_policy_handler(request: dict[str, Any], _call_num: int) -> dict[str
     if path == "/editor":
         t_id = _find_el_id(prompt, role="textbox", name="Article Title") or ""
         if t_id and f"fill:{t_id}" not in prompt:
-            return decision("fill", "Fill article title.", element_id=t_id, value="Hello Argus")
+            return decision("fill", "Fill article title.", element_id=t_id, value="Hello Oculus")
         return decision("click", "Publish article.", element_id=_find_el_id(prompt, role="button", name="Publish Article") or "")
     if path.startswith("/article/"):
         return decision("click", "Open profile page.", element_id=_find_el_id(prompt, role="link", name="Profile") or "")

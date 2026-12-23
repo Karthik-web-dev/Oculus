@@ -14,10 +14,10 @@ export function SessionGate({ children }: { children: ReactNode }) {
         headers: apiHeaders(), credentials: "same-origin",
       });
       setState(response.ok ? "signed-in" : response.status === 401 ? "signed-out" : "error");
-      if (response.status !== 401 && !response.ok) setError("Argus authentication is unavailable.");
+      if (response.status !== 401 && !response.ok) setError("Oculus authentication is unavailable.");
     } catch {
       setState("error");
-      setError("Cannot connect to the Argus API.");
+      setError("Cannot connect to the Oculus API.");
     }
   }
 
@@ -47,13 +47,13 @@ export function SessionGate({ children }: { children: ReactNode }) {
     setState("signed-out");
   }
 
-  if (state === "checking") return <main className="session-screen"><p>Checking Argus session…</p></main>;
+  if (state === "checking") return <main className="session-screen"><p>Checking Oculus session…</p></main>;
   if (state !== "signed-in") return (
     <main className="session-screen">
       <form className="session-card" onSubmit={(event) => void signIn(event)}>
-        <img src="/logo/argus-wordmark.svg" alt="Argus" width={132} height={26} />
-        <h1>Sign in to Argus</h1>
-        <p>Enter the API token configured for this Argus server. The browser keeps it only while signing in.</p>
+        <img src="/logo/argus-wordmark.svg" alt="Oculus" width={132} height={26} />
+        <h1>Sign in to Oculus</h1>
+        <p>Enter the API token configured for this Oculus server. The browser keeps it only while signing in.</p>
         <label htmlFor="argus-api-token">API token</label>
         <input id="argus-api-token" type="password" autoComplete="current-password" value={token}
           onChange={(event) => setToken(event.target.value)} required />

@@ -95,7 +95,7 @@ def restore_check(backup: Path, database: str, database_url: str, *, confirm_dis
     )
     parts = integrity.stdout.strip().split(":", 1)
     if integrity.returncode != 0 or len(parts) != 2 or parts[0] != "5" or not parts[1]:
-        raise RuntimeError("Restored database failed required Argus schema integrity checks")
+        raise RuntimeError("Restored database failed required Oculus schema integrity checks")
 
 
 def main(argv: list[str] | None = None) -> int:

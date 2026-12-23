@@ -68,11 +68,11 @@ def _text(value: Any, limit: int = 500) -> str:
 
 def _description(bug: Mapping[str, Any]) -> dict[str, Any]:
     lines = [
-        f"Argus bug ID: {_text(bug.get('id'), 80)}",
+        f"Oculus bug ID: {_text(bug.get('id'), 80)}",
         f"Application: {_text(bug.get('application_name'), 120)}",
         f"Severity: {_text(bug.get('severity'), 16)}",
         f"Category: {_text(bug.get('category'), 80)}",
-        f"Current Argus state: {_text(bug.get('status'), 32)}",
+        f"Current Oculus state: {_text(bug.get('status'), 32)}",
         f"Occurrences: {_text(bug.get('occurrence_count'), 16)}",
     ]
     return {
@@ -144,7 +144,7 @@ class JiraCloudAdapter:
     def marker_for_bug(bug_id: str) -> str:
         marker = f"argus-bug-{bug_id.lower()}"
         if not _LABEL.fullmatch(marker):
-            raise PermanentJiraError("Argus bug ID cannot be represented as a Jira label")
+            raise PermanentJiraError("Oculus bug ID cannot be represented as a Jira label")
         return marker
 
     async def _find_issue(self, marker: str) -> dict[str, str] | None:
@@ -157,7 +157,7 @@ class JiraCloudAdapter:
             raise RetryableJiraError("Jira issue reconciliation returned an invalid response")
         issues = result["issues"]
         if len(issues) > 1:
-            raise PermanentJiraError("Multiple Jira issues share the Argus marker")
+            raise PermanentJiraError("Multiple Jira issues share the Oculus marker")
         return self._issue_identity(issues[0]) if issues else None
 
     def _issue_identity(self, value: Any) -> dict[str, str]:
@@ -224,11 +224,11 @@ class JiraCloudAdapter:
 
     @staticmethod
     def _issue_fields(bug: Mapping[str, Any], marker: str) -> dict[str, Any]:
-        title = _text(bug.get("title"), 240) or "Argus detected an issue"
+        title = _text(bug.get("title"), 240) or "Oculus detected an issue"
         status = re.sub(r"[^a-z0-9_-]", "-", _text(bug.get("status"), 32).lower())[:30] or "unknown"
         labels = ["argus", marker, f"argus-status-{status}"]
         return {
-            "summary": f"[Argus] {title}"[:255],
+            "summary": f"[Oculus] {title}"[:255],
             "description": _description(bug),
             "labels": labels,
         }
@@ -243,7 +243,7 @@ def build_jira_delivery(adapter: JiraCloudAdapter, store: Any, project_key: str)
             raise PermanentJiraError("Jira sync payload is invalid")
         bug = await asyncio.to_thread(store.get_bug_for_jira, application_id, bug_id)
         if bug is None:
-            raise PermanentJiraError("Argus bug no longer exists")
+            raise PermanentJiraError("Oculus bug no longer exists")
         mapping = await asyncio.to_thread(
             store.reserve_jira_mapping, application_id, bug_id, project_key,
         )

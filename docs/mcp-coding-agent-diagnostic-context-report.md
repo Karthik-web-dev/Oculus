@@ -2,11 +2,11 @@
 
 **Status**: implementation brief
 **Date**: 2026-12-17
-**Area**: Argus MCP stdio server and read-only run diagnostics
+**Area**: Oculus MCP stdio server and read-only run diagnostics
 
 ## Summary
 
-Argus's MCP server can tell an agent that a QA run failed and return a short report summary. It currently discards most of the structured reproduction and browser evidence already present in Argus reports. A coding agent can identify a symptom, but often cannot determine which test step failed, what browser or deployment was tested, what console or network error accompanied the failure, or whether Argus reproduced and verified the finding. This makes the MCP interface weak for triage and code-fix workflows.
+Oculus's MCP server can tell an agent that a QA run failed and return a short report summary. It currently discards most of the structured reproduction and browser evidence already present in Oculus reports. A coding agent can identify a symptom, but often cannot determine which test step failed, what browser or deployment was tested, what console or network error accompanied the failure, or whether Oculus reproduced and verified the finding. This makes the MCP interface weak for triage and code-fix workflows.
 
 The data gap is primarily in the MCP projection layer. The API's `GET /runs/{run_id}/reports` already returns bug reports, evidence, gate results, and verification results. Run artifacts and replay data are also served through API routes. MCP filters these responses down to a small allowlisted subset.
 
@@ -22,7 +22,7 @@ The MCP server in `packages/agent/src/argus/mcp/server.py` exposes these read to
 - The report projection omits reproduction steps, the oracle identifier, symptom signature, affected page paths, causal hypothesis and its evidence references, browser and viewport metadata, failure kind, failed-step index, console and network events, replay references, accessibility details, and the contents of attached evidence.
 - The MCP run projection reduces findings and test results to counts and omits artifact and replay references.
 
-Argus already persists relevant data in the `BugReport`, `Evidence`, `GateResult`, `VerificationResult`, and `TestResult` contracts in `packages/shared/src/argus_contracts/models.py`. The API also has routes for run artifacts, a run bundle, and saved DOM replays in `packages/agent/src/argus/api/__init__.py`. The current behavior is covered by `packages/agent/tests/test_mcp_server.py`, including a test that asserts report text is bounded and local filesystem paths are omitted.
+Oculus already persists relevant data in the `BugReport`, `Evidence`, `GateResult`, `VerificationResult`, and `TestResult` contracts in `packages/shared/src/argus_contracts/models.py`. The API also has routes for run artifacts, a run bundle, and saved DOM replays in `packages/agent/src/argus/api/__init__.py`. The current behavior is covered by `packages/agent/tests/test_mcp_server.py`, including a test that asserts report text is bounded and local filesystem paths are omitted.
 
 ## User impact
 
@@ -31,17 +31,17 @@ Given a report summary alone, a coding agent may know that expected and actual b
 1. Reproduce the issue using the same ordered steps and failing step.
 2. Correlate the failure with a JavaScript console exception, failed HTTP request, or accessibility rule.
 3. Understand how strong the evidence is, including repeatability and verification outcome.
-4. Distinguish a confirmed observation from Argus's causal hypothesis.
+4. Distinguish a confirmed observation from Oculus's causal hypothesis.
 5. Find a relevant source location when a deployment-matched source map is available.
 6. Decide whether additional artifacts are needed before touching code.
 
-This is especially limiting when the coding agent has access to the application source repository but does not have access to Argus's local artifact directory. MCP summaries do not bridge that evidence into the agent's context.
+This is especially limiting when the coding agent has access to the application source repository but does not have access to Oculus's local artifact directory. MCP summaries do not bridge that evidence into the agent's context.
 
 ## Desired outcome
 
 An MCP client should be able to request a compact diagnostic context for one report and receive enough structured information to reproduce and investigate it. The agent should be able to request more detail or an artifact only when needed, instead of receiving every run artifact in every tool response.
 
-The diagnostic context should help the agent investigate. It must not claim that Argus knows the source-level root cause unless the report has a deployment- and revision-matched source location. Hypotheses should remain explicitly labeled as hypotheses.
+The diagnostic context should help the agent investigate. It must not claim that Oculus knows the source-level root cause unless the report has a deployment- and revision-matched source location. Hypotheses should remain explicitly labeled as hypotheses.
 
 ## Recommended implementation scope
 
@@ -91,7 +91,7 @@ The existing run-bundle endpoint may be useful for clients that can download att
 
 ## Out of scope
 
-- Giving Argus write access to an application's source repository.
+- Giving Oculus write access to an application's source repository.
 - Having the MCP server edit or commit application code.
 - Claiming a causal hypothesis is a proven root cause.
 - Adding a remote MCP transport or changing the existing shared API-token authorization model.

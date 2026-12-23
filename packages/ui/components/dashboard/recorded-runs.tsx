@@ -27,7 +27,7 @@ export function RecordedRuns({ starting, onPlay, onClose }: { starting: boolean;
       setApps(((await response.json()) as { items: RecordedApp[] }).items);
       setError("");
     } catch {
-      setError("The recorded runs could not be loaded. Is the Argus API running?");
+      setError("The recorded runs could not be loaded. Is the Oculus API running?");
     }
   }, []);
 

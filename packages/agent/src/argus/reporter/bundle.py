@@ -17,7 +17,7 @@ REPORT_FILES = ("bug_report.pdf", "bug_report.html", "bug_reports.md", "bug_repo
 #: Files and folders of the exported Playwright project, relative to the run folder.
 PROJECT_ITEMS = ("package.json", "playwright.config.ts", "tests", ".github")
 
-_README = """# Argus run {run_id}
+_README = """# Oculus run {run_id}
 
 Target: {target_url}
 
@@ -25,7 +25,7 @@ Target: {target_url}
 - `bug_reports.md` / `bug_reports.json`: the same reports as Markdown and JSON.
 - `github_issues/`: one ready-to-file GitHub issue per bug
   (`gh issue create --title "..." --body-file github_issues/01-....md`).
-- `junit.xml`: every test Argus ran, for CI test reporters.
+- `junit.xml`: every test Oculus ran, for CI test reporters.
 - `tests/`: a Playwright project. Each bug has a repro test in `tests/tests/repro/`.
 
 Run the tests:

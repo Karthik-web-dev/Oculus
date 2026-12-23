@@ -1,6 +1,6 @@
 """Mutation check: do the exported Playwright tests catch the planted bugs? (PR-08)
 
-Runs an exported Argus test suite once against the clean app, then once per planted
+Runs an exported Oculus test suite once against the clean app, then once per planted
 bug with only that bug's flag switched on. A bug is *caught* when at least one test
 that passed on clean fails with the bug on.
 

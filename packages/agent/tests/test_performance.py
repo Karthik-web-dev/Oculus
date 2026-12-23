@@ -60,7 +60,7 @@ def test_slow_api_response_is_a_low_severity_finding_that_needs_no_model():
     (_get(), "click"),  # not measured
     (_get(duration_ms=9000, resource_type="image"), "click"),
     (_get(duration_ms=9000, url="https://www.google-analytics.com/collect"), "click"),
-    (_get(duration_ms=9000), "throttle_network"),  # Argus slowed it down
+    (_get(duration_ms=9000), "throttle_network"),  # Oculus slowed it down
 ])
 def test_response_that_is_not_judged_slow(event, action):
     assert _rules([event], action=action) == []
@@ -169,7 +169,7 @@ def _button(code):
 @pytest.mark.parametrize("body, options, rules", [
     (_button("fetch('/api/a')"), {"delay": 3.5}, [SLOW_RESPONSE]),
     (_button("fetch('/api/a')"), {"delay": 0.2}, []),
-    (_button("fetch('/api/a')"), {"hold": 3.5}, []),  # held back by Argus, not by the server
+    (_button("fetch('/api/a')"), {"hold": 3.5}, []),  # held back by Oculus, not by the server
     (_button("for (let i = 0; i < 3; i++) fetch('/api/a')"), {}, [REDUNDANT_REQUESTS]),
     (_button("for (let i = 0; i < 3; i++) fetch('/api/' + i)"), {}, []),
     (_button("setInterval(() => fetch('/api/a'), 600)"), {}, []),

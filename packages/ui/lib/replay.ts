@@ -1,6 +1,6 @@
 import { apiHeaders, argusApiUrl } from "@/lib/api";
 
-/** One rrweb event as Argus saves and streams it (C-08). */
+/** One rrweb event as Oculus saves and streams it (C-08). */
 export interface ReplayEvent {
   type: number;
   timestamp: number;

@@ -1,10 +1,10 @@
-# Argus capabilities and differentiators
+# Oculus capabilities and differentiators
 
 This note summarizes capabilities implemented in this repository. It describes the project’s engineering approach and does not claim academic priority or independent validation.
 
 ## Product focus
 
-Argus is an evidence-first QA agent for web applications. It combines controlled browser exploration, deterministic test execution, bounded model assistance, evidence review, and defect lifecycle tracking in one workflow.
+Oculus is an evidence-first QA agent for web applications. It combines controlled browser exploration, deterministic test execution, bounded model assistance, evidence review, and defect lifecycle tracking in one workflow.
 
 ## Distinctive capabilities in this codebase
 
@@ -15,7 +15,7 @@ Argus is an evidence-first QA agent for web applications. It combines controlled
 - **Opt-in advanced checks.** The system supports an axe-core accessibility audit, operator-driven visual baseline comparison, bounded hosted visual hypotheses, adaptive case augmentation, and explicit offline, 3G, and deterministic race campaigns.
 - **Durable product operations.** PostgreSQL and Alembic back application, deployment, run, bug, verification, schedule, and integration state. Redis is used as an optional disposable cache. Transactional outbox workers support Slack, Jira, and Linear delivery.
 - **Evidence-labelled explanations.** Bug reports may include a cause hypothesis with supporting and contradicting evidence references. Optional source locations are accepted only for an exact registered deployment and revision.
-- **MCP access through the existing API.** A local stdio MCP server reuses Argus API authentication and validation instead of creating a second run-control boundary.
+- **MCP access through the existing API.** A local stdio MCP server reuses Oculus API authentication and validation instead of creating a second run-control boundary.
 
 ## Validation caveats
 

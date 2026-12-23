@@ -231,7 +231,7 @@ class ModelPricing:
     output_per_million: float
 
 
-# Approximate published list prices ($ / 1M tokens) for common Argus model routes.
+# Approximate published list prices ($ / 1M tokens) for common Oculus model routes.
 DEFAULT_MODEL_PRICING: tuple[tuple[str, ModelPricing], ...] = (
     ("llama-3.1-8b-instant", ModelPricing(0.05, 0.08)),
     ("llama-3.3-70b-versatile", ModelPricing(0.59, 0.79)),

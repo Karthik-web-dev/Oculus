@@ -1454,7 +1454,7 @@ async def _run_step(page: Page, step: Step, *, cdp_session: CDPSession | None = 
         # back so the retry differs from the first try only in the optional field.
         await page.wait_for_timeout(300)  # let the app finish handling the refusal first
         await field.evaluate(_FORM_RESTORE_JS, filled)
-        await field.fill("Argus optional text", timeout=step.timeout_ms)
+        await field.fill("Oculus optional text", timeout=step.timeout_ms)
         if not await submit():
             raise TestStepInconclusive("The form is refused even with the optional field filled in.")
         raise AssertionError(

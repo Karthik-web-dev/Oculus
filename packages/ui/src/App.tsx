@@ -22,5 +22,5 @@ export default function App() {
   if (path === "/dashboard") return <DashboardPage />;
   if (path === "/replay") return <ReplayPage />;
 
-  return <main className="not-found"><p>404</p><h1>Page not found</h1><a className="button button-cream" href="/">Return to Argus</a></main>;
+  return <main className="not-found"><p>404</p><h1>Page not found</h1><a className="button button-cream" href="/">Return to Oculus</a></main>;
 }

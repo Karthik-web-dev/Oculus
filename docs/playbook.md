@@ -131,5 +131,5 @@ Network evidence keeps only those headers, and each cookie's name and flags. Coo
 
 | Rule | Reports | Setting |
 |---|---|---|
-| `perf-slow-response` | An API call the server takes 3 s or more to start answering, or a page that shows nothing for that long after it is opened. Time Argus holds a request back is not counted, and tests that throttle the network are skipped. | `ARGUS_SLOW_RESPONSE_MS` |
+| `perf-slow-response` | An API call the server takes 3 s or more to start answering, or a page that shows nothing for that long after it is opened. Time Oculus holds a request back is not counted, and tests that throttle the network are skipped. | `ARGUS_SLOW_RESPONSE_MS` |
 | `perf-redundant-requests` | The same successful GET sent 3 or more times within 0.7 s of one action or page load. Polling, retries after an error and reloads after a write are not counted. | `ARGUS_REDUNDANT_REQUESTS` |

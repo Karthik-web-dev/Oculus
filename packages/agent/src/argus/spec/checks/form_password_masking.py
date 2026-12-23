@@ -6,7 +6,7 @@ CHECK = define_check(
     category="forms",
     family="password",
     action="fill",
-    value="Argus-test-password",
+    value="Oculus-test-password",
     expected="Password fields remain masked and are not exposed in rendered text.",
     flow="password",
 )

@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 
 
 class TargetPolicyError(ValueError):
-    """A target URL violates Argus's URL or network authorization policy."""
+    """A target URL violates Oculus's URL or network authorization policy."""
 
 
 Resolver = Callable[[str], Iterable[str]]

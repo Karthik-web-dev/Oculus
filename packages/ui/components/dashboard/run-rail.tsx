@@ -14,7 +14,7 @@ export function RunRail({ session, onNew, onReplay, onDelete, collapsed, onToggl
 }) {
   const { runs, run: open, screen } = session;
   return (
-    <nav className="dash-rail" aria-label="Argus workspace">
+    <nav className="dash-rail" aria-label="Oculus workspace">
       <button type="button" className="rail-toggle" aria-expanded={!collapsed} aria-label="Runs list" title={collapsed ? "Expand the runs list" : "Collapse the runs list"} onClick={onToggle}>
         <span>Collapse</span>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 4 4 8l4 4M12 4 8 8l4 4" /></svg>

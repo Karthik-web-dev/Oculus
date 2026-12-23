@@ -60,7 +60,7 @@ argus snapshot http://localhost:3100
 
 Use `--output path.json` to choose the output file and `--max-tokens 1200` to reduce the compact-rendering budget. The command reports how many visible controls resolve to a single strict-mode locator. Duplicate accessible names receive a deterministic `nth` suffix; catalog IDs are derived from each control's role, name, and form group.
 
-Argus-owned DOM overlays must be marked with `data-argus-agent`, `data-argus-injected`, or `data-argus-overlay` (or use `#argus-agent-overlay`). The snapshot/catalog boundary excludes these marked roots.
+Oculus-owned DOM overlays must be marked with `data-argus-agent`, `data-argus-injected`, or `data-argus-overlay` (or use `#argus-agent-overlay`). The snapshot/catalog boundary excludes these marked roots.
 
 ## Deterministic application crawl
 

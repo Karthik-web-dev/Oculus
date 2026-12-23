@@ -1,4 +1,4 @@
-# Contributing to Argus
+# Contributing to Oculus
 
 This project is developed in verticals against shared contracts. Read the relevant issue and dossier references before changing a module boundary.
 

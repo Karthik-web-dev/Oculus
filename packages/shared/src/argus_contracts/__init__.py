@@ -1,4 +1,4 @@
-"""Canonical Argus Pydantic contracts shared by backend and generated clients."""
+"""Canonical Oculus Pydantic contracts shared by backend and generated clients."""
 
 from .models import (
     AppGraph,

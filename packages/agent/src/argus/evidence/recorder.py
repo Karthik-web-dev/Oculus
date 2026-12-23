@@ -150,7 +150,7 @@ class EvidenceRedactor:
 
 
 def _server_time_ms(request: Any) -> int | None:
-    """Time the server took to start answering, without any time Argus held the request."""
+    """Time the server took to start answering, without any time Oculus held the request."""
     timing = getattr(request, "timing", None) or {}
     start, end = timing.get("requestStart", -1), timing.get("responseStart", -1)
     return round(end - start) if 0 <= start <= end else None
