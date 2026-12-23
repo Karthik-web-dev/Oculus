@@ -50,6 +50,11 @@ Hosted CI for commit `436228d` is green. Backend tests passed (1,159 passed, 4 s
 - Added `scripts/artifact_archive.py` for atomic artifact backups and safe restore checks into empty disposable directories. Its tests cover nested files, overwrite protection, path traversal, links, and malformed archives. A Docker named-volume backup/restore round-trip also passed, and its temporary volumes were removed. The recommended baseline is daily paired backups, 30-day retention, 24-hour RPO, four-hour RTO, and monthly restore drills. These are proposed operations defaults, with encryption and off-site storage delegated to the selected protected destination.
 - Focused local verification passed: proxy/archive/auth/proxy-wiring checks (57 passed, 2 skipped, 8 browser-engine tests deselected), provider adapter/outbox tests (45 passed, 1 PostgreSQL-dependent test skipped), Ruff, compileall, `docker compose config --quiet`, and `git diff --check`. The new agent image built through the existing ignored offline wheelhouse. A standard online build stalled during package retrieval. The live provider acceptance remains blocked because no Slack/Jira/Linear sandbox credentials or destinations are configured. Latest-revision GitHub Actions status could not be retrieved in this network session.
 
+## S3 CI and test closure — 2026-12-23
+
+- Hosted GitHub Actions CI on `main` (`10590da`, run `51110396082`) passed all jobs (`skeleton-smoke`, `ui`, and `agent`), and open PR runs (`#12`, `#13`) also passed.
+- Local schema verification (`python scripts/generate_schemas.py --check`) and `compileall` passed; `ruff`, `pytest`, and `pnpm` UI checks were environment-blocked in this session. Full CI browser coverage requires `playwright install --with-deps chromium firefox webkit`, PostgreSQL tests require a disposable PostgreSQL service, and live external provider/model paths remain unverified without sandbox credentials.
+
 ## Release status
 
 Core implementation is substantial, but the repository is not certified by a complete, clean multi-browser and live-provider release matrix. Remaining work is listed in [IMPLEMENTATION_LEFT.md](IMPLEMENTATION_LEFT.md). Do not treat mocked provider tests as live acceptance or offline benchmark harness tests as measured model savings.
