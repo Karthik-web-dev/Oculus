@@ -18,6 +18,20 @@ from typing import Any, Literal
 from urllib.parse import quote, urlsplit
 from uuid import uuid4
 
+from fastapi import (
+    Body,
+    Cookie,
+    Depends,
+    FastAPI,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    WebSocket,
+    WebSocketDisconnect,
+)
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from oculus_contracts.artifacts import RunArtifactLayout
 from oculus_contracts.models import (
     CreateApplicationRequest,
@@ -33,20 +47,6 @@ from oculus_contracts.models import (
     VisualCompareRequest,
     VisualInspectionRequest,
 )
-from fastapi import (
-    Body,
-    Cookie,
-    Depends,
-    FastAPI,
-    Header,
-    HTTPException,
-    Query,
-    Request,
-    WebSocket,
-    WebSocketDisconnect,
-)
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import ValidationError
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
