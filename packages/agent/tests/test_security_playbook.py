@@ -121,7 +121,7 @@ def test_sibling_values_respect_maxlength():
     short = [_el("t", "textbox", "Title", form="f", field_type="text", max_length=5),
              _el("b", "textbox", "Body", form="f", field_type="textarea"), _el("s", "button", "Save", form="f")]
     case = next(c for c in _security_cases(short)["security-stored-xss"] if 'name="Body"' in c.steps[1].locator)
-    assert case.steps[0].value == "Oculus"
+    assert case.steps[0].value == "Oculu"
 
 
 def test_stored_xss_needs_a_submit_button_and_only_targets_free_text():
