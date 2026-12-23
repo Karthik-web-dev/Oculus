@@ -247,6 +247,12 @@ The dependency-ordered release plan is [implementation-plan-release-validation.m
 - Verified a full live-browser recorded-model demo journey on `demo-shop` (which includes planted bug `SH-03`): `OCULUS_ALLOW_PRIVATE_TARGETS=1 oculus replay play demo-shop --speed 0 --output artifacts/s2-demo-shop` completed in 177 s with 0 missing model answers, producing 24 verified bug reports (including P0 `SH-03`: *"The page says it worked, but POST /api/orders failed (HTTP 500)"*), 24 exported Playwright repro tests (`tests/repro/finding-*.spec.ts`), 76 gzipped DOM replays, and 1,777 run events.
 - Updated `docs/HOW_TO_RUN.md` with the verified clean-start demo runbook (offline skeleton, CLI recorded-model `demo-shop` / `SH-03` journey, red-to-green `oculus verify` steps, and 3-terminal API/UI dashboard flow), documented the required `OCULUS_ALLOW_PRIVATE_TARGETS=1` opt-in for local targets, and corrected the stale claim that the CLI had no action guard.
 
+### S5 — Submission copy and setup documentation (#6) — 2026-12-22
+
+- Refreshed `README.md` with cross-platform repo-root `.venv` setup commands, verified offline and recorded-model `demo-shop` (`SH-03`) workflows, accurate architecture/pipeline overview, verified tech stack and library versions, AI and tool disclosure, and known limitations.
+- Added `docs/submission-copy.md` containing evidence-based Devpost project-page copy (problem, solution, workflow, stack, APIs/libraries, verified demo results, AI/tool disclosure, and caveats) aligned with `project-notes/NOVELTY.md`, `project-notes/PROGRESS.md`, `project-notes/IMPLEMENTATION_LEFT.md`, and `UPSTREAM_ATTRIBUTION.md`.
+- Updated `project-notes/PROGRESS.md` and verified all relative Markdown links across `README.md`, `docs/HOW_TO_RUN.md`, `docs/submission-copy.md`, `project-notes/PROGRESS.md`, and `docs/implementation-progress.md`.
+
 ### S3 CI and test closure — 2026-12-23
 
 - Inspected hosted GitHub Actions CI on `Karthik-web-dev/Oculus` `main` (`10590da`, run `51110396082`): all three jobs completed `success` (`skeleton-smoke` in 24s, `ui` in 26s, `agent` in 42m 35s). Open PR branch runs (`3-s2-clean-demo-path` at `886c66f` and `6-s5-submission-copy-setup-docs` at `b3af641`) also completed `success`. No reproducible CI code blockers remain on `main`.
