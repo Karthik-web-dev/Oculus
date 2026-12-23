@@ -1,11 +1,11 @@
-from argus.incremental import (
+from oculus.incremental import (
     compare_surfaces,
     fingerprint_surfaces,
     normalize_route,
     select_cases,
 )
-from argus_contracts.models import AppGraphNode, Spec, SpecClaim, Step
-from argus_contracts.models import TestCase as CaseModel
+from oculus_contracts.models import AppGraphNode, Spec, SpecClaim, Step
+from oculus_contracts.models import TestCase as CaseModel
 
 
 def _case(case_id: str, path: str, *, category: str = "journey", claims: list[str] | None = None,

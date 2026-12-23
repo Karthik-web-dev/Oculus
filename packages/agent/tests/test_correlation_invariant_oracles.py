@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 
-from argus.oracles import CorrelationOracle, Execution, InvariantOracle, evaluate
-from argus.reporter.plain_language import human_title, infer_severity
-from argus_contracts.models import Evidence, NetworkEvent, Step, StepEvidence, TestCase, TestResult
+from oculus.oracles import CorrelationOracle, Execution, InvariantOracle, evaluate
+from oculus.reporter.plain_language import human_title, infer_severity
+from oculus_contracts.models import Evidence, NetworkEvent, Step, StepEvidence, TestCase, TestResult
 
 SHOP = "http://localhost:3101"
 BEFORE = '- heading "Checkout"\n- button "Submit order"'

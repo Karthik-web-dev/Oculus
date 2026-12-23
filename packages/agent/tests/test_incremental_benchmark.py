@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from argus.incremental import score_incremental
+from oculus.incremental import score_incremental
 
 
 def test_incremental_benchmark_with_missed_finding_withholds_savings_claim():

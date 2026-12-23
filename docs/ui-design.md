@@ -22,7 +22,7 @@ Everything visual starts from `packages/ui/src/styles/tokens.css` (colours, font
 
 A worker that isn't being watched is drawn faded, and only while it is on the same URL as the watched one, corrected for scrolling.
 
-`pnpm --filter @argus/ui test` covers the positions, timing and live panes.
+`pnpm --filter @oculus/ui test` covers the positions, timing and live panes.
 
 ## Live run screen (`components/run`)
 
@@ -37,7 +37,7 @@ A worker that isn't being watched is drawn faded, and only while it is on the sa
 
 | Claim | Source |
 | --- | --- |
-| 63 kinds of check | Modules in `packages/agent/src/argus/spec/checks`, without `__init__` and `common` |
+| 63 kinds of check | Modules in `packages/agent/src/oculus/spec/checks`, without `__init__` and `common` |
 | 81 planted bugs | `bugs` in `benchmarks/manifest.json` |
 | 2 of 3 replays must agree | `LiveGate.evaluate_many` in `supervisor/live_components.py` |
 

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import pytest
-from argus.reporter.exporters import report_markdown
-from argus.reporter.hypotheses import build_causal_hypothesis
-from argus_contracts.models import (
+from oculus.reporter.exporters import report_markdown
+from oculus.reporter.hypotheses import build_causal_hypothesis
+from oculus_contracts.models import (
     BugReport,
     ConsoleEvent,
     Evidence,

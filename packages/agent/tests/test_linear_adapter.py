@@ -5,7 +5,7 @@ import json
 
 import httpx
 import pytest
-from argus.integrations.linear import (
+from oculus.integrations.linear import (
     AmbiguousLinearCreateError,
     LinearCloudAdapter,
     PermanentLinearError,
@@ -17,7 +17,7 @@ TEAM_ID = "9cfb482a-81e3-4154-b5b9-2c805e70a02d"
 ISSUE = {
     "id": "9cfb482a-81e3-4154-b5b9-2c805e70a02e",
     "identifier": "ARG-23",
-    "url": "https://linear.app/argus/issue/ARG-23/checkout-total-differs",
+    "url": "https://linear.app/oculus/issue/ARG-23/checkout-total-differs",
 }
 BUG = {
     "id": "bug-abc123", "title": "Checkout total differs", "status": "OPEN", "severity": "P1",
@@ -65,7 +65,7 @@ def test_create_uses_team_and_stable_marker_without_evidence_or_raw_output():
     assert all(request.url == "https://api.linear.app/graphql" for request in requests)
     assert requests[0].headers["authorization"] == "linear-private-token"
     body = requests[1].read().decode()
-    assert "argus-bug-bug-abc123" in body
+    assert "oculus-bug-bug-abc123" in body
     assert json.loads(requests[1].content)["variables"]["input"]["priority"] == 2
     assert "secret expected" not in body and "secret actual" not in body and "/checkout" not in body
 
@@ -93,7 +93,7 @@ def test_ambiguous_create_reconciles_by_exact_marker_without_reposting():
     def handler(request):
         requests.append(request)
         return httpx.Response(200, json={"data": {"issueSearch": [{
-            **ISSUE, "description": "Oculus bug record\n<!-- argus-bug-bug-abc123 -->",
+            **ISSUE, "description": "Oculus bug record\n<!-- oculus-bug-bug-abc123 -->",
         }]}})
 
     adapter, client = _adapter(handler)

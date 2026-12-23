@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import json
 
-from argus.spec.playbook import generate, threshold_claims
-from argus_contracts.models import ElementCatalogEntry, Spec, SpecClaim
+from oculus.spec.playbook import generate, threshold_claims
+from oculus_contracts.models import ElementCatalogEntry, Spec, SpecClaim
 
 SHOP = ("A small grocery shop. Shoppers add items to a basket whose total reflects quantities, see a "
         "'Free shipping unlocked!' banner in the basket once it is over $50, and check out.")

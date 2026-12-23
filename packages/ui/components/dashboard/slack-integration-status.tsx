@@ -28,7 +28,7 @@ export function SlackIntegrationStatus() {
   if (!status) return <section className="panel product-panel" aria-label="Slack integration"><h2>Slack notifications</h2><p className="panel-empty">Checking delivery status…</p></section>;
   return <section className="panel product-panel" aria-label="Slack integration">
     <h2>Slack notifications</h2>
-    <p>{status.enabled ? "Webhook configured" : "Not configured · set ARGUS_SLACK_WEBHOOK_URL"}</p>
+    <p>{status.enabled ? "Webhook configured" : "Not configured · set OCULUS_SLACK_WEBHOOK_URL"}</p>
     <div className="product-actions"><span>{status.counts.queued ?? 0} queued</span><span>{status.counts.delivered ?? 0} delivered</span><span>{status.counts.failed ?? 0} failed</span></div>
     {status.recent.some((item) => item.status === "failed") && <p className="notice error">A notification delivery failed. Review the outbox status for retry details.</p>}
     <OutboxRetries provider="slack" recent={status.recent} />

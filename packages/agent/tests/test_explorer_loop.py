@@ -9,8 +9,8 @@ from __future__ import annotations
 import asyncio
 import re
 
-from argus.agents.explorer import GuidedExplorer
-from argus.safety import budget
+from oculus.agents.explorer import GuidedExplorer
+from oculus.safety import budget
 from test_b06_integration import demo_app
 from test_explorer_policy import FakeProvider, _gateway
 
@@ -24,7 +24,7 @@ def _looping_model(request, call):
     element = re.search(rf'- \[([^\]]+)\] \S+ "{re.escape(name)}"', request["prompt"])
     assert element, f"{name} is not in the prompt"
     return {"action": action, "element_id": element.group(1), "target_url": "",
-            "value": f"argus{call}@example.test" if action == "fill" else "", "rationale": "Again."}
+            "value": f"oculus{call}@example.test" if action == "fill" else "", "rationale": "Again."}
 
 
 def _explore(tmp_path, provider, run_id):

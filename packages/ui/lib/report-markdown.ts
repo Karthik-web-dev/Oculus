@@ -4,7 +4,7 @@ import type { BugReport, Evidence, Step } from "@/lib/generated/contracts";
  * Copy-as-Markdown for a bug report.
  *
  * This deliberately mirrors `format_markdown`, `_format_step` and `_evidence_summary` in
- * `packages/agent/src/argus/agents/reporter.py`, the source of truth for the report format.
+ * `packages/agent/src/oculus/agents/reporter.py`, the source of truth for the report format.
  * Keep the two in sync: the copied text for a report must equal the agent's own Markdown.
  */
 

@@ -3,9 +3,9 @@ from __future__ import annotations
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from argus.agents.explorer_crawler import DeterministicCrawler
-from argus.browser.session import BrowserSessionFactory
-from argus_contracts import AppGraph
+from oculus.agents.explorer_crawler import DeterministicCrawler
+from oculus.browser.session import BrowserSessionFactory
+from oculus_contracts import AppGraph
 
 
 class RoutedSessionFactory(BrowserSessionFactory):
@@ -17,7 +17,7 @@ class RoutedSessionFactory(BrowserSessionFactory):
         async def serve(route):
             request = route.request
             path = urlsplit(request.url).path
-            is_authenticated = "argus_auth=1" in request.headers.get("cookie", "")
+            is_authenticated = "oculus_auth=1" in request.headers.get("cookie", "")
             pages = {
                 "/": """<h1>Home</h1>
                     <a href='/a'>A route</a><a href='/b'>B route</a>
@@ -73,7 +73,7 @@ async def test_crawler_discovers_routes_buttons_and_stops_at_caps(tmp_path: Path
 async def test_crawler_bootstraps_auth_and_reuses_storage_state(tmp_path: Path):
     async def authenticate(page):
         await page.context.add_cookies(
-            [{"name": "argus_auth", "value": "1", "url": "http://crawler.test/"}]
+            [{"name": "oculus_auth", "value": "1", "url": "http://crawler.test/"}]
         )
 
     async with RoutedSessionFactory(artifact_dir=tmp_path) as factory:

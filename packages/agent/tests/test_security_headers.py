@@ -13,10 +13,10 @@ from datetime import UTC, datetime, timedelta
 from email.utils import format_datetime
 
 import pytest
-from argus.evidence.recorder import parse_set_cookie
-from argus.oracles import _DEFAULT_ORACLES, Execution, evaluate
-from argus.oracles.console import ConsoleOracle
-from argus.oracles.headers import (
+from oculus.evidence.recorder import parse_set_cookie
+from oculus.oracles import _DEFAULT_ORACLES, Execution, evaluate
+from oculus.oracles.console import ConsoleOracle
+from oculus.oracles.headers import (
     COOKIE_FLAGS,
     MISSING_HEADERS,
     MIXED_CONTENT,
@@ -24,10 +24,10 @@ from argus.oracles.headers import (
     HeadersOracle,
     framing_protected,
 )
-from argus.reporter.deduplicator import deduplicate_findings
-from argus.reporter.plain_language import human_title, infer_severity
-from argus.reporter.playwright_export import playwright_codegen
-from argus_contracts.models import (
+from oculus.reporter.deduplicator import deduplicate_findings
+from oculus.reporter.plain_language import human_title, infer_severity
+from oculus.reporter.playwright_export import playwright_codegen
+from oculus_contracts.models import (
     ConsoleEvent,
     CookieFlags,
     Evidence,
@@ -221,8 +221,8 @@ def test_header_finding_is_not_merged_into_the_failure_of_the_test_that_saw_it()
 def test_reports_have_a_title_a_severity_and_a_repro_assertion(rule):
     assert human_title(rule, "x") != "x" and infer_severity(rule, "x") == "P2"
     source = playwright_codegen([], mode="repro", bug_id="B", oracle_id=rule)
-    assert "  const argusSecurity" in source and "'Bug symptom absent: " in source
-    assert "argusSecurity" not in playwright_codegen([], mode="repro", bug_id="B", oracle_id="http-status")
+    assert "  const oculusSecurity" in source and "'Bug symptom absent: " in source
+    assert "oculusSecurity" not in playwright_codegen([], mode="repro", bug_id="B", oracle_id="http-status")
 
 
 # --------------------------------------------------------- planted bugs, real browser

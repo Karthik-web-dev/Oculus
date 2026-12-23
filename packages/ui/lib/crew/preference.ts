@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-const KEY = "argus.build-animation";
+const KEY = "oculus.build-animation";
 
 /** The saved choice. Until one is made, on unless the system asks for less motion. */
 function initial(): boolean {

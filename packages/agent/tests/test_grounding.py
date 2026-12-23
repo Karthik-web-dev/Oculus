@@ -1,5 +1,5 @@
-from argus.spec.grounding import split_grounded
-from argus_contracts.models import Step, TestCase
+from oculus.spec.grounding import split_grounded
+from oculus_contracts.models import Step, TestCase
 
 GRAPH = {"nodes": [{"url": "http://app.test/", "accessibility_snapshot": '- link "Deals":\n  - /url: /deals'},
                    {"url": "http://app.test/help", "accessibility_snapshot": ""}]}
@@ -32,8 +32,8 @@ def test_nothing_explored_keeps_everything():
 def test_coverage_ignores_journeys_for_pages_the_app_does_not_have():
     """A vague description can make the parser plan journeys for another app; those are never
     tested, so they must not count against route or journey coverage."""
-    from argus.graph.build import _state_coverage_report
-    from argus_contracts.models import AppGraph, AppGraphNode, Spec, Step, TestCase
+    from oculus.graph.build import _state_coverage_report
+    from oculus_contracts.models import AppGraph, AppGraphNode, Spec, Step, TestCase
 
     graph = AppGraph(adjacency={}, nodes=[
         AppGraphNode(id="home", url="http://app.test/", signature="h", captured=True),

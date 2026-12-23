@@ -12,17 +12,17 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from argus import config
-from argus.agents.red_team import needs_judgment, requires_red_team_confirmation
-from argus.oracles import Execution
-from argus.oracles.performance import (
+from oculus import config
+from oculus.agents.red_team import needs_judgment, requires_red_team_confirmation
+from oculus.oracles import Execution
+from oculus.oracles.performance import (
     REDUNDANT_REQUESTS,
     RULE_IDS,
     SLOW_RESPONSE,
     PerformanceOracle,
 )
-from argus.reporter.plain_language import _FIXED_TITLES
-from argus_contracts.models import Evidence, NetworkEvent, Step, TestCase, TestResult
+from oculus.reporter.plain_language import _FIXED_TITLES
+from oculus_contracts.models import Evidence, NetworkEvent, Step, TestCase, TestResult
 from test_b06_integration import _sweep, demo_app
 from test_input_validation_bugs import run_check
 
@@ -135,10 +135,10 @@ def _browse(tmp_path, body, *steps, delay=0.0, page_delay=0.0, hold=0.0):
 
 
 def _with_server(install, ports, tmp_path, steps):
-    from argus.agents.tester import execute_case
-    from argus.browser.session import BrowserSessionFactory
-    from argus.oracles import evaluate
-    from argus_contracts.artifacts import RunArtifactLayout
+    from oculus.agents.tester import execute_case
+    from oculus.browser.session import BrowserSessionFactory
+    from oculus.oracles import evaluate
+    from oculus_contracts.artifacts import RunArtifactLayout
 
     layout = RunArtifactLayout(tmp_path / "runs", "run-perf").initialize()
     case = TestCase(id="case", journey="j", description="d", steps=steps, expected="It works")

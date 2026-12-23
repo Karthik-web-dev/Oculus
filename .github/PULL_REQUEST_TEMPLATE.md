@@ -11,10 +11,10 @@ Closes #
 <!-- Include command output, screenshots, or a short demo clip for the issue criteria. -->
 
 - [ ] Acceptance criteria demonstrated
-- [ ] `argus --stubs` remains working
+- [ ] `oculus --stubs` remains working
 - [ ] Shared contracts and emitted events remain valid
 - [ ] Documentation updated where needed
-- [ ] Added a model call, prompt, check or planted bug? Ran `argus replay check`
+- [ ] Added a model call, prompt, check or planted bug? Ran `oculus replay check`
 - [ ] No secrets or generated run artifacts included
 
 ## Review

@@ -43,7 +43,7 @@ export default function ReplayPage() {
   return (
     <div className="replay-shell">
       <header className="dash-top">
-        <a className="dash-brand" href="/" aria-label="Oculus home"><img src="/logo/argus-wordmark.svg" alt="Oculus" width={88} height={17} /></a>
+        <a className="dash-brand" href="/" aria-label="Oculus home"><img src="/logo/oculus-wordmark.svg" alt="Oculus" width={88} height={17} /></a>
         <div className="dash-context"><strong>Sample replay</strong></div>
         <div className="dash-actions"><a className="btn btn-light btn-sm" href="/dashboard">Open dashboard</a></div>
       </header>

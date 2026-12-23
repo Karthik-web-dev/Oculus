@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from argus.reporter.deduplicator import deduplicate, deduplicate_findings
-from argus.reporter.severity import apply_severity, confidence_score, severity_for
-from argus_contracts.models import (
+from oculus.reporter.deduplicator import deduplicate, deduplicate_findings
+from oculus.reporter.severity import apply_severity, confidence_score, severity_for
+from oculus_contracts.models import (
     BugReport,
     Evidence,
     Finding,
@@ -82,7 +82,7 @@ def test_confidence_combines_oracle_gate_and_red_team_verdict():
 
 
 def _root_cause_case():
-    from argus_contracts.models import ConsoleEvent, Evidence, NetworkEvent
+    from oculus_contracts.models import ConsoleEvent, Evidence, NetworkEvent
 
     image = NetworkEvent(url="http://localhost:3101/static/img/loaf.png", status=404)
     orders = NetworkEvent(url="http://localhost:3101/api/orders", method="POST", status=500)
@@ -146,7 +146,7 @@ def test_resource_error_raised_by_a_failing_test_folds_into_that_test_finding():
 def test_finding_naming_a_bare_path_is_tied_to_that_request_only():
     """"POST /api/tickets returned 500" must not also claim another 500 on the page, which
     would merge two unrelated bugs and split this one from its own HTTP 500 finding."""
-    from argus_contracts.models import NetworkEvent
+    from oculus_contracts.models import NetworkEvent
 
     tickets = NetworkEvent(url="http://localhost:3102/api/tickets", method="POST", status=500)
     popular = NetworkEvent(url="http://localhost:3102/api/kb/popular", status=500)
@@ -174,7 +174,7 @@ def _script_finding(fid: str, oracle: str, actual: str) -> Finding:
 
 
 def _console(message: str) -> Evidence:
-    from argus_contracts.models import ConsoleEvent
+    from oculus_contracts.models import ConsoleEvent
 
     return Evidence(console=[ConsoleEvent(level="error", message=message)])
 
@@ -201,7 +201,7 @@ def test_different_script_errors_stay_separate():
 
 
 def test_empty_action_and_2xx_titles():
-    from argus.reporter.plain_language import human_title
+    from oculus.reporter.plain_language import human_title
 
     assert human_title("spec-assertion", 'AssertionError: With an empty state, "Save basket for later" was '
                        "accepted: POST http://localhost:3101/api/saved-baskets returned HTTP 201 and no error "

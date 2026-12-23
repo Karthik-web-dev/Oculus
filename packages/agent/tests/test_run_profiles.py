@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 import pytest
-from argus.api import RunService
-from argus.browser.session import BrowserSessionFactory
-from argus.evidence.recorder import EvidenceRecorder
-from argus.graph.build import expand_profile_cases
-from argus.safety.guard import ActionGuard
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import CreateRunRequest, RunProfile, Step, TestCase
+from oculus.api import RunService
+from oculus.browser.session import BrowserSessionFactory
+from oculus.evidence.recorder import EvidenceRecorder
+from oculus.graph.build import expand_profile_cases
+from oculus.safety.guard import ActionGuard
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import CreateRunRequest, RunProfile, Step, TestCase
 from pydantic import ValidationError
 
 

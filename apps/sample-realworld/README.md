@@ -61,7 +61,7 @@ BUGS=DEMO docker compose up --build sample-app
 
 Ground truth for each bug is in `benchmarks/manifest.json`. `packages/agent/tests/test_realworld_bugs.py` checks that every bug appears with its flag on and is gone with it off, and that the clean app passes every journey.
 
-**Delete story** is a destructive control, so Oculus only clicks it with `ARGUS_ALLOW_DESTRUCTIVE=1`; set that for runs that should find `BUG-FN-09`. The app is in-memory and reset by `/__test/reset`, so nothing real is lost.
+**Delete story** is a destructive control, so Oculus only clicks it with `OCULUS_ALLOW_DESTRUCTIVE=1`; set that for runs that should find `BUG-FN-09`. The app is in-memory and reset by `/__test/reset`, so nothing real is lost.
 
 ## Routes
 

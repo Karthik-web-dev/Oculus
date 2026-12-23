@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_ARGUS_API_URL?: string;
+  readonly VITE_OCULUS_API_URL?: string;
 }
 
 interface ImportMeta {

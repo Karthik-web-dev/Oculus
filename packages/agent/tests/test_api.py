@@ -10,13 +10,13 @@ from threading import Event, Thread
 from types import SimpleNamespace
 
 import pytest
-from argus import api
-from argus.api import RunService
-from argus.cancellation import raise_if_cancelled
-from argus.run_store import RunStore
-from argus.vision.baselines import VisualBaselineStore
-from argus_contracts.models import Spec, Step
-from argus_contracts.models import TestCase as CaseModel
+from oculus import api
+from oculus.api import RunService
+from oculus.cancellation import raise_if_cancelled
+from oculus.run_store import RunStore
+from oculus.vision.baselines import VisualBaselineStore
+from oculus_contracts.models import Spec, Step
+from oculus_contracts.models import TestCase as CaseModel
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -57,7 +57,7 @@ def _visual_request(*, color: tuple[int, int, int] = (255, 255, 255)) -> dict:
 
 
 def test_fixture_run_sse_resume_run_index_and_artifact_urls(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     with TestClient(api.app) as client:
         response = client.post(
@@ -106,7 +106,7 @@ def test_readiness_checks_database_and_artifact_storage(tmp_path, monkeypatch):
 
 
 def test_visual_baselines_are_authenticated_immutable_and_return_candidate_diff(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path, token="test-api-token")
     baseline = _visual_request()
     with TestClient(api.app) as client:
@@ -166,8 +166,8 @@ def test_visual_inspection_enabled_route_returns_hypothesis_not_bug(tmp_path, mo
         artifact_dir=tmp_path, allowed_domains=(), allow_private_targets=True, api_token="",
         visual_inspection_enabled=True,
     ))
-    monkeypatch.setenv("ARGUS_MODEL_VLM_BASE_URL", "https://vlm.example/v1")
-    monkeypatch.setenv("ARGUS_MODEL_VLM_NAME", "test-vision-model")
+    monkeypatch.setenv("OCULUS_MODEL_VLM_BASE_URL", "https://vlm.example/v1")
+    monkeypatch.setenv("OCULUS_MODEL_VLM_NAME", "test-vision-model")
 
     class StubGateway:
         async def generate(self, **kwargs):
@@ -212,8 +212,8 @@ def test_jira_status_is_authenticated_and_never_exposes_credentials(tmp_path, mo
     secret = "private-jira-api-token"
     monkeypatch.setattr(api, "settings", SimpleNamespace(
         artifact_dir=tmp_path, allowed_domains=(), allow_private_targets=True, api_token="api-secret",
-        jira_enabled=True, jira_base_url="https://argus.atlassian.net", jira_email="bot@example.test",
-        jira_api_token=secret, jira_project_key="ARGUS", jira_issue_type="Bug",
+        jira_enabled=True, jira_base_url="https://oculus.atlassian.net", jira_email="bot@example.test",
+        jira_api_token=secret, jira_project_key="OCULUS", jira_issue_type="Bug",
     ))
     monkeypatch.setattr(api, "run_service", RunService(tmp_path))
     with TestClient(api.app) as client:
@@ -227,7 +227,7 @@ def test_jira_status_is_authenticated_and_never_exposes_credentials(tmp_path, mo
 
 
 def test_test_plan_history_is_authenticated_application_scoped_and_metadata_only(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path, token="plan-api-token")
     with TestClient(api.app) as client:
         app_record = api.run_service.store.create_application("Plan shop", "https://plan.example", "Checkout")
@@ -257,7 +257,7 @@ def test_test_plan_history_is_authenticated_application_scoped_and_metadata_only
 
 
 def test_reusable_plan_loader_uses_postgres_then_app_scoped_redis(tmp_path, monkeypatch):
-    from argus.cache import RedisCache
+    from oculus.cache import RedisCache
 
     class MemoryRedis:
         def __init__(self):
@@ -302,7 +302,7 @@ def test_reusable_plan_loader_uses_postgres_then_app_scoped_redis(tmp_path, monk
 
 @pytest.mark.asyncio
 async def test_completed_live_run_persists_compatible_plan_snapshot(tmp_path, monkeypatch):
-    from argus_contracts.artifacts import RunArtifactLayout
+    from oculus_contracts.artifacts import RunArtifactLayout
 
     service = RunService(tmp_path)
     app_record = service.store.create_application("Run plan", "https://run-plan.example", "Checkout")
@@ -343,7 +343,7 @@ async def test_completed_live_run_persists_compatible_plan_snapshot(tmp_path, mo
 
 
 def test_browser_session_exchange_cookie_csrf_marker_and_logout(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_API_TOKEN", "api-secret-for-session-test")
+    monkeypatch.setenv("OCULUS_API_TOKEN", "api-secret-for-session-test")
     _configure_api(monkeypatch, tmp_path, token="api-secret-for-session-test")
     with TestClient(api.app) as client:
         assert client.get("/integrations/slack").status_code == 401
@@ -357,13 +357,13 @@ def test_browser_session_exchange_cookie_csrf_marker_and_logout(tmp_path, monkey
         assert "secure" not in cookie_header  # Local HTTP remains usable.
 
         assert client.get("/integrations/slack").status_code == 401
-        status = client.get("/integrations/slack", headers={"X-Argus-Session": "1"})
+        status = client.get("/integrations/slack", headers={"X-Oculus-Session": "1"})
         assert status.status_code == 200
-        assert client.get("/auth/session", headers={"X-Argus-Session": "1"}).json() == {"authenticated": True}
+        assert client.get("/auth/session", headers={"X-Oculus-Session": "1"}).json() == {"authenticated": True}
 
-        logout = client.delete("/auth/session", headers={"X-Argus-Session": "1"})
+        logout = client.delete("/auth/session", headers={"X-Oculus-Session": "1"})
         assert logout.status_code == 200
-        assert client.get("/integrations/slack", headers={"X-Argus-Session": "1"}).status_code == 401
+        assert client.get("/integrations/slack", headers={"X-Oculus-Session": "1"}).status_code == 401
 
 
 def test_production_startup_rejects_missing_security_configuration(tmp_path, monkeypatch):
@@ -373,12 +373,12 @@ def test_production_startup_rejects_missing_security_configuration(tmp_path, mon
         SimpleNamespace(artifact_dir=tmp_path, deployment_mode="production", api_token="",
                         database_url="sqlite:///bad.db", allow_private_targets=True),
     )
-    with pytest.raises(RuntimeError, match="ARGUS_API_TOKEN"):
+    with pytest.raises(RuntimeError, match="OCULUS_API_TOKEN"):
         api.validate_production_configuration(api.settings)
 
 
 def test_application_registry_links_runs_and_exposes_persistent_bug_timeline(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     with TestClient(api.app) as client:
         created = client.post("/applications", json={
@@ -438,7 +438,7 @@ def test_application_registry_links_runs_and_exposes_persistent_bug_timeline(tmp
 
 
 def test_registered_application_rejects_foreign_run_target(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     with TestClient(api.app) as client:
         application = client.post("/applications", json={
@@ -461,7 +461,7 @@ def test_registered_application_rejects_foreign_run_target(tmp_path, monkeypatch
 
 
 def test_application_updates_and_deployment_routes_are_revisioned_and_idempotent(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     with TestClient(api.app) as client:
         created = client.post("/applications", json={
@@ -494,7 +494,7 @@ def test_application_updates_and_deployment_routes_are_revisioned_and_idempotent
 
 
 def test_schedule_api_and_deployment_run_trigger_are_durable_and_deduplicated(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     starts = []
 
@@ -546,9 +546,9 @@ def test_schedule_api_and_deployment_run_trigger_are_durable_and_deduplicated(tm
 
 
 def test_bug_verification_endpoint_persists_pass_and_resolves_from_matching_deployment(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
-    from argus.reporter import repro
+    from oculus.reporter import repro
 
     with TestClient(api.app) as client:
         application = client.post("/applications", json={
@@ -587,7 +587,7 @@ def test_bug_verification_endpoint_persists_pass_and_resolves_from_matching_depl
 
 
 def test_fixture_mode_rejects_incremental_scan_without_creating_run_artifacts(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     with TestClient(api.app) as client:
         response = client.post("/runs?mode=fixture", json={
@@ -599,7 +599,7 @@ def test_fixture_mode_rejects_incremental_scan_without_creating_run_artifacts(tm
 
 
 def test_stopping_a_run_marks_it_cancelled_and_ends_its_event_stream(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     started = Event()
 
@@ -625,7 +625,7 @@ def test_stopping_a_run_marks_it_cancelled_and_ends_its_event_stream(tmp_path, m
 
 
 def test_stopping_a_run_left_by_an_earlier_api_process_cancels_it_at_once(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     api.run_service.store.create("orphan", "http://localhost:3100", "Interrupted run")
     api.run_service.store.update("orphan", status="running")
@@ -636,7 +636,7 @@ def test_stopping_a_run_left_by_an_earlier_api_process_cancels_it_at_once(tmp_pa
 
 def test_real_run_start_and_api_token_protection(tmp_path, monkeypatch):
     _configure_api(monkeypatch, tmp_path, token="local-test-token")
-    monkeypatch.setenv("ARGUS_API_TOKEN", "local-test-token")
+    monkeypatch.setenv("OCULUS_API_TOKEN", "local-test-token")
 
     journey = CaseModel(
         id="api-journey",
@@ -652,11 +652,11 @@ def test_real_run_start_and_api_token_protection(tmp_path, monkeypatch):
         return Spec(description=description, journeys=[journey])
 
     monkeypatch.setattr(
-        "argus.supervisor.live_components.LiveSpecParser.parse",
+        "oculus.supervisor.live_components.LiveSpecParser.parse",
         parse_spec_without_provider,
     )
     monkeypatch.setattr(
-        "argus.supervisor.live_components.LivePlaybook.generate",
+        "oculus.supervisor.live_components.LivePlaybook.generate",
         lambda _self, _spec: [],
     )
 
@@ -719,7 +719,7 @@ def test_real_run_start_and_api_token_protection(tmp_path, monkeypatch):
 
 
 def test_reports_endpoint_serves_reports_with_their_gate_and_red_team_results(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     with TestClient(api.app) as client:
         assert client.get("/runs/does-not-exist/reports").status_code == 404
@@ -736,7 +736,7 @@ def test_reports_endpoint_serves_reports_with_their_gate_and_red_team_results(tm
 
 
 def test_reports_endpoint_says_when_a_run_has_not_filed_reports(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     api.run_service.store.create("run-unfinished", "http://localhost:3100", "spec")
     with TestClient(api.app) as client:
@@ -746,7 +746,7 @@ def test_reports_endpoint_says_when_a_run_has_not_filed_reports(tmp_path, monkey
 def test_replay_endpoint_serves_a_saved_case_replay_gzipped(tmp_path, monkeypatch):
     import gzip
 
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     api.run_service.store.create("run-replay", "http://localhost:3100", "spec")
     replays = api.run_service.store.runs_root / "run-replay" / "replays"
@@ -763,7 +763,7 @@ def test_replay_endpoint_serves_a_saved_case_replay_gzipped(tmp_path, monkeypatc
 
 
 def test_run_comparison_reports_observed_metrics_and_withholds_claim_when_finding_is_missed(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     store = api.run_service.store
     application = store.create_application("Compare shop", "https://compare.example", "Compare checkout")
@@ -833,7 +833,7 @@ def test_run_comparison_reports_observed_metrics_and_withholds_claim_when_findin
 
 
 def test_run_comparison_rejects_cross_application_and_wrong_scan_mode(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     store = api.run_service.store
     app_one = store.create_application("One", "https://one.example", "Spec")
@@ -866,7 +866,7 @@ def test_run_comparison_rejects_cross_application_and_wrong_scan_mode(tmp_path, 
 
 
 def test_run_comparison_keeps_missing_metrics_unknown_and_refuses_zero_case_claim(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     store = api.run_service.store
     application = store.create_application("Empty compare", "https://empty.example", "Spec")
@@ -899,7 +899,7 @@ def test_run_comparison_keeps_missing_metrics_unknown_and_refuses_zero_case_clai
 
 
 def test_run_comparison_allows_claim_only_with_parity_and_same_deployment(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     store = api.run_service.store
     application = store.create_application("Parity shop", "https://parity.example", "Spec")
@@ -945,7 +945,7 @@ def test_run_comparison_endpoint_requires_authentication(tmp_path, monkeypatch):
 
 
 def test_run_listing_can_be_application_filtered_for_comparison_selection(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     store = api.run_service.store
     app_one = store.create_application("First", "https://first.example", "Spec")
@@ -962,7 +962,7 @@ def test_run_listing_can_be_application_filtered_for_comparison_selection(tmp_pa
 
 
 def test_run_comparison_does_not_infer_detection_parity_from_missing_occurrences(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     store = api.run_service.store
     application = store.create_application("Evidence compare", "https://evidence.example", "Spec")
@@ -999,7 +999,7 @@ def test_run_comparison_does_not_infer_detection_parity_from_missing_occurrences
 
 
 def test_run_comparison_marks_budget_limited_runs_partial_and_invalid_counts_unknown(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_API_TOKEN", raising=False)
+    monkeypatch.delenv("OCULUS_API_TOKEN", raising=False)
     _configure_api(monkeypatch, tmp_path)
     store = api.run_service.store
     application = store.create_application("Partial compare", "https://partial.example", "Spec")

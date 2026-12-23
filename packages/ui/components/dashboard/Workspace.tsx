@@ -72,7 +72,7 @@ function WorkspaceContent() {
   return (
     <div className="dash" data-rail={rail.collapsed ? "collapsed" : undefined}>
       <header className="dash-top">
-        <a className="dash-brand" href="/" aria-label="Oculus home"><img src="/logo/argus-wordmark.svg" alt="Oculus" width={88} height={17} /></a>
+        <a className="dash-brand" href="/" aria-label="Oculus home"><img src="/logo/oculus-wordmark.svg" alt="Oculus" width={88} height={17} /></a>
         {onRun && (
           <div className="dash-context">
             <StatusPill tone={outcome.tone} label={outcome.label} live={!finished} />

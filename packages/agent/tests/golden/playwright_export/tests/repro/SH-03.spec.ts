@@ -12,7 +12,7 @@
 
 import { test, expect, type TestInfo } from '@playwright/test';
 
-export interface ArgusTestData {
+export interface OculusTestData {
   unique: string;
   token: string;
   email: string;
@@ -20,7 +20,7 @@ export interface ArgusTestData {
   displayName: string;
 }
 
-export function createTestData(testInfo: TestInfo): ArgusTestData {
+export function createTestData(testInfo: TestInfo): OculusTestData {
   const randomPart = (
     globalThis.crypto?.randomUUID?.().replace(/-/g, '') ??
     `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
@@ -29,8 +29,8 @@ export function createTestData(testInfo: TestInfo): ArgusTestData {
   return {
     unique: token,
     token,
-    email: `argus+${token}@example.test`,
-    username: `argus-${token}`,
+    email: `oculus+${token}@example.test`,
+    username: `oculus-${token}`,
     displayName: `Oculus ${token}`,
   };
 }
@@ -52,13 +52,13 @@ test("Order fails with HTTP 500 behind success message", async ({ page }, testIn
       return false;
     }
   };
-  const argusPageErrors: string[] = [];
-  page.on('pageerror', (error) => argusPageErrors.push(error.message));
-  const argusHttpErrors: string[] = [];
+  const oculusPageErrors: string[] = [];
+  page.on('pageerror', (error) => oculusPageErrors.push(error.message));
+  const oculusHttpErrors: string[] = [];
   page.on('response', (response) => {
     const status = response.status();
     if (status < 400 || isIgnoredResource(response.url())) return;
-    argusHttpErrors.push(`${response.request().method()} ${response.url()} -> HTTP ${status}`);
+    oculusHttpErrors.push(`${response.request().method()} ${response.url()} -> HTTP ${status}`);
   });
   await page.goto("/", { waitUntil: 'domcontentloaded', timeout: 10000 });
   await page.getByRole("button", { name: "Add Oat Milk to basket", exact: true }).nth(0).click({ timeout: 10000 });
@@ -66,6 +66,6 @@ test("Order fails with HTTP 500 behind success message", async ({ page }, testIn
   await page.getByRole("textbox", { name: "Email", exact: true }).first().fill(testData.email, { timeout: 10000 });
   await page.getByRole("button", { name: "Submit order", exact: true }).first().click({ timeout: 10000 });
   await expect(page.getByText("Order placed!", { exact: false }).first()).toBeVisible({ timeout: 10000 });
-  expect(argusPageErrors, 'Bug symptom absent: uncaught page errors').toEqual([]);
-  expect(argusHttpErrors, 'Bug symptom absent: unexpected 4xx/5xx responses').toEqual([]);
+  expect(oculusPageErrors, 'Bug symptom absent: uncaught page errors').toEqual([]);
+  expect(oculusHttpErrors, 'Bug symptom absent: unexpected 4xx/5xx responses').toEqual([]);
 });

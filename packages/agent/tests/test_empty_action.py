@@ -11,13 +11,13 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from argus.agents.red_team import needs_judgment
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.safety.guard import get_run_guard, release_run_guard
-from argus.spec.playbook import generate
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import ElementCatalogEntry, Finding, Step, TestCase
+from oculus.agents.red_team import needs_judgment
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.safety.guard import get_run_guard, release_run_guard
+from oculus.spec.playbook import generate
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import ElementCatalogEntry, Finding, Step, TestCase
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SAVE = 'role=button[name="Save basket for later"]'
@@ -105,7 +105,7 @@ def test_non_empty_page_is_inconclusive(tmp_path):
 def test_check_is_generated_for_save_buttons_and_sent_to_the_red_team():
     save = ElementCatalogEntry(id="save", role="button", name="Save basket for later",
                                semantic_locator=SAVE, visible=True, enabled=True, in_viewport=True)
-    from argus_contracts.models import Spec
+    from oculus_contracts.models import Spec
 
     cases = [case for case in generate(Spec(description="a shop", journeys=[]), [save])
              if case.id.startswith("playbook-form-empty-action-")]

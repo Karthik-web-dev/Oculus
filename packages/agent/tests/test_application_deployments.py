@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import pytest
-from argus.api import RunService
-from argus.run_store import RunStore
-from argus_contracts.models import CreateRunRequest
+from oculus.api import RunService
+from oculus.run_store import RunStore
+from oculus_contracts.models import CreateRunRequest
 from fastapi import HTTPException
 
 

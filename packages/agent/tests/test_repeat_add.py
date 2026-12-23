@@ -5,13 +5,13 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from argus.agents.explorer import explore
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.oracles import Execution, evaluate
-from argus.spec.playbook import generate
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import ElementCatalogEntry, Spec, TestResult
+from oculus.agents.explorer import explore
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.oracles import Execution, evaluate
+from oculus.spec.playbook import generate
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import ElementCatalogEntry, Spec, TestResult
 from test_b06_integration import demo_app
 
 SPEC = Spec(description="test the website")

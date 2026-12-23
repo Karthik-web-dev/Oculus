@@ -26,7 +26,7 @@
 
 - **Repository drift:** verify each file path, target, and acceptance criterion against the selected baseline before ticket creation.
 - **Shared contracts:** identify contract/event changes early and apply the stricter review rule from `CONTRIBUTING.md`.
-- **Integration:** prove `argus --stubs` still works and keep generated schemas/types synchronized.
+- **Integration:** prove `oculus --stubs` still works and keep generated schemas/types synchronized.
 - **Security:** keep target authorization fail-closed and test rejection paths for new browser actions, integrations, and artifacts.
 - **Untrusted evidence:** ensure page text, DOM, console, network payloads, and reports cannot become agent instructions.
 
@@ -187,7 +187,7 @@ Milestone weeks W-7 through W-0 are planning placeholders. Confirm the event dat
 
 ### Milestone close
 
-- [ ] Run the milestone integration checks, including `argus --stubs` when applicable.
+- [ ] Run the milestone integration checks, including `oculus --stubs` when applicable.
 - [ ] Review unresolved failures and blocked dependencies before opening the next milestone.
 - [ ] Update `docs/implementation-progress.md` and concise project handoff notes for meaningful implementation changes.
 - [ ] Reforecast later milestones from actual effort instead of preserving the original calendar at all costs.
@@ -208,7 +208,7 @@ Milestone weeks W-7 through W-0 are planning placeholders. Confirm the event dat
 - `docs/implementation-progress.md`
 - `docs/interface-support.md`
 - `packages/agent/tests/`
-- `packages/shared/src/argus_contracts/models.py`
+- `packages/shared/src/oculus_contracts/models.py`
 
 ---
 

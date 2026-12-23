@@ -4,9 +4,9 @@ import asyncio
 import json
 from pathlib import Path
 
-from argus.spec.binder import bind_cases
-from argus_contracts.models import ElementCatalogEntry, Step
-from argus_contracts.models import TestCase as ContractTestCase
+from oculus.spec.binder import bind_cases
+from oculus_contracts.models import ElementCatalogEntry, Step
+from oculus_contracts.models import TestCase as ContractTestCase
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "fixtures"

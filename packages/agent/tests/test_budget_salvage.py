@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from argus.graph.build import _salvage_reports
-from argus.safety.budget import BudgetPolicy
-from argus_contracts.models import BugReport, Evidence, Finding, GateResult, Step
+from oculus.graph.build import _salvage_reports
+from oculus.safety.budget import BudgetPolicy
+from oculus_contracts.models import BugReport, Evidence, Finding, GateResult, Step
 
 
 def _finding(fid: str, signal: str) -> dict:
@@ -65,6 +65,6 @@ def test_a_failing_reporter_does_not_break_the_run_summary():
 
 
 def test_default_step_budget_fits_a_full_run(monkeypatch):
-    monkeypatch.delenv("ARGUS_BUDGET_MAX_STEPS", raising=False)
+    monkeypatch.delenv("OCULUS_BUDGET_MAX_STEPS", raising=False)
     assert BudgetPolicy().max_steps == 1500
     assert BudgetPolicy.from_env().max_steps == 1500

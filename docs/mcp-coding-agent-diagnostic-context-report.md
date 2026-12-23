@@ -14,7 +14,7 @@ The goal is to give a coding agent enough bounded, attributable diagnostic conte
 
 ## Current behavior
 
-The MCP server in `packages/agent/src/argus/mcp/server.py` exposes these read tools:
+The MCP server in `packages/agent/src/oculus/mcp/server.py` exposes these read tools:
 
 - `list_runs` and `get_run` return a bounded run projection. The projection includes identifiers, mode, status, target URL, an error string, a spec capped at 2,000 characters, and summary counts and selected metrics. It does not return individual failed tests, findings, or their evidence.
 - `get_run_reports` fetches `GET /runs/{run_id}/reports`, then returns at most 50 reports. Each report is reduced to string fields among `id`, `severity`, `title`, `category`, `expected`, `actual`, and `verified_by`, each capped at 1,200 characters, plus a boolean `has_evidence`.
@@ -22,7 +22,7 @@ The MCP server in `packages/agent/src/argus/mcp/server.py` exposes these read to
 - The report projection omits reproduction steps, the oracle identifier, symptom signature, affected page paths, causal hypothesis and its evidence references, browser and viewport metadata, failure kind, failed-step index, console and network events, replay references, accessibility details, and the contents of attached evidence.
 - The MCP run projection reduces findings and test results to counts and omits artifact and replay references.
 
-Oculus already persists relevant data in the `BugReport`, `Evidence`, `GateResult`, `VerificationResult`, and `TestResult` contracts in `packages/shared/src/argus_contracts/models.py`. The API also has routes for run artifacts, a run bundle, and saved DOM replays in `packages/agent/src/argus/api/__init__.py`. The current behavior is covered by `packages/agent/tests/test_mcp_server.py`, including a test that asserts report text is bounded and local filesystem paths are omitted.
+Oculus already persists relevant data in the `BugReport`, `Evidence`, `GateResult`, `VerificationResult`, and `TestResult` contracts in `packages/shared/src/oculus_contracts/models.py`. The API also has routes for run artifacts, a run bundle, and saved DOM replays in `packages/agent/src/oculus/api/__init__.py`. The current behavior is covered by `packages/agent/tests/test_mcp_server.py`, including a test that asserts report text is bounded and local filesystem paths are omitted.
 
 ## User impact
 
@@ -101,10 +101,10 @@ The coding agent still needs access to the target application's source checkout 
 
 ## Suggested implementation starting points
 
-- MCP tools and projections: `packages/agent/src/argus/mcp/server.py`
+- MCP tools and projections: `packages/agent/src/oculus/mcp/server.py`
 - MCP protocol and projection tests: `packages/agent/tests/test_mcp_server.py`
-- API report, artifact, replay, and bundle routes: `packages/agent/src/argus/api/__init__.py`
-- Evidence and report contracts: `packages/shared/src/argus_contracts/models.py`
+- API report, artifact, replay, and bundle routes: `packages/agent/src/oculus/api/__init__.py`
+- Evidence and report contracts: `packages/shared/src/oculus_contracts/models.py`
 - MCP usage and support matrix: `docs/HOW_TO_RUN.md` and `docs/interface-support.md`
 
 ## Handoff prompt for Codex

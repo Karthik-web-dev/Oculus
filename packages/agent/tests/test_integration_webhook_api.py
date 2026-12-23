@@ -7,10 +7,10 @@ import time
 from types import SimpleNamespace
 from uuid import uuid4
 
-from argus import api
-from argus.api import RunService
-from argus.persistence import integration_webhook_events, verification_jobs
-from argus.run_store import RunStore
+from oculus import api
+from oculus.api import RunService
+from oculus.persistence import integration_webhook_events, verification_jobs
+from oculus.run_store import RunStore
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
@@ -47,10 +47,10 @@ def _linked_bug(store: RunStore, provider: str) -> str:
     bug = store.record_bug_reports(run_id, [REPORT])[0]
     issue_number = uuid4().int % 1_000_000_000 + 1
     issue_id = str(issue_number) if provider == "jira" else str(uuid4())
-    issue_key = f"ARGUS-{issue_number}" if provider == "jira" else f"ARG-{issue_number}"
-    issue_url = (f"https://argus.atlassian.net/browse/{issue_key}" if provider == "jira"
-                 else f"https://linear.app/argus/issue/{issue_key}/checkout-total")
-    store.reserve_issue_mapping(provider, application["id"], bug["id"], "ARGUS")
+    issue_key = f"OCULUS-{issue_number}" if provider == "jira" else f"ARG-{issue_number}"
+    issue_url = (f"https://oculus.atlassian.net/browse/{issue_key}" if provider == "jira"
+                 else f"https://linear.app/oculus/issue/{issue_key}/checkout-total")
+    store.reserve_issue_mapping(provider, application["id"], bug["id"], "OCULUS")
     store.save_external_issue_mapping(provider, application["id"], bug["id"], {
         "id": issue_id, "key": issue_key, "browse_url": issue_url,
     })
@@ -142,7 +142,7 @@ def test_issue_webhook_routes_reject_oversized_requests_and_missing_configuratio
 
 
 def test_manual_outbox_retry_is_authenticated_provider_scoped_and_failure_only(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/example")
+    monkeypatch.setenv("OCULUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/example")
     store = _configure_webhook_api(
         monkeypatch, tmp_path, api_token="api-test-token",
         slack_webhook_url="https://hooks.slack.com/services/T/B/example", jira_enabled=True,

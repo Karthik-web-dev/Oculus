@@ -1,12 +1,12 @@
 # Agent role interfaces
 
-`argus.interfaces` defines the stable, implementation-independent boundary for each Stage 2 vertical. Methods exchange the Pydantic v2 contracts from `argus_contracts`; the checked-in fixture implementations in `argus.stubs` make every role usable before a live component is ready.
+`oculus.interfaces` defines the stable, implementation-independent boundary for each Stage 2 vertical. Methods exchange the Pydantic v2 contracts from `oculus_contracts`; the checked-in fixture implementations in `oculus.stubs` make every role usable before a live component is ready.
 
 ## Implement a role
 
 ```python
-from argus.interfaces import Explorer
-from argus_contracts.models import AppGraph, ElementCatalogEntry
+from oculus.interfaces import Explorer
+from oculus_contracts.models import AppGraph, ElementCatalogEntry
 
 class MyExplorer(Explorer):
     def explore(self, target_url: str) -> tuple[AppGraph, list[ElementCatalogEntry]]:
@@ -37,7 +37,7 @@ All fixture roles implement these same methods. Add a production implementation 
 From the repository root, install both local Python packages, then run:
 
 ```sh
-argus --stubs
+oculus --stubs
 ```
 
 The walking skeleton runs roles sequentially through `ComponentRegistry`, validates role implementations against their Protocols, exports the golden journeys, writes `QAState` and one `BugReport`, and emits the checked-in event trace under `artifacts/runs/<run_id>/`. The smoke command is `make skeleton`; it does not launch a browser or contact the Conduit URL.
@@ -45,7 +45,7 @@ The walking skeleton runs roles sequentially through `ComponentRegistry`, valida
 Replace selected roles with deterministic contract-compatible demo components using:
 
 ```sh
-argus --stubs --real explorer,tester
+oculus --stubs --real explorer,tester
 ```
 
 The built-in replacements exercise component selection and the same role contracts while delegating to golden fixture data. Register browser-backed implementations with `ComponentRegistry.register_real()` when their verticals are ready; other roles remain fixture-backed.
@@ -55,19 +55,19 @@ The built-in replacements exercise component selection and the same role contrac
 Capture a page with Playwright and write the accessibility tree, typed interactive-element catalog, stable state signature, and token-bounded prompt view to JSON:
 
 ```sh
-argus snapshot http://localhost:3100
+oculus snapshot http://localhost:3100
 ```
 
 Use `--output path.json` to choose the output file and `--max-tokens 1200` to reduce the compact-rendering budget. The command reports how many visible controls resolve to a single strict-mode locator. Duplicate accessible names receive a deterministic `nth` suffix; catalog IDs are derived from each control's role, name, and form group.
 
-Oculus-owned DOM overlays must be marked with `data-argus-agent`, `data-argus-injected`, or `data-argus-overlay` (or use `#argus-agent-overlay`). The snapshot/catalog boundary excludes these marked roots.
+Oculus-owned DOM overlays must be marked with `data-oculus-agent`, `data-oculus-injected`, or `data-oculus-overlay` (or use `#oculus-agent-overlay`). The snapshot/catalog boundary excludes these marked roots.
 
 ## Deterministic application crawl
 
 Build a same-origin route/state graph without calling an LLM:
 
 ```sh
-argus crawl http://localhost:3100 --output artifacts/app_graph.json
+oculus crawl http://localhost:3100 --output artifacts/app_graph.json
 ```
 
 The crawler defaults to 50 pages and 500 navigation/click steps. `AppGraph` keeps
@@ -82,7 +82,7 @@ authenticated context and crawls again:
 
 ```python
 import asyncio
-from argus.agents.explorer_crawler import crawl_app
+from oculus.agents.explorer_crawler import crawl_app
 
 async def login(page):
     await page.get_by_label("Email").fill("qa@example.test")
@@ -101,11 +101,11 @@ credentials out of checked-in scripts and use environment-backed test secrets.
 
 ## Model gateway
 
-`argus.models.ModelGateway` is the sole provider boundary for structured LLM and VLM calls. It validates each response with JSON Schema and supports `cheap`, `strong`, `strong_alt`, and `vlm` tiers. The default Explorer tier is `cheap`; Red Team uses `strong_alt` and startup validation rejects identical provider/model pairs.
+`oculus.models.ModelGateway` is the sole provider boundary for structured LLM and VLM calls. It validates each response with JSON Schema and supports `cheap`, `strong`, `strong_alt`, and `vlm` tiers. The default Explorer tier is `cheap`; Red Team uses `strong_alt` and startup validation rejects identical provider/model pairs.
 
-Set `ARGUS_MODEL_BASE_URL` and `ARGUS_MODEL_API_KEY`, then set `ARGUS_MODEL_CHEAP_NAME`, `ARGUS_MODEL_STRONG_NAME`, `ARGUS_MODEL_STRONG_ALT_NAME`, and `ARGUS_MODEL_VLM_NAME`. A tier can override the shared endpoint and key with `ARGUS_MODEL_<TIER>_BASE_URL` and `ARGUS_MODEL_<TIER>_API_KEY`. Endpoints use the OpenAI-compatible `/chat/completions` API; changing compatible providers or model names requires configuration changes only.
+Set `OCULUS_MODEL_BASE_URL` and `OCULUS_MODEL_API_KEY`, then set `OCULUS_MODEL_CHEAP_NAME`, `OCULUS_MODEL_STRONG_NAME`, `OCULUS_MODEL_STRONG_ALT_NAME`, and `OCULUS_MODEL_VLM_NAME`. A tier can override the shared endpoint and key with `OCULUS_MODEL_<TIER>_BASE_URL` and `OCULUS_MODEL_<TIER>_API_KEY`. Endpoints use the OpenAI-compatible `/chat/completions` API; changing compatible providers or model names requires configuration changes only.
 
-`ARGUS_MODEL_MODE=record` calls the configured provider and saves deterministic JSON cassettes in `ARGUS_MODEL_CASSETTE_DIR`. `ARGUS_MODEL_MODE=replay` reads those cassettes and fails without making a network request when a cassette is missing. `live` makes provider calls without writing cassettes. All modes enforce the shared rate limiter and per-run budgets. For image input on the `vlm` tier, pass the provider's multimodal user content blocks as `prompt` rather than a string.
+`OCULUS_MODEL_MODE=record` calls the configured provider and saves deterministic JSON cassettes in `OCULUS_MODEL_CASSETTE_DIR`. `OCULUS_MODEL_MODE=replay` reads those cassettes and fails without making a network request when a cassette is missing. `live` makes provider calls without writing cassettes. All modes enforce the shared rate limiter and per-run budgets. For image input on the `vlm` tier, pass the provider's multimodal user content blocks as `prompt` rather than a string.
 
 Callers provide a JSON Schema and run identifier:
 
@@ -120,14 +120,14 @@ The gateway retries malformed structured output once, then raises `MalformedMode
 
 ## Browser sessions
 
-Use `argus.browser.session.BrowserSessionFactory` for every browser context. It lazily launches and reuses Chromium, Firefox, and WebKit processes while giving each caller a fresh context. Contexts do not share cookies, localStorage, or IndexedDB unless a caller explicitly supplies a `storage_state`.
+Use `oculus.browser.session.BrowserSessionFactory` for every browser context. It lazily launches and reuses Chromium, Firefox, and WebKit processes while giving each caller a fresh context. Contexts do not share cookies, localStorage, or IndexedDB unless a caller explicitly supplies a `storage_state`.
 
 ```python
 async with BrowserSessionFactory(artifact_dir="artifacts/browser", concurrency_cap=4) as factory:
     session, cdp = await factory.new_context(
         "chromium", viewport={"width": 1440, "height": 900},
         record={"trace": True, "video": True, "har": True},
-        init_scripts=["globalThis.__argusRunId = 'run-123';"],
+        init_scripts=["globalThis.__oculusRunId = 'run-123';"],
     )
     try:
         await session.page.goto("http://localhost:3000")
@@ -148,6 +148,6 @@ The agent Docker image and CI install the same three browser engines. The browse
 
 ## Evidence recorder
 
-`argus.evidence.recorder.EvidenceRecorder` is used by the tester to capture the same bundle for every journey. It records each step's full-page screenshot, an element crop when a step targets an element, and an accessibility snapshot. Network requests carry a zero-based `step_index`; console output and network logs are written to `artifacts/<test_id>/console.json` and `network.json` under the run layout. The recorder finalizes the BrowserSession so `trace.zip` and requested video are flushed before it returns the validated `Evidence` model.
+`oculus.evidence.recorder.EvidenceRecorder` is used by the tester to capture the same bundle for every journey. It records each step's full-page screenshot, an element crop when a step targets an element, and an accessibility snapshot. Network requests carry a zero-based `step_index`; console output and network logs are written to `artifacts/<test_id>/console.json` and `network.json` under the run layout. The recorder finalizes the BrowserSession so `trace.zip` and requested video are flushed before it returns the validated `Evidence` model.
 
 Password/token fields in fill steps are detected from their semantic locator and redacted in textual evidence. Pass factory-provenance values through `synthetic_values` to preserve them in evidence while redacting actual credentials.

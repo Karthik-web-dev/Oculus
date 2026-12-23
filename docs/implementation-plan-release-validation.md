@@ -31,7 +31,7 @@ Acceptance: all browser-session launch/security cases pass on all three supporte
 
 Files to modify: initially none. If a deterministic defect is found, limit code/test edits to the failing execution path and `packages/agent/tests/test_d06_parallel.py`.
 
-Actions: inspect `argus.graph.parity.run_pipeline` and its fixtures; run only `test_parallel_run_finds_exactly_what_the_sequential_run_finds` with verbose timing and faulthandler; compare a one-worker and four-worker execution; fix only a proven hang or excessive wait, preserving symptom parity.
+Actions: inspect `oculus.graph.parity.run_pipeline` and its fixtures; run only `test_parallel_run_finds_exactly_what_the_sequential_run_finds` with verbose timing and faulthandler; compare a one-worker and four-worker execution; fix only a proven hang or excessive wait, preserving symptom parity.
 
 Edge cases: shared app state between sequential and parallel runs, HTTP server shutdown, browser worker cleanup, synthetic LLM delays, and test timeouts masking a deadlock.
 
@@ -89,7 +89,7 @@ Acceptance: runbook names the owner/configuration boundary for retention, encryp
 
 ### R8 — Scope remaining D8 product work
 
-Files to modify: `docs/implementation-plan-remaining.md` and a follow-up implementation plan after re-reading the D8 requirements in `ARGUS_CODEX_IMPLEMENTATION_HANDOFF.md`. Product code is not changed during validation planning.
+Files to modify: `docs/implementation-plan-remaining.md` and a follow-up implementation plan after re-reading the D8 requirements in `OCULUS_CODEX_IMPLEMENTATION_HANDOFF.md`. Product code is not changed during validation planning.
 
 Actions: enumerate each D8 capability and its P1/P2 priority from the handoff, compare it with repository behavior, define acceptance criteria and dependencies, then implement only in a separately dependency-ordered phase after validation blockers are resolved.
 

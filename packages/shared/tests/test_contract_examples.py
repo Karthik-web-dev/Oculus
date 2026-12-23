@@ -4,8 +4,8 @@ from pathlib import Path
 from typing import get_args
 
 import pytest
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import (
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import (
     AppGraph,
     AppGraphEdge,
     AppGraphNode,
@@ -76,7 +76,7 @@ def test_each_contract_accepts_valid_and_rejects_invalid_example(model, valid, i
 
 
 def test_artifact_layout_appends_validated_ndjson_event(tmp_path):
-    from argus_contracts.models import RunEvent
+    from oculus_contracts.models import RunEvent
 
     layout = RunArtifactLayout(tmp_path / "runs", "run-001").initialize()
     artifact_paths = layout.initialize_finding("finding-001")

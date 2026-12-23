@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from argus.safety.target_policy import TargetPolicy, TargetPolicyError
+from oculus.safety.target_policy import TargetPolicy, TargetPolicyError
 
 
 class Resolver:

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const COMMAND = "argus run http://localhost:3100 --spec spec.md";
+const COMMAND = "oculus run http://localhost:3100 --spec spec.md";
 
 /** Counted from the repository; see docs/landing-spec.md for where each comes from. */
 const FACTS = [

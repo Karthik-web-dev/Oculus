@@ -8,14 +8,14 @@ import re
 from pathlib import Path
 
 import pytest
-from argus.agents.explorer import explore
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.oracles import Execution, evaluate
-from argus.spec.playbook import generate
-from argus.safety.guard import get_run_guard, release_run_guard
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import Finding, Spec, TestCase, TestResult
+from oculus.agents.explorer import explore
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.oracles import Execution, evaluate
+from oculus.spec.playbook import generate
+from oculus.safety.guard import get_run_guard, release_run_guard
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import Finding, Spec, TestCase, TestResult
 from test_b06_integration import demo_app
 
 SPEC = Spec(description="test the website")

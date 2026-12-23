@@ -5,10 +5,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from argus.browser.session import BrowserSessionFactory
-from argus.replay import ReplayVariation, replay
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import Finding, Step
+from oculus.browser.session import BrowserSessionFactory
+from oculus.replay import ReplayVariation, replay
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import Finding, Step
 
 
 class _ReplayHandler(BaseHTTPRequestHandler):

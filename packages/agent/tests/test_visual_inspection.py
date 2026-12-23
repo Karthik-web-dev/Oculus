@@ -4,10 +4,10 @@ import base64
 import io
 
 import pytest
-from argus.vision.baselines import VisualBaselineError
-from argus.vision.classifier import route_visual_inspection
-from argus.vision.inspection import VisualInspectionService
-from argus_contracts.models import VisualBaselineIdentity
+from oculus.vision.baselines import VisualBaselineError
+from oculus.vision.classifier import route_visual_inspection
+from oculus.vision.inspection import VisualInspectionService
+from oculus_contracts.models import VisualBaselineIdentity
 from PIL import Image
 
 

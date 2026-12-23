@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://argus.local/benchmarks/manifest.schema.json",
+  "$id": "https://oculus.local/benchmarks/manifest.schema.json",
   "title": "Oculus benchmark manifest",
   "description": "Ground truth for planted bugs. Bug classes are checked against benchmarks/classes.json by the scorer, not enumerated here, so new classes need no schema change.",
   "type": "object",

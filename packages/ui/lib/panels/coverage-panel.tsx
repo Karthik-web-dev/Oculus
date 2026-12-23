@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CoverageGraph } from "@/components/coverage-graph";
-import { apiHeaders, argusApiUrl } from "@/lib/api";
+import { apiHeaders, oculusApiUrl } from "@/lib/api";
 import type { AppGraph, Finding, TestCase } from "@/lib/generated/contracts";
 import { useRunStore } from "@/lib/run-store";
 import { useSharedRunEvents } from "@/lib/use-run-events";
@@ -29,7 +29,7 @@ function LiveCoveragePanel({ runId }: { runId: string }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${argusApiUrl}/runs/${encodeURIComponent(runId)}`, {
+    fetch(`${oculusApiUrl}/runs/${encodeURIComponent(runId)}`, {
       headers: apiHeaders(),
       signal: controller.signal,
     })

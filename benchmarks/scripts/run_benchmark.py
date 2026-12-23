@@ -2,13 +2,13 @@
 
     python benchmarks/scripts/run_benchmark.py --config benchmarks/configs/conduit.json
     python benchmarks/scripts/run_benchmark.py --config benchmarks/configs/conduit.json --runs 3 --clean
-    python benchmarks/scripts/run_benchmark.py --config benchmarks/configs/conduit.json --heldout ..\\argus-heldout
+    python benchmarks/scripts/run_benchmark.py --config benchmarks/configs/conduit.json --heldout ..\\oculus-heldout
 
 The app is hosted in-process with exactly the configured bug flags (``--clean`` = no
 flags), and its state is reset before every run, so a run's bugs are guaranteed rather
 than trusted. ``--url`` targets an app you started yourself instead.
 
-Each run gets a seed (``--seed`` + run index) exported as ARGUS_SEED and PYTHONHASHSEED.
+Each run gets a seed (``--seed`` + run index) exported as OCULUS_SEED and PYTHONHASHSEED.
 Model calls already use temperature 0, but output is not fully deterministic; that is
 why results are reported as mean and range over runs.
 
@@ -99,12 +99,12 @@ def external_app(url: str, reset_url: str | None) -> Iterator[tuple[str, Callabl
 
 # ------------------------------------------------------------------- one run
 
-def run_argus(url: str, spec: str, output: Path, seed: int) -> Path:
-    """One `argus run`; returns its run directory."""
+def run_oculus(url: str, spec: str, output: Path, seed: int) -> Path:
+    """One `oculus run`; returns its run directory."""
     runs_dir = output / "runs"
     before = set(runs_dir.iterdir()) if runs_dir.is_dir() else set()
-    env = {**os.environ, "ARGUS_SEED": str(seed), "PYTHONHASHSEED": str(seed)}
-    subprocess.run([sys.executable, "-m", "argus.cli", "run", "--url", url, "--spec", spec,
+    env = {**os.environ, "OCULUS_SEED": str(seed), "PYTHONHASHSEED": str(seed)}
+    subprocess.run([sys.executable, "-m", "oculus.cli", "run", "--url", url, "--spec", spec,
                     "--output", str(output)], check=True, env=env, cwd=ROOT)
     created = [p for p in runs_dir.iterdir() if p.is_dir() and p not in before]
     if len(created) != 1:
@@ -114,10 +114,10 @@ def run_argus(url: str, spec: str, output: Path, seed: int) -> Path:
 
 def replay_accepted(run_dir: Path, url: str, n: int, reset: Callable[[], None]) -> dict[str, dict[str, int]]:
     """Replay every reported finding ``n`` times in fresh contexts (the "replay 5x" rule)."""
-    from argus.browser.session import BrowserSessionFactory
-    from argus.replay.replayer import replay
-    from argus_contracts.artifacts import RunArtifactLayout
-    from argus_contracts.models import Finding
+    from oculus.browser.session import BrowserSessionFactory
+    from oculus.replay.replayer import replay
+    from oculus_contracts.artifacts import RunArtifactLayout
+    from oculus_contracts.models import Finding
 
     state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
     reports = json.loads((run_dir / "reports" / "bug_reports.json").read_text(encoding="utf-8"))
@@ -149,7 +149,7 @@ def heldout_flags(manifest_path: Path) -> str:
 
 def benchmark(config: dict[str, Any], *, runs: int, seed: int, clean: bool, heldout: Path | None,
               url: str | None, reset_url: str | None, replays: int, output: Path,
-              run_once: Callable[..., Path] = run_argus,
+              run_once: Callable[..., Path] = run_oculus,
               replay_once: Callable[..., dict] = replay_accepted) -> dict[str, Any]:
     split = "held-out" if heldout else "dev"
     manifest_path = (heldout / "manifest.json") if heldout else BENCH / "manifest.json"
@@ -198,7 +198,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=1000)
     parser.add_argument("--clean", action="store_true", help="run the clean build; every report is a false positive")
     parser.add_argument("--heldout", type=Path, default=None,
-                        help="private argus-heldout directory: apply its patch, run its flags, score its manifest")
+                        help="private oculus-heldout directory: apply its patch, run its flags, score its manifest")
     parser.add_argument("--url", default=None, help="target an app you started yourself instead of hosting it")
     parser.add_argument("--reset-url", default=None, help="POST endpoint that resets the external app")
     parser.add_argument("--replays", type=int, default=None, help="replays per finding (default 5; 0 = skip)")

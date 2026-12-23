@@ -12,14 +12,14 @@ cd ..\..
 pip install -e packages\shared
 pip install -e "packages\agent[dev]"
 playwright install chromium
-argus --url http://localhost:3100 --spec "Users can sign in and create an article" --output artifacts
+oculus --url http://localhost:3100 --spec "Users can sign in and create an article" --output artifacts
 ```
 
 After editing a contract model, regenerate schemas and frontend types with `make schemas`. Verify committed outputs with `make check-schemas`.
 
-Run all golden role fixtures offline with `argus --stubs`; details are in [packages/agent/README.md](packages/agent/README.md).
+Run all golden role fixtures offline with `oculus --stubs`; details are in [packages/agent/README.md](packages/agent/README.md).
 
-Run the F-07 walking-skeleton smoke command with `make skeleton`. To exercise selected role replacements while keeping the rest on fixtures, use `argus --stubs --real explorer,tester`.
+Run the F-07 walking-skeleton smoke command with `make skeleton`. To exercise selected role replacements while keeping the rest on fixtures, use `oculus --stubs --real explorer,tester`.
 
 See [docs/HOW_TO_RUN.md](docs/HOW_TO_RUN.md) for setup, CLI options, and run examples.
 

@@ -5,15 +5,15 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
-from argus import api
-from argus.agents.tester import execute_case
-from argus.api import RunService
-from argus.api.screencast import ScreencastHub
-from argus.browser.screencast import CdpScreencastCapture
-from argus.browser.session import BrowserSessionFactory
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import Step as ContractStep
-from argus_contracts.models import TestCase as ContractTestCase
+from oculus import api
+from oculus.agents.tester import execute_case
+from oculus.api import RunService
+from oculus.api.screencast import ScreencastHub
+from oculus.browser.screencast import CdpScreencastCapture
+from oculus.browser.session import BrowserSessionFactory
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import Step as ContractStep
+from oculus_contracts.models import TestCase as ContractTestCase
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
@@ -131,7 +131,7 @@ def test_screencast_hub_keeps_action_cues_and_latest_frame():
 
 def test_screencast_websocket_authenticates_and_delivers_frames(tmp_path, monkeypatch):
     token = "screencast-test-token"
-    monkeypatch.setenv("ARGUS_API_TOKEN", token)
+    monkeypatch.setenv("OCULUS_API_TOKEN", token)
     monkeypatch.setattr(
         api,
         "settings",

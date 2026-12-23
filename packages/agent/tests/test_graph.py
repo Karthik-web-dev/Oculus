@@ -4,11 +4,11 @@ import json
 from pathlib import Path
 
 import pytest
-from argus import config as argus_config
-from argus.graph.build import PHASES, run_supervisor
-from argus.stubs import GoldenFixtures, build_demo_registry
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import Evidence, Step, TestCase, TestResult
+from oculus import config as oculus_config
+from oculus.graph.build import PHASES, run_supervisor
+from oculus.stubs import GoldenFixtures, build_demo_registry
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import Evidence, Step, TestCase, TestResult
 
 
 class _CountedParser:
@@ -81,8 +81,8 @@ def test_fixture_graph_runs_each_role_and_writes_full_event_trace(tmp_path):
 def test_adaptive_cases_run_once_after_normal_pass_and_reach_final_state(tmp_path, monkeypatch):
     from dataclasses import replace
 
-    monkeypatch.setattr(argus_config, "settings", replace(
-        argus_config.settings, adaptive_cases_enabled=True, adaptive_max_cases=2,
+    monkeypatch.setattr(oculus_config, "settings", replace(
+        oculus_config.settings, adaptive_cases_enabled=True, adaptive_max_cases=2,
     ))
     run_id = "adaptive-graph"
     layout, components, _parser, _exporter, fixtures = _fixture_components(tmp_path, run_id)
@@ -92,7 +92,7 @@ def test_adaptive_cases_run_once_after_normal_pass_and_reach_final_state(tmp_pat
         steps=[Step(action="goto", value="http://localhost:3100/new-route"), Step(action="assert", value="Ready")],
     )
     components["playbook"].adapt = lambda **_kwargs: [adaptive_case]
-    assert argus_config.settings.adaptive_cases_enabled is True
+    assert oculus_config.settings.adaptive_cases_enabled is True
     assert callable(components["playbook"].adapt)
     normal_tester = components["tester"]
 
@@ -124,8 +124,8 @@ def test_adaptive_cases_run_once_after_normal_pass_and_reach_final_state(tmp_pat
 def test_adaptive_model_failure_keeps_standard_run_results(tmp_path, monkeypatch):
     from dataclasses import replace
 
-    monkeypatch.setattr(argus_config, "settings", replace(
-        argus_config.settings, adaptive_cases_enabled=True, adaptive_max_cases=2,
+    monkeypatch.setattr(oculus_config, "settings", replace(
+        oculus_config.settings, adaptive_cases_enabled=True, adaptive_max_cases=2,
     ))
     run_id = "adaptive-model-failure"
     _layout, components, _parser, _exporter, fixtures = _fixture_components(tmp_path, run_id)
@@ -171,13 +171,13 @@ def test_resume_continues_from_last_sqlite_checkpoint_without_repeating_phases(t
 
 
 def test_compatible_cached_plan_skips_generation_but_still_binds_and_executes(tmp_path):
-    from argus.incremental import (
+    from oculus.incremental import (
         TEST_PLAN_SCHEMA_VERSION,
         fingerprint_surfaces,
         spec_fingerprint,
         surface_set_fingerprint,
     )
-    from argus_contracts.models import AppGraph, AppGraphNode, TestCase
+    from oculus_contracts.models import AppGraph, AppGraphNode, TestCase
 
     first_id = "plan-source"
     first_layout, first_components, _parser, _exporter, fixtures = _fixture_components(tmp_path, first_id)

@@ -4,7 +4,7 @@ import json
 import re
 from xml.etree import ElementTree as ET
 
-from argus_contracts.models import (
+from oculus_contracts.models import (
     BugReport,
     ConsoleEvent,
     Evidence,
@@ -15,7 +15,7 @@ from argus_contracts.models import (
     TestResult,
 )
 
-from argus.reporter.exporters import MARKDOWN_SECTIONS, report_markdown, write_exports
+from oculus.reporter.exporters import MARKDOWN_SECTIONS, report_markdown, write_exports
 
 TARGET = "http://shop.test/"
 
@@ -98,7 +98,7 @@ def test_github_issue_has_title_and_labels_front_matter(tmp_path):
     front = issue.split("---\n")[1]
     assert json.loads(front.split("title: ", 1)[1].splitlines()[0]) == "[P1] Order fails | silently"
     assert json.loads(front.split("labels: ", 1)[1].splitlines()[0]) == [
-        "bug", "argus", "severity:high", "functional"]
+        "bug", "oculus", "severity:high", "functional"]
     assert "## Steps to reproduce" in issue and "run `r1`" in issue
 
 
@@ -133,7 +133,7 @@ def test_bundle_zips_reports_and_the_playwright_project(tmp_path):
     import io
     import zipfile
 
-    from argus.reporter.bundle import build_bundle
+    from oculus.reporter.bundle import build_bundle
 
     run_dir = tmp_path / "run"
     _run(run_dir / "reports", [_report()])
@@ -141,7 +141,7 @@ def test_bundle_zips_reports_and_the_playwright_project(tmp_path):
     (run_dir / "package.json").write_text("{}", "utf-8")
     (run_dir / "playwright.config.ts").write_text("export default {}", "utf-8")
     for rel in ("tests/repro/checkout.spec.ts", "tests/generated/browse.spec.ts",
-                ".github/workflows/argus-tests.yml", "tests/node_modules/x/index.js"):
+                ".github/workflows/oculus-tests.yml", "tests/node_modules/x/index.js"):
         (run_dir / rel).parent.mkdir(parents=True, exist_ok=True)
         (run_dir / rel).write_text("x", "utf-8")
     (run_dir / "artifacts").mkdir()
@@ -151,7 +151,7 @@ def test_bundle_zips_reports_and_the_playwright_project(tmp_path):
     assert {"README.md", "bug_report.pdf", "bug_report.html", "bug_reports.md", "bug_reports.json",
             "junit.xml", "tests/package.json", "tests/playwright.config.ts",
             "tests/tests/repro/checkout.spec.ts", "tests/tests/generated/browse.spec.ts",
-            "tests/.github/workflows/argus-tests.yml"} <= names
+            "tests/.github/workflows/oculus-tests.yml"} <= names
     assert any(name.startswith("github_issues/01-") for name in names)
     assert not any("node_modules" in name or name.startswith("artifacts") for name in names)
 
@@ -164,7 +164,7 @@ def test_pdf_points_at_the_failing_request_instead_of_generic_advice(tmp_path):
 
 
 def test_where_to_look_ignores_unrelated_page_load_failures():
-    from argus.reporter.document import _where, _where_to_look
+    from oculus.reporter.document import _where, _where_to_look
 
     evidence = Evidence(network=[
         NetworkEvent(method="GET", url="http://shop.test/static/img/loaf.png", status=404),

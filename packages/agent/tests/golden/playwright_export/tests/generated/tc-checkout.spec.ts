@@ -10,7 +10,7 @@
 
 import { test, expect, type TestInfo } from '@playwright/test';
 
-export interface ArgusTestData {
+export interface OculusTestData {
   unique: string;
   token: string;
   email: string;
@@ -18,7 +18,7 @@ export interface ArgusTestData {
   displayName: string;
 }
 
-export function createTestData(testInfo: TestInfo): ArgusTestData {
+export function createTestData(testInfo: TestInfo): OculusTestData {
   const randomPart = (
     globalThis.crypto?.randomUUID?.().replace(/-/g, '') ??
     `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
@@ -27,8 +27,8 @@ export function createTestData(testInfo: TestInfo): ArgusTestData {
   return {
     unique: token,
     token,
-    email: `argus+${token}@example.test`,
-    username: `argus-${token}`,
+    email: `oculus+${token}@example.test`,
+    username: `oculus-${token}`,
     displayName: `Oculus ${token}`,
   };
 }

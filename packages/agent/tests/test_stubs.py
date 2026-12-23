@@ -3,8 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import get_args
 
-from argus.cli import app
-from argus.interfaces import (
+from oculus.cli import app
+from oculus.interfaces import (
     Binder,
     EventBus,
     Explorer,
@@ -17,7 +17,7 @@ from argus.interfaces import (
     SpecParser,
     Tester,
 )
-from argus.stubs import (
+from oculus.stubs import (
     FixtureBinder,
     FixtureEventBus,
     FixtureExplorer,
@@ -32,8 +32,8 @@ from argus.stubs import (
     GoldenFixtures,
     run_stub_demo,
 )
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import (
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import (
     AppGraph,
     BugReport,
     ElementCatalogEntry,
@@ -104,12 +104,12 @@ def test_stub_run_assembles_roles_and_writes_contract_artifacts(tmp_path):
     assert generated == ["tc-analytics-noise.spec.ts"]
     assert repro == ["finding-true.spec.ts"]
     assert "Spec Claims:" in (artifact_dir / "tests" / "generated" / generated[0]).read_text(encoding="utf-8")
-    for project_file in ("playwright.config.ts", "package.json", ".github/workflows/argus-tests.yml"):
+    for project_file in ("playwright.config.ts", "package.json", ".github/workflows/oculus-tests.yml"):
         assert (artifact_dir / project_file).is_file(), project_file
     assert len(__import__("json").loads((artifact_dir / "reports" / "bug_reports.json").read_text(encoding="utf-8"))) == 1
 
 
-def test_argus_run_stubs_cli_is_offline_and_runnable(tmp_path):
+def test_oculus_run_stubs_cli_is_offline_and_runnable(tmp_path):
     result = CliRunner().invoke(app, ["run", "--stubs", "--output", str(tmp_path)])
     assert result.exit_code == 0, result.output
     assert "60" in result.output and "events" in result.output

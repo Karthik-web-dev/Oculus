@@ -16,7 +16,7 @@ export default function LandingPage() {
     <div className="landing" id="top" data-building={building || undefined}>
       <header className="land-nav">
         <nav aria-label="Main">
-          <a href="#top" aria-label="Oculus, back to top"><img src="/logo/argus-wordmark.svg" alt="" width={84} height={16} /></a>
+          <a href="#top" aria-label="Oculus, back to top"><img src="/logo/oculus-wordmark.svg" alt="" width={84} height={16} /></a>
           <div className="land-links"><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#proof">Why trust it</a><a href="/replay">Sample replay</a></div>
           <CrewDock />
           <a className="btn btn-light btn-sm" href="/dashboard">Open dashboard</a>

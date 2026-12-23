@@ -1,5 +1,5 @@
 {
-  "name": "argus-exported-tests",
+  "name": "oculus-exported-tests",
   "version": "1.0.0",
   "private": true,
   "description": "Standalone Playwright test suite exported by Oculus",

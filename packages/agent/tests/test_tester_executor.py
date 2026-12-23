@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import asyncio
 
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.spec.data_factory import TestDataFactory
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import Step, TestCase
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.spec.data_factory import TestDataFactory
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import Step, TestCase
 
 
 def _case(*steps: Step, expected: str = "The welcome message is visible.") -> TestCase:

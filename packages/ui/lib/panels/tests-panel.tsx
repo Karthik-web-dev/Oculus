@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { TestsPanel, type ExplainedResult, type RunArtifactRef } from "@/components/tests-panel";
-import { apiHeaders, argusApiUrl } from "@/lib/api";
+import { apiHeaders, oculusApiUrl } from "@/lib/api";
 import type { BugReport, TestCase, TestResult } from "@/lib/generated/contracts";
 import { useRunStore } from "@/lib/run-store";
 import { useSharedRunEvents } from "@/lib/use-run-events";
@@ -31,7 +31,7 @@ function LiveTestsPanel({ runId }: { runId: string }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${argusApiUrl}/runs/${encodeURIComponent(runId)}`, {
+    fetch(`${oculusApiUrl}/runs/${encodeURIComponent(runId)}`, {
       headers: apiHeaders(),
       signal: controller.signal,
     })

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import dataclasses
 
-import argus.config
-from argus.supervisor.live_components import LivePlaybook
-from argus_contracts.models import Spec, TestCase
+import oculus.config
+from oculus.supervisor.live_components import LivePlaybook
+from oculus_contracts.models import Spec, TestCase
 
 
 def _case(check_id: str, n: int) -> TestCase:
@@ -16,9 +16,9 @@ def _case(check_id: str, n: int) -> TestCase:
 
 def _select(monkeypatch, checks: dict[str, int], cap: int, *, fault_profiles=()) -> list[str]:
     cases = [_case(check_id, n) for check_id, count in checks.items() for n in range(count)]
-    monkeypatch.setattr("argus.spec.playbook.generate", lambda spec, elements: cases)
-    monkeypatch.setattr(argus.config, "settings", dataclasses.replace(
-        argus.config.settings, playbook_max_cases=cap, playbook_max_targets_per_check=2))
+    monkeypatch.setattr("oculus.spec.playbook.generate", lambda spec, elements: cases)
+    monkeypatch.setattr(oculus.config, "settings", dataclasses.replace(
+        oculus.config.settings, playbook_max_cases=cap, playbook_max_targets_per_check=2))
     return [case.id.removeprefix("playbook-").rsplit("-element-", 1)[0]
             for case in LivePlaybook(fault_profiles=fault_profiles).generate(
                 Spec(description="test the site"))]

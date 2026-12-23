@@ -7,13 +7,13 @@ from threading import Barrier, Event
 import pytest
 from alembic import command
 from alembic.config import Config
-from argus.persistence import schedules
-from argus.run_store import RunStore
+from oculus.persistence import schedules
+from oculus.run_store import RunStore
 from sqlalchemy import create_engine, inspect
 
 
 def test_fresh_database_migrates_application_bug_and_surface_history(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_DATABASE_URL", raising=False)
+    monkeypatch.delenv("OCULUS_DATABASE_URL", raising=False)
     database_path = tmp_path / "migration.sqlite3"
     config = Config("alembic.ini")
     config.set_main_option("sqlalchemy.url", f"sqlite+pysqlite:///{database_path.as_posix()}")
@@ -32,9 +32,9 @@ def test_fresh_database_migrates_application_bug_and_surface_history(tmp_path, m
 
 
 def test_postgresql_persists_concurrent_bug_occurrences_and_surface_snapshots(tmp_path):
-    database_url = os.getenv("ARGUS_TEST_POSTGRES_URL")
+    database_url = os.getenv("OCULUS_TEST_POSTGRES_URL")
     if not database_url:
-        pytest.skip("Set ARGUS_TEST_POSTGRES_URL to run PostgreSQL integration coverage")
+        pytest.skip("Set OCULUS_TEST_POSTGRES_URL to run PostgreSQL integration coverage")
     store = RunStore(tmp_path, database_url)
     application_id = f"pg-test-{os.getpid()}-{time.time_ns()}"
     application = store.create_application(
@@ -108,9 +108,9 @@ def test_postgresql_persists_concurrent_bug_occurrences_and_surface_snapshots(tm
 
 
 def test_postgresql_schedule_pause_racing_due_tick_does_not_enqueue(tmp_path):
-    database_url = os.getenv("ARGUS_TEST_POSTGRES_URL")
+    database_url = os.getenv("OCULUS_TEST_POSTGRES_URL")
     if not database_url:
-        pytest.skip("Set ARGUS_TEST_POSTGRES_URL to run PostgreSQL integration coverage")
+        pytest.skip("Set OCULUS_TEST_POSTGRES_URL to run PostgreSQL integration coverage")
     store = RunStore(tmp_path, database_url)
     application = store.create_application(
         "Schedule race", "https://schedule-race.example", "Check schedule race",

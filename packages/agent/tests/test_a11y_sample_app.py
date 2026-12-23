@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from argus.browser.session import BrowserSessionFactory
-from argus.perception.a11y import inspect_page
+from oculus.browser.session import BrowserSessionFactory
+from oculus.perception.a11y import inspect_page
 
 SAMPLE_HTML = Path(__file__).parents[3] / "apps" / "sample-realworld" / "index.html"
 SAMPLE_STORIES = [

@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from argus.incremental import score_incremental
+from oculus.incremental import score_incremental
 
 
 def main() -> int:

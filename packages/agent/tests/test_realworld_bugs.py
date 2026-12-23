@@ -233,8 +233,8 @@ def test_clean_ui_journeys(browser):
 
 def _b06_execute(base_url: str, steps_data: list[dict], network: list[dict], snapshots: list[str],
                  expected: str) -> list:
-    from argus.oracles import Execution, evaluate
-    from argus_contracts.models import (
+    from oculus.oracles import Execution, evaluate
+    from oculus_contracts.models import (
         Evidence,
         NetworkEvent,
         Step,
@@ -396,9 +396,9 @@ def _run_async(coro):
 
 
 def test_a11y01_hover_only_delete_flag_toggle_and_hover_probe(tmp_path: Path):
-    from argus.browser.session import BrowserSessionFactory
-    from argus.perception.hover_probe import ORACLE_HOVER_ONLY, probe_page_hover
-    from argus_contracts.artifacts import RunArtifactLayout
+    from oculus.browser.session import BrowserSessionFactory
+    from oculus.perception.hover_probe import ORACLE_HOVER_ONLY, probe_page_hover
+    from oculus_contracts.artifacts import RunArtifactLayout
 
     async def probe(url: str):
         layout = RunArtifactLayout(tmp_path / "runs", "pr06-hover").initialize()
@@ -424,11 +424,11 @@ def test_a11y01_hover_only_delete_flag_toggle_and_hover_probe(tmp_path: Path):
 def _run_temporal_on_workbench(tmp_path: Path, flags: str, steps_data: list[dict]) -> list[str]:
     import asyncio
 
-    from argus.agents.tester import execute_case
-    from argus.browser.session import BrowserSessionFactory
-    from argus.oracles import Execution, TemporalOracle
-    from argus_contracts.artifacts import RunArtifactLayout
-    from argus_contracts.models import Step, TestCase, TestResult
+    from oculus.agents.tester import execute_case
+    from oculus.browser.session import BrowserSessionFactory
+    from oculus.oracles import Execution, TemporalOracle
+    from oculus_contracts.artifacts import RunArtifactLayout
+    from oculus_contracts.models import Step, TestCase, TestResult
 
     layout = RunArtifactLayout(tmp_path / "runs", f"tm-{abs(hash(flags))}").initialize()
     case = TestCase(id="tc-tm", journey="Temporal", description="Check temporal target",
@@ -478,7 +478,7 @@ def test_tm02_silent_comment_update_flag_toggle(browser, tmp_path: Path):
 
 @pytest.mark.parametrize("flags, should_stay_stale", [("", False), ("BUG-VS-01", True)])
 def test_vs01_profile_canvas_chart_flag_toggle(browser, flags: str, should_stay_stale: bool):
-    from argus.vision.classifier import classify_surface
+    from oculus.vision.classifier import classify_surface
 
     with page_on(browser, flags) as page:
         page.get_by_role("link", name="Profile").click()

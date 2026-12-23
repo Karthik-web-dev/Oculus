@@ -7,18 +7,18 @@ import time
 from uuid import uuid4
 
 import pytest
-from argus.integrations.webhooks import (
+from oculus.integrations.webhooks import (
     parse_jira_resolution_event,
     parse_linear_resolution_event,
     verify_jira_webhook,
     verify_linear_webhook,
 )
-from argus.persistence import (
+from oculus.persistence import (
     bug_verifications,
     integration_webhook_events,
     verification_jobs,
 )
-from argus.run_store import RunStore
+from oculus.run_store import RunStore
 from sqlalchemy import select
 
 REPORT = {
@@ -62,10 +62,10 @@ def _record_linked_bug(store: RunStore, provider: str):
     bug = store.record_bug_reports(run_id, [REPORT])[0]
     issue_number = uuid4().int % 1_000_000_000 + 1
     external_id = str(issue_number) if provider == "jira" else str(uuid4())
-    issue_key = f"ARGUS-{issue_number}" if provider == "jira" else f"ARG-{issue_number}"
-    url = (f"https://argus.atlassian.net/browse/{issue_key}" if provider == "jira"
-           else f"https://linear.app/argus/issue/{issue_key}/checkout-total-differs")
-    store.reserve_issue_mapping(provider, app["id"], bug["id"], "ARGUS" if provider == "jira" else str(uuid4()))
+    issue_key = f"OCULUS-{issue_number}" if provider == "jira" else f"ARG-{issue_number}"
+    url = (f"https://oculus.atlassian.net/browse/{issue_key}" if provider == "jira"
+           else f"https://linear.app/oculus/issue/{issue_key}/checkout-total-differs")
+    store.reserve_issue_mapping(provider, app["id"], bug["id"], "OCULUS" if provider == "jira" else str(uuid4()))
     store.save_external_issue_mapping(provider, app["id"], bug["id"], {
         "id": external_id, "key": issue_key, "browse_url": url,
     })

@@ -11,7 +11,7 @@ The old Git history will be replaced by a clean, phased import history. Every ne
 1. **Repository ignore rules** — `.gitignore` only. Commit this before other files so local secrets, dependency folders, caches, and build output stay out of the index.
 2. **Workspace and build configuration** — `.dockerignore`, `.env.example`, `.gitattributes`, `.pre-commit-config.yaml`, `AGENTS.md`, `alembic.ini`, `docker-compose.yml`, `Makefile`, root package manifests and lockfiles, Python package manifests, and Docker/UI build configuration.
 3. **Shared contracts** — `CONTRACTS.md`, `packages/shared/src`, and `packages/shared/schemas`. These define the types consumed by the backend and dashboard.
-4. **Backend foundations and safety** — root modules under `packages/agent/src/argus`, plus `browser`, `safety`, `perception`, and `state`. This establishes configuration, data types, browser lifecycle, target policy, and low-level page observations.
+4. **Backend foundations and safety** — root modules under `packages/agent/src/oculus`, plus `browser`, `safety`, `perception`, and `state`. This establishes configuration, data types, browser lifecycle, target policy, and low-level page observations.
 5. **QA planning and execution** — `agents`, `spec`, `oracles`, and `evidence`. These depend on shared contracts and backend foundations.
 6. **Orchestration and replay** — `graph`, `supervisor`, `recorded`, `replay`, `cancellation.py`, `coverage.py`, and `incremental.py`.
 7. **Persistence and API runtime** — Alembic migrations, `persistence.py`, `run_store.py`, `api`, `worker.py`, `verification_worker.py`, and PostgreSQL operations scripts.

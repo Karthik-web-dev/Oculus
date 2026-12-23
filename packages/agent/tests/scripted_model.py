@@ -6,14 +6,14 @@ import json
 import re
 from typing import Any
 
-from argus.models import _LAST_CALL_META
-from argus.recorded.tape import purpose_of, questions_in
+from oculus.models import _LAST_CALL_META
+from oculus.recorded.tape import purpose_of, questions_in
 
 ENVIRONMENT = {
-    "ARGUS_MODEL_CHEAP_NAME": "scripted-small", "ARGUS_MODEL_CHEAP_BASE_URL": "http://model.invalid/v1",
-    "ARGUS_MODEL_CHEAP_API_KEY": "scripted-secret-key",
-    "ARGUS_MODEL_STRONG_ALT_NAME": "scripted-large", "ARGUS_MODEL_STRONG_ALT_BASE_URL": "http://model.invalid/v1",
-    "ARGUS_MODEL_STRONG_ALT_API_KEY": "scripted-secret-key", "ARGUS_MODEL_RPM": "6000",
+    "OCULUS_MODEL_CHEAP_NAME": "scripted-small", "OCULUS_MODEL_CHEAP_BASE_URL": "http://model.invalid/v1",
+    "OCULUS_MODEL_CHEAP_API_KEY": "scripted-secret-key",
+    "OCULUS_MODEL_STRONG_ALT_NAME": "scripted-large", "OCULUS_MODEL_STRONG_ALT_BASE_URL": "http://model.invalid/v1",
+    "OCULUS_MODEL_STRONG_ALT_API_KEY": "scripted-secret-key", "OCULUS_MODEL_RPM": "6000",
 }
 SHOP_SPEC = {
     "description": "A small grocery shop",

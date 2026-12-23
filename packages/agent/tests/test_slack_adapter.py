@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import httpx
 import pytest
-from argus.integrations.slack import (
+from oculus.integrations.slack import (
     PermanentSlackError,
     RetryableSlackError,
     SlackWebhookAdapter,

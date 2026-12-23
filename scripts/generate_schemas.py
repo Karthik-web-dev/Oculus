@@ -9,7 +9,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages/shared/src"))
 
-from argus_contracts import models
+from oculus_contracts import models
 
 CONTRACT_NAMES = [
     "SpecClaim", "SpecEntity", "ValidationRule", "Step", "TestCase", "Spec", "BindingResult",
@@ -70,8 +70,8 @@ def outputs() -> dict[Path, str]:
                              if key not in {"$defs", "$schema", "$id"}}
     aggregate = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "https://argus.local/schemas/contracts.schema.json",
-        "title": "ArgusContracts",
+        "$id": "https://oculus.local/schemas/contracts.schema.json",
+        "title": "OculusContracts",
         "oneOf": [{"$ref": f"#/$defs/{name}"} for name in CONTRACT_NAMES],
         "$defs": definitions,
     }

@@ -6,12 +6,12 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.oracles import Execution, evaluate
-from argus.oracles.temporal import RULE_IDS, TEMPORAL_CONFIDENCE, TemporalOracle
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import Evidence, Step, TestCase, TestResult
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.oracles import Execution, evaluate
+from oculus.oracles.temporal import RULE_IDS, TEMPORAL_CONFIDENCE, TemporalOracle
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import Evidence, Step, TestCase, TestResult
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RIG_HTML = (REPO_ROOT / "apps" / "temporal-rig" / "oracle_rig.html").read_text(encoding="utf-8")

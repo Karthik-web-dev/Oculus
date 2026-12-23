@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ReportCard } from "@/components/report-card";
-import { apiHeaders, argusApiUrl } from "@/lib/api";
+import { apiHeaders, oculusApiUrl } from "@/lib/api";
 import type { BugReport, GateResult, VerificationResult } from "@/lib/generated/contracts";
 import bugReportsJson from "../../../../fixtures/bug_reports.json";
 import gateResultsJson from "../../../../fixtures/gate_results.json";
@@ -28,7 +28,7 @@ export function useRunReports(runId: string, filed: boolean): ReportsState {
     if (!filed) return;
     const controller = new AbortController();
     setState({ status: "loading" });
-    fetch(`${argusApiUrl}/runs/${encodeURIComponent(runId)}/reports`, { headers: apiHeaders(), signal: controller.signal })
+    fetch(`${oculusApiUrl}/runs/${encodeURIComponent(runId)}/reports`, { headers: apiHeaders(), signal: controller.signal })
       .then(async (response) => {
         if (response.status === 409) throw new Error("Reports appear here once the run finishes.");
         if (!response.ok) throw new Error(`Could not load reports (HTTP ${response.status}).`);

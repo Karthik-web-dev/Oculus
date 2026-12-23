@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit, urlunsplit
 
-_SAFE_DATABASE_PREFIX = "argus_restore_check_"
+_SAFE_DATABASE_PREFIX = "oculus_restore_check_"
 
 
 def _connection_environment(database_url: str) -> tuple[dict[str, str], str]:
@@ -37,11 +37,11 @@ def _connection_environment(database_url: str) -> tuple[dict[str, str], str]:
 def restore_check(backup: Path, database: str, database_url: str, *, confirm_disposable: bool) -> None:
     if (
         not confirm_disposable
-        or not re.fullmatch(r"argus_restore_check_[A-Za-z0-9_]{1,48}", database)
+        or not re.fullmatch(r"oculus_restore_check_[A-Za-z0-9_]{1,48}", database)
     ):
         raise ValueError(f"Restore target must start with {_SAFE_DATABASE_PREFIX} and require --confirm-disposable")
     if not database_url:
-        raise ValueError("Set ARGUS_DATABASE_URL or provide --database-url")
+        raise ValueError("Set OCULUS_DATABASE_URL or provide --database-url")
     backup = backup.expanduser().resolve(strict=True)
     if not backup.is_file():
         raise ValueError("Backup path must be a file")
@@ -78,7 +78,7 @@ def restore_check(backup: Path, database: str, database_url: str, *, confirm_dis
         raise RuntimeError(f"pg_restore failed with exit code {restored.returncode}; target was not dropped")
     target_url_parts = urlsplit(database_url)
     migration_env = env.copy()
-    migration_env["ARGUS_DATABASE_URL"] = urlunsplit(target_url_parts._replace(path=f"/{database}"))
+    migration_env["OCULUS_DATABASE_URL"] = urlunsplit(target_url_parts._replace(path=f"/{database}"))
     repository_root = Path(__file__).resolve().parents[1]
     migrated = subprocess.run(
         [sys.executable, "-m", "alembic", "-c", str(repository_root / "alembic.ini"), "upgrade", "head"],
@@ -102,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("backup", type=Path)
     parser.add_argument("--database", required=True, help=f"Existing disposable DB beginning with {_SAFE_DATABASE_PREFIX}")
-    parser.add_argument("--database-url", default=os.getenv("ARGUS_DATABASE_URL", ""))
+    parser.add_argument("--database-url", default=os.getenv("OCULUS_DATABASE_URL", ""))
     parser.add_argument("--confirm-disposable", action="store_true", help="Confirm this existing database is disposable and may be populated")
     args = parser.parse_args(argv)
     try:

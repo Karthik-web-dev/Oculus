@@ -12,14 +12,14 @@ from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-from argus.perception.faults import (
+from oculus.perception.faults import (
     abort_requests,
     delay_responses,
     drop_responses,
     fail_requests,
     stale_responses,
 )
-from argus.safety import ActionGuard, install_navigation_guard
+from oculus.safety import ActionGuard, install_navigation_guard
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 

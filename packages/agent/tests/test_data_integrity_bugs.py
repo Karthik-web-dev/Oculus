@@ -4,7 +4,7 @@ clean build of the same app gives no finding for that check."""
 from __future__ import annotations
 
 import pytest
-from argus_contracts.models import Step
+from oculus_contracts.models import Step
 from test_b06_integration import demo_app, run_case
 from test_input_validation_bugs import run_check
 

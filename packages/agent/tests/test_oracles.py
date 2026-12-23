@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from argus.oracles import Execution, evaluate
-from argus.oracles.console import ConsoleOracle
-from argus.oracles.http import HttpOracle
-from argus.oracles.spec import SpecOracle
-from argus_contracts.models import (
+from oculus.oracles import Execution, evaluate
+from oculus.oracles.console import ConsoleOracle
+from oculus.oracles.http import HttpOracle
+from oculus.oracles.spec import SpecOracle
+from oculus_contracts.models import (
     ConsoleEvent,
     Evidence,
     NetworkEvent,

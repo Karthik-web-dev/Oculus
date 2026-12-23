@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const KEY = { live: "argus.rail-live", other: "argus.rail" } as const;
+const KEY = { live: "oculus.rail-live", other: "oculus.rail" } as const;
 
 function saved(key: string, fallback: boolean): boolean {
   try { return (window.localStorage.getItem(key) ?? (fallback ? "collapsed" : "open")) === "collapsed"; } catch { return fallback; }

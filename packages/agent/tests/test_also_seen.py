@@ -1,6 +1,6 @@
-from argus_contracts.models import BugReport, Evidence, Finding, ReplayRef
+from oculus_contracts.models import BugReport, Evidence, Finding, ReplayRef
 
-from argus.graph.build import _attach_other_screencasts
+from oculus.graph.build import _attach_other_screencasts
 
 
 def _finding(case: str) -> Finding:

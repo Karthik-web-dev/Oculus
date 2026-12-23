@@ -5,9 +5,9 @@ import asyncio
 from pathlib import Path
 
 import pytest
-from argus.agents.evidence_gate import gate_findings
-from argus.replay.replayer import ReplayAttempt, ReplayResult
-from argus_contracts.models import Evidence, Finding
+from oculus.agents.evidence_gate import gate_findings
+from oculus.replay.replayer import ReplayAttempt, ReplayResult
+from oculus_contracts.models import Evidence, Finding
 
 
 def _finding(finding_id: str, signature: str, confidence: float = 0.9) -> Finding:
@@ -107,7 +107,7 @@ async def test_incomplete_replay_is_flaky_and_records_the_error():
 
 
 def test_evidence_gate_has_no_model_gateway_import():
-    source = Path(__file__).parents[1] / "src" / "argus" / "agents" / "evidence_gate.py"
+    source = Path(__file__).parents[1] / "src" / "oculus" / "agents" / "evidence_gate.py"
     tree = ast.parse(source.read_text(encoding="utf-8"))
     imported = {
         node.module
@@ -116,4 +116,4 @@ def test_evidence_gate_has_no_model_gateway_import():
     }
     imported.update(alias.name for node in ast.walk(tree) if isinstance(node, ast.Import)
                     for alias in node.names)
-    assert not any(name == "argus.models" or name.startswith("argus.models.") for name in imported)
+    assert not any(name == "oculus.models" or name.startswith("oculus.models.") for name in imported)

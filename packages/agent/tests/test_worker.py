@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from argus.worker import RunQueueWorker
+from oculus.worker import RunQueueWorker
 
 
 class FakeStore:

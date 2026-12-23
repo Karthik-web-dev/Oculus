@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { RunEvent, RunMetrics } from "@/lib/generated/contracts";
-import { apiHeaders, argusApiUrl } from "@/lib/api";
+import { apiHeaders, oculusApiUrl } from "@/lib/api";
 
 export type RunEventStreamStatus =
   | "idle"
@@ -102,7 +102,7 @@ export function useRunEvents(runId: string | null): RunEventStream {
       while (!signal.aborted) {
         let response: Response;
         try {
-          response = await fetch(`${argusApiUrl}/runs/${runId}/events`, {
+          response = await fetch(`${oculusApiUrl}/runs/${runId}/events`, {
             headers: streamHeaders(lastEventId),
             signal,
           });
@@ -177,7 +177,7 @@ export function useRunEvents(runId: string | null): RunEventStream {
         if (signal.aborted) return;
 
         try {
-          const detailResponse = await fetch(`${argusApiUrl}/runs/${runId}`, {
+          const detailResponse = await fetch(`${oculusApiUrl}/runs/${runId}`, {
             headers: apiHeaders(),
             signal,
           });

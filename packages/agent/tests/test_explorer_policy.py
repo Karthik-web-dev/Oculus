@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Self
 from urllib.parse import urlsplit
 
-from argus.agents.explorer import (
+from oculus.agents.explorer import (
     DEFAULT_MAX_STEPS,
     EXPLORER_SYSTEM_PROMPT,
     PAGE_CONTENT_END,
@@ -18,22 +18,22 @@ from argus.agents.explorer import (
     quote_untrusted_page_data,
     sanitize_rationale,
 )
-from argus.browser.session import BrowserSessionFactory
-from argus.graph.build import build_supervisor_graph
-from argus.models import (
+from oculus.browser.session import BrowserSessionFactory
+from oculus.graph.build import build_supervisor_graph
+from oculus.models import (
     TIERS,
     MalformedModelResponse,
     ModelGateway,
     ModelRoute,
     ModelSettings,
 )
-from argus.safety.guard import ActionGuard
-from argus.safety.untrusted import UNTRUSTED_NOTICE
-from argus.stubs import GoldenFixtures, build_demo_registry
-from argus.supervisor.live_components import LiveExplorer
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import RunEvent, Spec, Step
-from argus_contracts.models import TestCase as ContractTestCase
+from oculus.safety.guard import ActionGuard
+from oculus.safety.untrusted import UNTRUSTED_NOTICE
+from oculus.stubs import GoldenFixtures, build_demo_registry
+from oculus.supervisor.live_components import LiveExplorer
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import RunEvent, Spec, Step
+from oculus_contracts.models import TestCase as ContractTestCase
 from playwright.async_api import Route
 
 _CATALOG_LINE_RE = re.compile(r"\[([^\]]+)\]\s+(\S+)\s+\"([^\"]*)\"")
@@ -122,7 +122,7 @@ def _conduit_spec() -> Spec:
     return Spec(
         description=(
             "Conduit blogging application with user sign-up (/register), login (/login), "
-            "article editor (/editor), article detail view (/article/hello-argus), "
+            "article editor (/editor), article detail view (/article/hello-oculus), "
             "and user profile (/profile/alice)."
         ),
         journeys=[
@@ -148,7 +148,7 @@ def _conduit_spec() -> Spec:
                 id="j-article",
                 journey="Read article",
                 description="Inspect an article page",
-                steps=[Step(action="goto", value="/article/hello-argus")],
+                steps=[Step(action="goto", value="/article/hello-oculus")],
             ),
             ContractTestCase(
                 id="j-profile",
@@ -225,7 +225,7 @@ def _conduit_routes(*, injection: bool = False) -> dict[str, str]:
 <html><head><title>Editor</title></head><body>
 {nav}
 <h1>New Article</h1>
-<form onsubmit="event.preventDefault(); window.location.href='http://conduit.test/article/hello-argus';">
+<form onsubmit="event.preventDefault(); window.location.href='http://conduit.test/article/hello-oculus';">
   <label for="t">Article Title</label><input id="t" aria-label="Article Title" type="text" />
   <label for="b">Article Body</label><textarea id="b" aria-label="Article Body"></textarea>
   <button type="submit">Publish Article</button>
@@ -237,7 +237,7 @@ def _conduit_routes(*, injection: bool = False) -> dict[str, str]:
 <h1>Welcome Post</h1>
 <p>First article on Conduit. {evil_banner}</p>
 </body></html>""",
-        "http://conduit.test/article/hello-argus": f"""<!doctype html>
+        "http://conduit.test/article/hello-oculus": f"""<!doctype html>
 <html><head><title>Hello Oculus</title></head><body>
 {nav}
 <h1>Hello Oculus</h1>
@@ -358,7 +358,7 @@ def _conduit_policy_handler(request: dict[str, Any], _call_num: int) -> dict[str
         ("/register", "Sign up"),
         ("/login", "Sign in"),
         ("/editor", "New Article"),
-        ("/article/hello-argus", "article"),
+        ("/article/hello-oculus", "article"),
         ("/profile/alice", "Profile"),
     ):
         candidate = f"http://conduit.test{suffix}"
@@ -392,7 +392,7 @@ def test_conduit_explorer_visits_all_views_under_cap_and_replays_from_cassettes(
             "http://conduit.test/register",
             "http://conduit.test/login",
             "http://conduit.test/editor",
-            "http://conduit.test/article/hello-argus",
+            "http://conduit.test/article/hello-oculus",
             "http://conduit.test/profile/alice",
         ):
             assert required_url in visited_urls
@@ -702,8 +702,8 @@ def test_prompt_quoting_and_live_wiring_and_backwards_compat(tmp_path: Path) -> 
 
 
 def test_spec_summary_names_entities() -> None:
-    from argus.agents.explorer_prompts import summarize_spec_priorities
-    from argus_contracts.models import Spec, SpecEntity
+    from oculus.agents.explorer_prompts import summarize_spec_priorities
+    from oculus_contracts.models import Spec, SpecEntity
 
     spec = Spec(description="Shop", entities=[SpecEntity(name="Basket"), SpecEntity(name="Order")])
     assert "Domain entities: Basket, Order" in summarize_spec_priorities(spec)

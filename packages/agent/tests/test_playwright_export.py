@@ -10,9 +10,9 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from argus.graph.build import run_supervisor
-from argus.interfaces import Exporter
-from argus.reporter.playwright_export import (
+from oculus.graph.build import run_supervisor
+from oculus.interfaces import Exporter
+from oculus.reporter.playwright_export import (
     PlaywrightExporter,
     export_playwright_project,
     export_repro,
@@ -22,11 +22,11 @@ from argus.reporter.playwright_export import (
     render_package_json,
     render_playwright_config,
 )
-from argus.spec.parser import claim_id as derive_claim_id
-from argus.stubs import GoldenFixtures, build_demo_registry
-from argus.supervisor.live_components import LiveExporter
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import (
+from oculus.spec.parser import claim_id as derive_claim_id
+from oculus.stubs import GoldenFixtures, build_demo_registry
+from oculus.supervisor.live_components import LiveExporter
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import (
     BugReport,
     ConsoleEvent,
     Evidence,
@@ -107,7 +107,7 @@ def test_golden_files_match_exported_suite_byte_for_byte(tmp_path: Path):
         "tests/repro/SH-03.spec.ts",
         "playwright.config.ts",
         "package.json",
-        ".github/workflows/argus-tests.yml",
+        ".github/workflows/oculus-tests.yml",
     ]
     assert [path.relative_to(tmp_path).as_posix() for path in bundle.all_paths] == expected_relpaths
 
@@ -265,8 +265,8 @@ def test_repro_mode_infers_oracle_checks_and_respects_negative_expectations():
         actual=report_console.actual,
         evidence=report_console.evidence,
     )
-    assert "argusConsoleErrors" in code_con
-    assert "argusFailedRequests" in code_con
+    assert "oculusConsoleErrors" in code_con
+    assert "oculusFailedRequests" in code_con
 
     # NetworkEvent >= 400 in evidence triggers HTTP 4xx/5xx guard automatically.
     report_http = BugReport(
@@ -329,7 +329,7 @@ def test_exporter_protocol_live_exporter_and_ci_template(tmp_path: Path):
     assert all(path.parent == tests_dir / "generated" for path in exported)
     assert (tmp_path / "run-1" / "playwright.config.ts").is_file()
     assert (tmp_path / "run-1" / "package.json").is_file()
-    workflow = tmp_path / "run-1" / ".github" / "workflows" / "argus-tests.yml"
+    workflow = tmp_path / "run-1" / ".github" / "workflows" / "oculus-tests.yml"
     assert workflow.is_file()
     workflow_text = workflow.read_text(encoding="utf-8")
     assert "shardIndex: [1, 2, 3, 4]" in workflow_text
@@ -353,7 +353,7 @@ def test_exporter_protocol_live_exporter_and_ci_template(tmp_path: Path):
     assert (layout.tests_dir / "repro").is_dir()
     assert (layout.run_dir / "playwright.config.ts").is_file()
     assert (layout.run_dir / "package.json").is_file()
-    assert (layout.run_dir / ".github" / "workflows" / "argus-tests.yml").is_file()
+    assert (layout.run_dir / ".github" / "workflows" / "oculus-tests.yml").is_file()
 
     # Check export_test and export_repro directory-destination semantics and error validation.
     out_dir = tmp_path / "direct"

@@ -326,7 +326,7 @@ def run_suite(suite: Path, base_url: str, *, workers: int = 1, timeout_s: int = 
               npx: str | None = None) -> tuple[dict[str, str], str]:
     """Run the whole suite once against ``base_url``; return (test statuses, error)."""
     npx = npx or _find_npx()
-    with tempfile.TemporaryDirectory(prefix="argus-mutation-") as temp:
+    with tempfile.TemporaryDirectory(prefix="oculus-mutation-") as temp:
         report_path = Path(temp) / "report.json"
         env = {**os.environ, "BASE_URL": base_url,
                "PLAYWRIGHT_JSON_OUTPUT_NAME": str(report_path),

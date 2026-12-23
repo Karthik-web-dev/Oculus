@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import asyncio
 
-from argus.supervisor import loop as supervisor
-from argus_contracts.models import BindingResult, Evidence
-from argus_contracts.models import TestCase as ContractTestCase
+from oculus.supervisor import loop as supervisor
+from oculus_contracts.models import BindingResult, Evidence
+from oculus_contracts.models import TestCase as ContractTestCase
 
 
 def test_supervisor_runs_twenty_cases_in_isolated_contexts_with_four_workers(tmp_path, monkeypatch):

@@ -9,4 +9,4 @@ RUN python -m pip install --no-cache-dir "setuptools>=68" wheel packaging && \
     python -m pip install --no-cache-dir --no-build-isolation \
       -e /workspace/packages/shared -e /workspace/packages/agent
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && uvicorn argus.api:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn oculus.api:app --host 0.0.0.0 --port 8000"]

@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from argus.perception.temporal import (
+from oculus.perception.temporal import (
     install_temporal_observer,
     read_timeline,
     wait_for_settle,
@@ -191,10 +191,10 @@ def test_tester_waits_for_the_page_to_settle_after_each_step(tmp_path):
     finished, so the next step sees the finished page; without settling it ends at once."""
     import json
 
-    from argus.agents.tester import execute_case
-    from argus.browser.session import BrowserSessionFactory
-    from argus_contracts.artifacts import RunArtifactLayout
-    from argus_contracts.models import Step, TestCase
+    from oculus.agents.tester import execute_case
+    from oculus.browser.session import BrowserSessionFactory
+    from oculus_contracts.artifacts import RunArtifactLayout
+    from oculus_contracts.models import Step, TestCase
 
     layout = RunArtifactLayout(tmp_path / "runs", "run-settle").initialize()
     slow_rig = RIG_HTML.replace("duration: 400", "duration: 1500").replace("}, 400);", "}, 1500);")

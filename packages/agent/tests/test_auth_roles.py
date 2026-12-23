@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import pytest
-from argus.agents.explorer_crawler import DeterministicCrawler, _redact_known_secrets
-from argus.api import RunService
-from argus.graph.build import expand_auth_role_cases
-from argus.safety.budget import CredentialStore
-from argus_contracts.models import (
+from oculus.agents.explorer_crawler import DeterministicCrawler, _redact_known_secrets
+from oculus.api import RunService
+from oculus.graph.build import expand_auth_role_cases
+from oculus.safety.budget import CredentialStore
+from oculus_contracts.models import (
     AppGraph,
     AuthRole,
     AuthRoleOutcome,

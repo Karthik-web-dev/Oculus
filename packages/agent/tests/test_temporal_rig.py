@@ -14,14 +14,14 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from argus.browser.session import BrowserSessionFactory
-from argus.perception.hover_probe import (
+from oculus.browser.session import BrowserSessionFactory
+from oculus.perception.hover_probe import (
     ORACLE_HOVER_ONLY,
     ORACLE_OPACITY_FOCUSABLE,
     ORACLE_STUCK_MENU,
     run_hover_probe,
 )
-from argus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.artifacts import RunArtifactLayout
 
 RIG = Path(__file__).resolve().parents[3] / "apps" / "temporal-rig"
 
@@ -55,7 +55,7 @@ def _get(url: str) -> tuple[int, str]:
 def test_fixed_port_uses_localhost_ingress_and_serves_pages(rig):
     assert _serve_module().DEFAULT_PORT == 3200
     compose = (RIG.parents[1] / "docker-compose.yml").read_text(encoding="utf-8")
-    assert '"127.0.0.1:${ARGUS_COMPOSE_TEMPORAL_HOST_PORT:-3200}:3200"' in compose
+    assert '"127.0.0.1:${OCULUS_COMPOSE_TEMPORAL_HOST_PORT:-3200}:3200"' in compose
     temporal_service = compose.split("  temporal-rig:", 1)[1].split("\n  ui:", 1)[0]
     assert "\n    ports:" not in temporal_service
     ingress = (RIG.parents[1] / "packages" / "ui" / "host-ingress.conf").read_text(

@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-16
 
-This plan expands the deferred P1/P2 work in section 12 of `ARGUS_CODEX_IMPLEMENTATION_HANDOFF.md`. Existing D8 core work is preserved. The handoff explicitly makes these extensions conditional on core stability, so each phase remains independently testable and optional features stay opt-in.
+This plan expands the deferred P1/P2 work in section 12 of `OCULUS_CODEX_IMPLEMENTATION_HANDOFF.md`. Existing D8 core work is preserved. The handoff explicitly makes these extensions conditional on core stability, so each phase remains independently testable and optional features stay opt-in.
 
 ## Current implementation audit
 
@@ -22,7 +22,7 @@ Advanced capability status from code inspection:
 
 ### D8.1 — Run-profile contract and isolation
 
-Files to create/modify: `packages/shared/src/argus_contracts/models.py`, schemas under `packages/shared/schemas/`, `scripts/generate_schemas.py`, generated `packages/ui/lib/generated/contracts.ts`, `packages/agent/src/argus/api/__init__.py`, `packages/agent/src/argus/browser/session.py`, `packages/agent/src/argus/config.py`, `packages/agent/src/argus/incremental.py`, and contract/API/browser tests.
+Files to create/modify: `packages/shared/src/oculus_contracts/models.py`, schemas under `packages/shared/schemas/`, `scripts/generate_schemas.py`, generated `packages/ui/lib/generated/contracts.ts`, `packages/agent/src/oculus/api/__init__.py`, `packages/agent/src/oculus/browser/session.py`, `packages/agent/src/oculus/config.py`, `packages/agent/src/oculus/incremental.py`, and contract/API/browser tests.
 
 Changes: add a bounded, validated optional profile list for browser engine, viewport, and device preset; default to the existing single-profile behavior. Give each profile a stable ID and include it in evidence/run summaries. Cache and baseline keys must include browser engine/version, viewport, device emulation, locale/timezone, and deployment. Do not run profile combinations that exceed a configured case/time budget.
 
@@ -32,7 +32,7 @@ Acceptance: old single-profile requests behave identically. Invalid or over-budg
 
 ### D8.2 — Vetted accessibility audit
 
-Files to create/modify: package a pinned axe-core asset under `packages/agent/src/argus/evidence/vendor/`, `packages/agent/pyproject.toml` package data if required, new `packages/agent/src/argus/oracles/accessibility.py`, `packages/agent/src/argus/oracles/__init__.py`, `packages/agent/src/argus/agents/tester.py` or the focused audit runner, accessibility tests, generated schema/contracts only if the existing `Finding`/`Evidence` model cannot represent rule IDs and affected nodes safely, and operator docs.
+Files to create/modify: package a pinned axe-core asset under `packages/agent/src/oculus/evidence/vendor/`, `packages/agent/pyproject.toml` package data if required, new `packages/agent/src/oculus/oracles/accessibility.py`, `packages/agent/src/oculus/oracles/__init__.py`, `packages/agent/src/oculus/agents/tester.py` or the focused audit runner, accessibility tests, generated schema/contracts only if the existing `Finding`/`Evidence` model cannot represent rule IDs and affected nodes safely, and operator docs.
 
 Changes: run axe-core only on explicit opt-in or selected authorized pages, record rule ID, impact, WCAG tags, page route, bounded affected-node details, and screenshot/evidence references. Deduplicate by stable rule/page/target signature. Preserve semantic-catalog results as a separate source. Do not include form values or credential material in node summaries.
 
@@ -42,7 +42,7 @@ Acceptance: deterministic fixtures cover violations and a clean page. Timeout/un
 
 ### D8.3 — Deterministic visual baseline comparison
 
-Files to create/modify: `packages/agent/src/argus/vision/tier0_hash.py`, `packages/agent/src/argus/vision/state_cache.py`, `packages/agent/src/argus/vision/triggers.py`, new baseline/comparison module under `packages/agent/src/argus/vision/`, `packages/agent/pyproject.toml`, `packages/agent/src/argus/config.py`, artifact layout helpers, focused visual tests, and `docs/HOW_TO_RUN.md`.
+Files to create/modify: `packages/agent/src/oculus/vision/tier0_hash.py`, `packages/agent/src/oculus/vision/state_cache.py`, `packages/agent/src/oculus/vision/triggers.py`, new baseline/comparison module under `packages/agent/src/oculus/vision/`, `packages/agent/pyproject.toml`, `packages/agent/src/oculus/config.py`, artifact layout helpers, focused visual tests, and `docs/HOW_TO_RUN.md`.
 
 Changes: add explicit baseline capture, immutable metadata, same-environment lookup, normalized RGBA pixel comparison, and bounded PNG dimensions/bytes. A baseline is keyed by the authorized application/deployment, route/state identifier, browser build, profile, viewport/device, color scheme, locale/timezone, and capture options. Baseline creation is an explicit operator action. The API returns candidates only. A mismatch is not an accepted bug until a separate replay/verification confirms it.
 
@@ -52,7 +52,7 @@ Acceptance: same-environment identical screenshots pass; a controlled pixel chan
 
 ### D8.4 — Multimodal visual inspection tiers
 
-Files to create/modify: `packages/agent/src/argus/vision/tier1_siglip.py`, `tier2_local_vlm.py`, `tier3_hosted_vlm.py`, `classifier.py`, `triggers.py`, `state_cache.py`, `packages/agent/src/argus/config.py`, `packages/agent/src/argus/models.py` or a narrow vision client module, typed evidence/finding contracts, tests, and cost/privacy documentation.
+Files to create/modify: `packages/agent/src/oculus/vision/tier1_siglip.py`, `tier2_local_vlm.py`, `tier3_hosted_vlm.py`, `classifier.py`, `triggers.py`, `state_cache.py`, `packages/agent/src/oculus/config.py`, `packages/agent/src/oculus/models.py` or a narrow vision client module, typed evidence/finding contracts, tests, and cost/privacy documentation.
 
 Changes: implement an opt-in hosted `vlm` tier through the existing OpenAI-compatible gateway for canvas, video, and cross-origin-frame screenshots that semantic DOM checks cannot cover. Keep outputs in a separate hypothesis contract with provider/model, identity digest, confidence, supporting/contradicting observations, token usage, and estimated cost. Bound image size, megapixels, output tokens, call count, and timeout. Do not convert hypotheses to findings or lifecycle updates. Keep ordinary runs local/deterministic while disabled.
 
@@ -62,7 +62,7 @@ Acceptance: unit tests cover routing and failure behavior. Missing/failed option
 
 ### D8.5 — Bounded adaptive case augmentation
 
-Files to create/modify: new `packages/agent/src/argus/agents/adaptive.py`, `packages/agent/src/argus/graph/build.py`, coverage report/state helpers, `packages/agent/src/argus/models.py` budget use, tests for generation/graph convergence, and architecture/benchmark docs.
+Files to create/modify: new `packages/agent/src/oculus/agents/adaptive.py`, `packages/agent/src/oculus/graph/build.py`, coverage report/state helpers, `packages/agent/src/oculus/models.py` budget use, tests for generation/graph convergence, and architecture/benchmark docs.
 
 Changes: after a normal bounded pass, derive candidates only from explicit uncovered surfaces, failed cases, and persisted high-risk history. Reuse the existing model gateway, safety policy, case validation, selector, and run budgets. Limit rounds, cases, tokens, and no-progress retries. Preserve the full scan fallback and deterministic crawler when optional generation fails.
 
@@ -72,7 +72,7 @@ Acceptance: an offline fixture shows a new case only for an uncovered surface, a
 
 ### D8.6 — Role-aware authenticated workflows
 
-Files to create/modify: contracts/schemas and generated types, `packages/agent/src/argus/config.py`, `packages/agent/src/argus/agents/explorer_crawler.py`, `packages/agent/src/argus/browser/session.py`, credential-reference handling, artifact redaction, API/UI application setup if exposed, tests, and security/runbook docs.
+Files to create/modify: contracts/schemas and generated types, `packages/agent/src/oculus/config.py`, `packages/agent/src/oculus/agents/explorer_crawler.py`, `packages/agent/src/oculus/browser/session.py`, credential-reference handling, artifact redaction, API/UI application setup if exposed, tests, and security/runbook docs.
 
 Changes: add named role profiles with secret references, isolated browser contexts/storage state, optional test-data namespace/setup hook, and role-scoped assertions. Credentials remain environment/secret-store references and are never persisted into runs, snapshots, logs, or screenshots. Keep the existing single authenticated bootstrap as a compatibility path.
 
@@ -82,7 +82,7 @@ Acceptance: two roles retain isolated cookies/storage and seeded data. Missing s
 
 ### D8.7 — Authorized race/fault campaign controls
 
-Files to create/modify: `packages/agent/src/argus/safety/guard.py`, `packages/agent/src/argus/agents/tester.py`, explicit run/profile contract and API validation, `packages/agent/src/argus/oracles/temporal.py`, tests, and security docs.
+Files to create/modify: `packages/agent/src/oculus/safety/guard.py`, `packages/agent/src/oculus/agents/tester.py`, explicit run/profile contract and API validation, `packages/agent/src/oculus/oracles/temporal.py`, tests, and security docs.
 
 Changes: define a fixed per-run allowlist for fault profiles and maximum duration/action count. Reuse existing offline and network-throttle actions where possible. Add only deterministic race schedules that run against explicitly authorized targets and disposable test state. Never expose arbitrary network interception or production fault injection.
 
@@ -92,7 +92,7 @@ Acceptance: every injected fault is logged with profile and bounded timing. Guar
 
 ### D8.8 — P2 evidence-labelled explanations and interface matrix
 
-Files to create/modify: `packages/agent/src/argus/reporter/deduplicator.py`, report contracts/UI, CLI/API contract tests, `packages/agent/src/argus/mcp/server.py`, `packages/agent/src/argus/cli.py`, `packages/agent/pyproject.toml`, documentation, and focused report/interface tests. The interface matrix must distinguish supported local MCP stdio from unsupported remote MCP HTTP.
+Files to create/modify: `packages/agent/src/oculus/reporter/deduplicator.py`, report contracts/UI, CLI/API contract tests, `packages/agent/src/oculus/mcp/server.py`, `packages/agent/src/oculus/cli.py`, `packages/agent/pyproject.toml`, documentation, and focused report/interface tests. The interface matrix must distinguish supported local MCP stdio from unsupported remote MCP HTTP.
 
 Changes: expose source-localization only when deployment/source maps are explicitly supplied and tied to the scanned deployment. Otherwise label likely root cause as a hypothesis and show supporting/contradicting evidence. Document supported MCP/CLI/API interfaces and run a contract smoke matrix. Keep high-cost vision tiers opt-in, separately budgeted, and separately reported.
 
@@ -124,12 +124,12 @@ Acceptance: unsupported causal certainty is never emitted. Interface checks cove
 
 #### D8.8 MCP interface slice
 
-- Files: `packages/agent/src/argus/mcp/server.py`, `packages/agent/src/argus/mcp/__init__.py`, `packages/agent/src/argus/cli.py`, `packages/agent/pyproject.toml`, `packages/agent/tests/test_mcp_server.py`, `.env.example`, `docs/HOW_TO_RUN.md`, `docs/interface-support.md`, and this plan/progress record.
-- Tool/API contract: `argus_health` uses `GET /health`; `list_applications` uses `GET /applications`; `list_deployments` uses `GET /applications/{application_id}/deployments`; `list_runs` uses `GET /runs`; `get_run` uses `GET /runs/{run_id}`; `get_run_reports` uses `GET /runs/{run_id}/reports`; `start_deployment_run` uses `POST /applications/{application_id}/deployments/{deployment_id}/runs`; `cancel_run` uses `POST /runs/{run_id}/cancel`. The HTTP client requires 2xx JSON, applies the existing bearer token, rejects redirects, and caps response bodies at 1 MB. MCP projections cap pagination and text and omit artifact file paths.
+- Files: `packages/agent/src/oculus/mcp/server.py`, `packages/agent/src/oculus/mcp/__init__.py`, `packages/agent/src/oculus/cli.py`, `packages/agent/pyproject.toml`, `packages/agent/tests/test_mcp_server.py`, `.env.example`, `docs/HOW_TO_RUN.md`, `docs/interface-support.md`, and this plan/progress record.
+- Tool/API contract: `oculus_health` uses `GET /health`; `list_applications` uses `GET /applications`; `list_deployments` uses `GET /applications/{application_id}/deployments`; `list_runs` uses `GET /runs`; `get_run` uses `GET /runs/{run_id}`; `get_run_reports` uses `GET /runs/{run_id}/reports`; `start_deployment_run` uses `POST /applications/{application_id}/deployments/{deployment_id}/runs`; `cancel_run` uses `POST /runs/{run_id}/cancel`. The HTTP client requires 2xx JSON, applies the existing bearer token, rejects redirects, and caps response bodies at 1 MB. MCP projections cap pagination and text and omit artifact file paths.
 - Edge cases: absent or invalid token, unreachable API, timeout, non-HTTPS remote API URL, invalid IDs, excessive page size, oversized/invalid response JSON, unknown run/deployment, and queue state conflicts.
 - Acceptance: tool discovery lists eight tools; mocked API contract tests verify each tool route and token; invalid input never reaches the API; response projection omits paths and caps text; a subprocess test performs stdio startup, protocol tool invocation, and clean shutdown. Remote HTTP and user-specific token scopes are explicitly outside this slice.
 
 - [x] Added an MCP stdio server using the official Python SDK. It uses the existing API bearer token and bounded API responses. Run creation is limited to a registered deployment, identifiers and pagination are validated, report payloads are projected to a bounded safe field set, and API error bodies are not forwarded to the MCP caller.
-- [x] Added the `argus mcp serve` command, MCP host setup instructions, and the interface support matrix in `interface-support.md`.
+- [x] Added the `oculus mcp serve` command, MCP host setup instructions, and the interface support matrix in `interface-support.md`.
 - [x] MCP protocol tests cover tool discovery, API-token forwarding, registered-deployment run triggering, cancel/read tools, invalid arguments, sanitized auth errors, bounded output, and API URL validation.
 - [ ] Streamable HTTP transport and per-user OAuth authorization are not part of this local MCP support slice.

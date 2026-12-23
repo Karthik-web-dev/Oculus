@@ -4,14 +4,14 @@ import asyncio
 import json
 
 import pytest
-from argus.agents.reporter import (
+from oculus.agents.reporter import (
     REPORT_NARRATIVE_SCHEMA,
     ReceiptValidationError,
     build_report,
     validate_receipts,
 )
-from argus.reporter.formatter import format_markdown
-from argus.stubs import GoldenFixtures
+from oculus.reporter.formatter import format_markdown
+from oculus.stubs import GoldenFixtures
 
 
 class FakeGenerator:
@@ -127,8 +127,8 @@ def test_unsupported_model_narrative_falls_back_instead_of_dropping_the_report()
 
 
 def test_cookie_flags_and_headers_count_as_receipts():
-    from argus.agents.reporter import _claim_supported, _receipt_text
-    from argus_contracts.models import CookieFlags, NetworkEvent
+    from oculus.agents.reporter import _claim_supported, _receipt_text
+    from oculus_contracts.models import CookieFlags, NetworkEvent
 
     _, evidence, _, _ = _inputs()
     evidence = evidence.model_copy(update={"network": [NetworkEvent(

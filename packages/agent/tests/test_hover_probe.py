@@ -9,10 +9,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from argus.agents.evidence_gate import gate_findings
-from argus.browser.session import BrowserSessionFactory
-from argus.cli import app
-from argus.perception.hover_probe import (
+from oculus.agents.evidence_gate import gate_findings
+from oculus.browser.session import BrowserSessionFactory
+from oculus.cli import app
+from oculus.perception.hover_probe import (
     ORACLE_HOVER_ONLY,
     ORACLE_OPACITY_FOCUSABLE,
     ORACLE_STUCK_MENU,
@@ -20,8 +20,8 @@ from argus.perception.hover_probe import (
     probe_page_hover,
     run_hover_probe,
 )
-from argus.replay import replay
-from argus_contracts.artifacts import RunArtifactLayout
+from oculus.replay import replay
+from oculus_contracts.artifacts import RunArtifactLayout
 from typer.testing import CliRunner
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]

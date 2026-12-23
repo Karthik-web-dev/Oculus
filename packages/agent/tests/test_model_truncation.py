@@ -9,8 +9,8 @@ from pathlib import Path
 import httpx
 import pytest
 
-import argus.models as models
-from argus.models import (
+import oculus.models as models
+from oculus.models import (
     MalformedModelResponse,
     ModelGateway,
     ModelRoute,
@@ -107,9 +107,9 @@ def test_provider_keeps_plain_malformed_for_other_stops(monkeypatch):
 def test_red_team_review_budget_comes_from_settings():
     import os
 
-    from argus.agents import red_team
-    from argus.config import settings
+    from oculus.agents import red_team
+    from oculus.config import settings
 
     assert red_team.REVIEW_MAX_TOKENS == settings.red_team_max_tokens >= 200
-    if "ARGUS_RED_TEAM_MAX_TOKENS" not in os.environ:
+    if "OCULUS_RED_TEAM_MAX_TOKENS" not in os.environ:
         assert settings.red_team_max_tokens == 2000

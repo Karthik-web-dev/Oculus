@@ -17,7 +17,7 @@ Oculus is an evidence-first autonomous QA system for web applications. This is a
 
 ## Useful checks
 
-From the repository root, install the Python packages with `make setup`. Run backend tests with `make test`, backend lint with `ruff check packages/agent/src packages/shared/src`, frontend lint with `pnpm --filter @argus/ui lint`, frontend build with `pnpm --filter @argus/ui build`, and generated contract verification with `make check-schemas`.
+From the repository root, install the Python packages with `make setup`. Run backend tests with `make test`, backend lint with `ruff check packages/agent/src packages/shared/src`, frontend lint with `pnpm --filter @oculus/ui lint`, frontend build with `pnpm --filter @oculus/ui build`, and generated contract verification with `make check-schemas`.
 
 Browser tests require the Playwright browser binaries for the selected engines. PostgreSQL integration tests require a disposable PostgreSQL service. Do not silently skip a failed environment prerequisite. Report which checks ran and which were blocked.
 

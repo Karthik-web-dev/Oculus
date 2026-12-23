@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-16
 
-This plan compares the current working tree with `D1–D12` in `ARGUS_CODEX_IMPLEMENTATION_HANDOFF.md`. The handoff itself is the product specification. Scope follows its P0 release guidance. P1/P2 expansions are listed as deferred rather than represented as complete.
+This plan compares the current working tree with `D1–D12` in `OCULUS_CODEX_IMPLEMENTATION_HANDOFF.md`. The handoff itself is the product specification. Scope follows its P0 release guidance. P1/P2 expansions are listed as deferred rather than represented as complete.
 
 ## Repository findings
 
@@ -20,13 +20,13 @@ This plan compares the current working tree with `D1–D12` in `ARGUS_CODEX_IMPL
 
 Files to modify or create:
 
-- `packages/agent/src/argus/persistence.py` — add `integration_webhook_events`, unique by `(provider, delivery_id)`, and durable `verification_jobs`. Store hashes and identifiers only, never raw payloads or signatures.
+- `packages/agent/src/oculus/persistence.py` — add `integration_webhook_events`, unique by `(provider, delivery_id)`, and durable `verification_jobs`. Store hashes and identifiers only, never raw payloads or signatures.
 - `packages/agent/migrations/versions/0009_external_verification_jobs.py` — add both tables, provider/delivery and verification-trigger uniqueness, indexes, and a `manual_retry_count` outbox audit column.
-- `packages/agent/src/argus/run_store.py` — add transactional event acceptance, provider-to-bug mapping lookup, idempotent pending-verification enqueue, and lease/recovery methods for verification jobs. Reuse existing verification completion semantics.
-- `packages/agent/src/argus/verification_worker.py` — claim/heartbeat/retry durable verification jobs and call a shared verification executor.
-- `packages/agent/src/argus/config.py` — add environment-only Jira/Linear webhook secrets. Keep provider freshness tolerances and the 128 KiB body limit as reviewed constants in the webhook boundary to avoid adding tuning settings for two providers.
-- `packages/agent/src/argus/integrations/webhooks.py` — verify Jira `X-Hub-Signature` and Linear raw-body HMAC, timestamp freshness and delivery identifiers.
-- `packages/agent/src/argus/api/__init__.py` — add provider webhook routes with bounded raw-body streaming, strict event/status validation, mapped-issue scope checks and immediate acknowledgement after durable enqueue. Keep manual verification synchronous for backward compatibility.
+- `packages/agent/src/oculus/run_store.py` — add transactional event acceptance, provider-to-bug mapping lookup, idempotent pending-verification enqueue, and lease/recovery methods for verification jobs. Reuse existing verification completion semantics.
+- `packages/agent/src/oculus/verification_worker.py` — claim/heartbeat/retry durable verification jobs and call a shared verification executor.
+- `packages/agent/src/oculus/config.py` — add environment-only Jira/Linear webhook secrets. Keep provider freshness tolerances and the 128 KiB body limit as reviewed constants in the webhook boundary to avoid adding tuning settings for two providers.
+- `packages/agent/src/oculus/integrations/webhooks.py` — verify Jira `X-Hub-Signature` and Linear raw-body HMAC, timestamp freshness and delivery identifiers.
+- `packages/agent/src/oculus/api/__init__.py` — add provider webhook routes with bounded raw-body streaming, strict event/status validation, mapped-issue scope checks and immediate acknowledgement after durable enqueue. Keep manual verification synchronous for backward compatibility.
 - `packages/agent/tests/test_integration_webhooks.py`, `test_persistence_migrations.py`, `test_fix_verification.py` — signature, stale/replay, duplicate, unmapped issue, wrong transition, concurrent delivery, and verification enqueue coverage.
 - `.env.example`, `docs/HOW_TO_RUN.md`, `docs/architecture.md` — secrets, registration guidance, retry behavior and loop prevention.
 
@@ -36,11 +36,11 @@ Edge cases include duplicate/reordered events, unknown status names, unmapped is
 
 Files to modify or create:
 
-- `packages/agent/src/argus/persistence.py` and migration `0009` if needed — provider-specific external issue mappings and retry audit fields. Keep uniqueness scoped by provider/project/application/bug.
-- `packages/agent/src/argus/integrations/outbox_worker.py` — retain the existing narrow asynchronous delivery callback contract for provider adapters. A separate provider base class is optional and was not introduced because the existing worker already provides the common lease/retry boundary.
-- `packages/agent/src/argus/integrations/linear.py` — implement Linear GraphQL create/update/search with bounded requests, no redirects, token redaction, stable Oculus marker, severity-to-priority mapping and ambiguous-create reconciliation.
-- `packages/agent/src/argus/integrations/outbox_worker.py` — provider-aware delivery, retry, dead-letter and manual-requeue behavior with job ID/provider validation and attempt audit.
-- `packages/agent/src/argus/run_store.py`, `api/__init__.py` — authenticated integration retry endpoint, with bounded retries and no direct delivery in request handling.
+- `packages/agent/src/oculus/persistence.py` and migration `0009` if needed — provider-specific external issue mappings and retry audit fields. Keep uniqueness scoped by provider/project/application/bug.
+- `packages/agent/src/oculus/integrations/outbox_worker.py` — retain the existing narrow asynchronous delivery callback contract for provider adapters. A separate provider base class is optional and was not introduced because the existing worker already provides the common lease/retry boundary.
+- `packages/agent/src/oculus/integrations/linear.py` — implement Linear GraphQL create/update/search with bounded requests, no redirects, token redaction, stable Oculus marker, severity-to-priority mapping and ambiguous-create reconciliation.
+- `packages/agent/src/oculus/integrations/outbox_worker.py` — provider-aware delivery, retry, dead-letter and manual-requeue behavior with job ID/provider validation and attempt audit.
+- `packages/agent/src/oculus/run_store.py`, `api/__init__.py` — authenticated integration retry endpoint, with bounded retries and no direct delivery in request handling.
 - `packages/agent/tests/test_linear_adapter.py`, `test_integration_outbox.py`, `test_api.py` — mock GraphQL, malformed/error/rate-limit responses, ambiguous create, dedupe, scopes and retry permissions.
 - `.env.example`, `docker-compose.yml`, docs — Linear environment configuration and setup.
 
@@ -50,7 +50,7 @@ Edge cases include GraphQL HTTP 200 with an `errors` array, rate limiting, netwo
 
 Files to modify:
 
-- `packages/agent/src/argus/api/__init__.py` — return safe outbox job identifiers and retry eligibility without payloads or secrets.
+- `packages/agent/src/oculus/api/__init__.py` — return safe outbox job identifiers and retry eligibility without payloads or secrets.
 - `packages/ui/lib/api.ts`, `packages/ui/components/dashboard/{jira-integration-status,slack-integration-status}.tsx`, `Workspace.tsx`, `packages/ui/src/styles/dashboard.css` — show failed/retryable counts, last safe error, and an authenticated manual retry action with pending/success/error states.
 - UI/API tests — status redaction, retry action states, double-click/repeated retry, and permanent-error handling.
 
