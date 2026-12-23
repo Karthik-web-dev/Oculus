@@ -4,7 +4,7 @@ This is a concise handoff snapshot. The chronological record and exact test hist
 
 ## Current implementation
 
-The repository includes the Argus agent API and dashboard, PostgreSQL persistence and Alembic migrations, durable run and integration workers, incremental selection, Slack/Jira/Linear integrations, PostgreSQL backup and restore-check scripts, MCP stdio support, run profiles, accessibility checks, visual-baseline and hosted-visual inspection APIs, adaptive case augmentation, role-aware workflows, bounded fault campaigns, and evidence-labelled cause hypotheses.
+The repository includes the Oculus agent API and dashboard, PostgreSQL persistence and Alembic migrations, durable run and integration workers, incremental selection, Slack/Jira/Linear integrations, PostgreSQL backup and restore-check scripts, MCP stdio support, run profiles, accessibility checks, visual-baseline and hosted-visual inspection APIs, adaptive case augmentation, role-aware workflows, bounded fault campaigns, and evidence-labelled cause hypotheses.
 
 ## Recent D8.6–D8.8 verification
 
@@ -50,14 +50,19 @@ Hosted CI for commit `436228d` is green. Backend tests passed (1,159 passed, 4 s
 - Added `scripts/artifact_archive.py` for atomic artifact backups and safe restore checks into empty disposable directories. Its tests cover nested files, overwrite protection, path traversal, links, and malformed archives. A Docker named-volume backup/restore round-trip also passed, and its temporary volumes were removed. The recommended baseline is daily paired backups, 30-day retention, 24-hour RPO, four-hour RTO, and monthly restore drills. These are proposed operations defaults, with encryption and off-site storage delegated to the selected protected destination.
 - Focused local verification passed: proxy/archive/auth/proxy-wiring checks (57 passed, 2 skipped, 8 browser-engine tests deselected), provider adapter/outbox tests (45 passed, 1 PostgreSQL-dependent test skipped), Ruff, compileall, `docker compose config --quiet`, and `git diff --check`. The new agent image built through the existing ignored offline wheelhouse. A standard online build stalled during package retrieval. The live provider acceptance remains blocked because no Slack/Jira/Linear sandbox credentials or destinations are configured. Latest-revision GitHub Actions status could not be retrieved in this network session.
 
+## S3 CI and test closure — 2026-12-23
+
+- Hosted GitHub Actions CI on `main` (`10590da`, run `51110396082`) passed all jobs (`skeleton-smoke`, `ui`, and `agent`), and open PR runs (`#12`, `#13`) also passed.
+- Local schema verification (`python scripts/generate_schemas.py --check`) and `compileall` passed; `ruff`, `pytest`, and `pnpm` UI checks were environment-blocked in this session. Full CI browser coverage requires `playwright install --with-deps chromium firefox webkit`, PostgreSQL tests require a disposable PostgreSQL service, and live external provider/model paths remain unverified without sandbox credentials.
+
 ## Release status
 
 Core implementation is substantial, but the repository is not certified by a complete, clean multi-browser and live-provider release matrix. Remaining work is listed in [IMPLEMENTATION_LEFT.md](IMPLEMENTATION_LEFT.md). Do not treat mocked provider tests as live acceptance or offline benchmark harness tests as measured model savings.
 
 ## Sprint S2 & S5 documentation and demo-path verification — 2026-12-22
 
-- Verified clean-start setup from the shared baseline (`10590da`) on macOS (Python 3.13.3, Node.js 22.20.0, pnpm 11.25.0): offline walking skeleton (`argus --stubs`, `argus run --stubs`), schema drift check (`scripts/generate_schemas.py --check`), backend Ruff, shared contract tests (30 passed), frontend lint/tests (18 passed)/production build, and `docker compose config --quiet` all passed.
-- Verified the live-browser recorded-model `demo-shop` journey including planted bug `SH-03` (`ARGUS_ALLOW_PRIVATE_TARGETS=1 argus replay play demo-shop --speed 0`), which completed in 177 s with 0 missing model answers, 24 verified bug reports (including P0 `SH-03`: *"The page says it worked, but POST /api/orders failed (HTTP 500)"*), 24 exported Playwright repro tests, 76 gzipped DOM replays, and 1,777 run events.
+- Verified clean-start setup from the shared baseline (`10590da`) on macOS (Python 3.13.3, Node.js 22.20.0, pnpm 11.25.0): offline walking skeleton (`oculus --stubs`, `oculus run --stubs`), schema drift check (`scripts/generate_schemas.py --check`), backend Ruff, shared contract tests (30 passed), frontend lint/tests (18 passed)/production build, and `docker compose config --quiet` all passed.
+- Verified the live-browser recorded-model `demo-shop` journey including planted bug `SH-03` (`OCULUS_ALLOW_PRIVATE_TARGETS=1 oculus replay play demo-shop --speed 0`), which completed in 177 s with 0 missing model answers, 24 verified bug reports (including P0 `SH-03`: *"The page says it worked, but POST /api/orders failed (HTTP 500)"*), 24 exported Playwright repro tests, 76 gzipped DOM replays, and 1,777 run events.
 - Updated `docs/HOW_TO_RUN.md`, `README.md`, and added `docs/submission-copy.md` with verified setup instructions, `SH-03` demo runbook, architecture/stack inventory, AI and tool disclosures, and honest limitations for Devpost assembly (docs-only changes; no application code modified).
 
 ## Oculus submission scope handoff

@@ -5,14 +5,14 @@ import json
 from pathlib import Path
 
 import pytest
-from argus.models import (
+from oculus.models import (
     TIERS,
     MalformedModelResponse,
     ModelGateway,
     ModelRoute,
     ModelSettings,
 )
-from argus.spec.parser import claim_id, parse_spec
+from oculus.spec.parser import claim_id, parse_spec
 
 
 class FakeProvider:

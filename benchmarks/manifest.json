@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "benchmark": "argus-stage-2",
+  "benchmark": "oculus-stage-2",
   "description": "Dev-split ground truth. Held-out bugs live in a private manifest with the same schema and no source field.",
   "bugs": [
     {

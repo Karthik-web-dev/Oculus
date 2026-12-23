@@ -3,12 +3,12 @@ from __future__ import annotations
 import hashlib
 
 import pytest
-from argus.agents.adaptive import (
+from oculus.agents.adaptive import (
     adaptive_route_candidates,
     augment_uncovered_routes,
     plan_adaptive_cases,
 )
-from argus_contracts.models import (
+from oculus_contracts.models import (
     AppGraph,
     AppGraphNode,
     Evidence,

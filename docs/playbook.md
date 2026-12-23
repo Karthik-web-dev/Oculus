@@ -1,7 +1,7 @@
 # Deterministic edge-case playbook
 
 The playbook is a catalog of small deterministic checks. Each check lives in a
-single module under `packages/agent/src/argus/spec/checks/`; a module exports a
+single module under `packages/agent/src/oculus/spec/checks/`; a module exports a
 `CHECK` with its ID, category, applicability condition, case builder, and
 expected behavior. The shared factory in `checks/common.py` keeps case IDs and
 Pydantic construction consistent. Add one check by adding one module and one
@@ -41,7 +41,7 @@ locators from that catalog and validate as shared `TestCase` contracts.
 | `form-invalid-email` | Invalid email address | An email field; `not-an-email` is submitted and must be refused, or saved with a visible error (`assert_input_rejected`). |
 | `form-numeric-boundary` | Numeric boundary values | Text input exists; bounds are enforced without overflow. |
 | `form-duplicate-submit` | Rapid duplicate submit | A form with a submit button; pressing Enter twice while the first request is unanswered sends it once (`assert_single_submit`). |
-| `form-preserve-valid-input` | Preserve input after validation error | An email field with other text fields in its form: the others are filled, the email gets `argus@localhost` (passes the browser, usually refused by the server). If the form is refused with an error, the valid fields must keep their values (`assert_inputs_kept`). |
+| `form-preserve-valid-input` | Preserve input after validation error | An email field with other text fields in its form: the others are filled, the email gets `oculus@localhost` (passes the browser, usually refused by the server). If the form is refused with an error, the valid fields must keep their values (`assert_inputs_kept`). |
 | `form-password-masking` | Password field privacy | Text input exists; password remains masked in rendered text. |
 | `form-validation-order` | Multiple field validation | A form with two or more required fields is submitted empty. If the form marks fields itself (`aria-invalid`), every empty required field must be marked, and no valid one (`assert_all_errors_shown`). Forms using the browser's own messages are inconclusive. |
 | `form-optional-fields` | Omitted optional fields | An optional text field in a form that requires something else: everything else is filled, it is left empty, and the form is submitted. A refusal is a failure only if filling the field in then lets it through (`assert_optional_submits`). |
@@ -78,7 +78,7 @@ locators from that catalog and validate as shared `TestCase` contracts.
 
 ## Claims with a threshold
 
-`spec-threshold-message` (`packages/agent/src/argus/spec/playbook.py`) is the one check built from the description instead of the element catalog. For each sentence that promises a quoted message once an amount passes a threshold (for example "a 'Free shipping unlocked!' banner once it is over $50"), it clicks an add button until the total shown on the page (the largest amount labelled total or subtotal) is over the threshold, then requires the message. If the total never passes the threshold, for example because another bug makes it ignore quantity, the case is inconclusive, not failed. Model-written journeys often stop below the threshold, so without this check such a claim was not really tested.
+`spec-threshold-message` (`packages/agent/src/oculus/spec/playbook.py`) is the one check built from the description instead of the element catalog. For each sentence that promises a quoted message once an amount passes a threshold (for example "a 'Free shipping unlocked!' banner once it is over $50"), it clicks an add button until the total shown on the page (the largest amount labelled total or subtotal) is over the threshold, then requires the message. If the total never passes the threshold, for example because another bug makes it ignore quantity, the case is inconclusive, not failed. Model-written journeys often stop below the threshold, so without this check such a claim was not really tested.
 
 ## Cross-cutting security checks
 
@@ -104,7 +104,7 @@ oracles remain the responsibility of the oracle layer.
 
 ## Passive security rules
 
-`HeadersOracle` (`packages/agent/src/argus/oracles/headers.py`) runs on every test case and sends no extra requests. Each rule reports at most one finding per origin, and only for the target host and its subdomains.
+`HeadersOracle` (`packages/agent/src/oculus/oracles/headers.py`) runs on every test case and sends no extra requests. Each rule reports at most one finding per origin, and only for the target host and its subdomains.
 
 | Rule | Reports |
 |---|---|
@@ -116,7 +116,7 @@ Network evidence keeps only those headers, and each cookie's name and flags. Coo
 
 ## Page reaction rules
 
-`ReactionOracle` (`packages/agent/src/argus/oracles/reaction.py`) also runs on every test case.
+`ReactionOracle` (`packages/agent/src/oculus/oracles/reaction.py`) also runs on every test case.
 
 | Rule | Reports |
 |---|---|
@@ -127,9 +127,9 @@ Network evidence keeps only those headers, and each cookie's name and flags. Coo
 
 ## Performance rules
 
-`PerformanceOracle` (`packages/agent/src/argus/oracles/performance.py`) runs on every test case. Findings are P3.
+`PerformanceOracle` (`packages/agent/src/oculus/oracles/performance.py`) runs on every test case. Findings are P3.
 
 | Rule | Reports | Setting |
 |---|---|---|
-| `perf-slow-response` | An API call the server takes 3 s or more to start answering, or a page that shows nothing for that long after it is opened. Time Argus holds a request back is not counted, and tests that throttle the network are skipped. | `ARGUS_SLOW_RESPONSE_MS` |
-| `perf-redundant-requests` | The same successful GET sent 3 or more times within 0.7 s of one action or page load. Polling, retries after an error and reloads after a write are not counted. | `ARGUS_REDUNDANT_REQUESTS` |
+| `perf-slow-response` | An API call the server takes 3 s or more to start answering, or a page that shows nothing for that long after it is opened. Time Oculus holds a request back is not counted, and tests that throttle the network are skipped. | `OCULUS_SLOW_RESPONSE_MS` |
+| `perf-redundant-requests` | The same successful GET sent 3 or more times within 0.7 s of one action or page load. Polling, retries after an error and reloads after a write are not counted. | `OCULUS_REDUNDANT_REQUESTS` |

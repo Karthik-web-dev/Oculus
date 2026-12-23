@@ -3,8 +3,8 @@ import { trackSpotlight } from "@/components/landing/motion";
 const REASONS = [
   { title: "No claim without a replay", text: "A bug is reported only after it happens again in a clean browser. The verdict comes from code, not from a model's opinion." },
   { title: "A second model checks the first", text: "The Red Team uses a different model from the Explorer and never sees its reasoning, so it can't simply agree." },
-  { title: "Safe by default", text: "Argus stays on the domains you allow and won't press delete, pay or send unless you turn that on." },
-  { title: "Tests you keep", text: "Passing journeys and bug reproductions are exported as ordinary Playwright tests that run without Argus." },
+  { title: "Safe by default", text: "Oculus stays on the domains you allow and won't press delete, pay or send unless you turn that on." },
+  { title: "Tests you keep", text: "Passing journeys and bug reproductions are exported as ordinary Playwright tests that run without Oculus." },
 ];
 
 export function Capabilities() {

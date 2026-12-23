@@ -1,10 +1,10 @@
 import type { ScheduleUpdateRequest } from "./generated/contracts";
 
-export const argusApiUrl = import.meta.env.VITE_ARGUS_API_URL || "/api";
+export const oculusApiUrl = import.meta.env.VITE_OCULUS_API_URL || "/api";
 
 /** Headers for same-origin API and SSE requests authenticated by the HttpOnly cookie. */
 export function apiHeaders(): Headers {
-  const headers = new Headers({ "X-Argus-Session": "1" });
+  const headers = new Headers({ "X-Oculus-Session": "1" });
   return headers;
 }
 
@@ -13,7 +13,7 @@ export function apiFetch(path: string, init: RequestInit = {}): Promise<Response
   const headers = apiHeaders();
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
   if (init.body) headers.set("Content-Type", "application/json");
-  return fetch(`${argusApiUrl}${path}`, { ...init, headers, credentials: "same-origin" });
+  return fetch(`${oculusApiUrl}${path}`, { ...init, headers, credentials: "same-origin" });
 }
 
 export function updateSchedule(scheduleId: string, changes: ScheduleUpdateRequest): Promise<Response> {

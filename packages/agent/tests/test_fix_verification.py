@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from argus.run_store import RunStore
+from oculus.run_store import RunStore
 
 REPORT = {
     "id": "checkout-total", "severity": "P1", "title": "Checkout total differs",

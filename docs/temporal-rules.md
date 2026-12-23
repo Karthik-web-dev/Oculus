@@ -1,12 +1,12 @@
 # Temporal rules
 
-The temporal oracles (`packages/agent/src/argus/oracles/temporal.py`) turn what the temporal
-observer (`argus/perception/temporal.py`) recorded during a test into findings. They judge how
+The temporal oracles (`packages/agent/src/oculus/oracles/temporal.py`) turn what the temporal
+observer (`oculus/perception/temporal.py`) recorded during a test into findings. They judge how
 a page behaved **over time**, which a single snapshot cannot show.
 
 ## How the data is collected
 
-- Every browser context Argus opens carries the observer, installed with `add_init_script`. It
+- Every browser context Oculus opens carries the observer, installed with `add_init_script`. It
   adds no DOM nodes or styles.
 - After each test step, the tester waits for the page to settle and then collects what the
   observer recorded since the previous step. These per-step chunks are stored in
@@ -24,7 +24,7 @@ a page behaved **over time**, which a single snapshot cannot show.
 
 Every temporal finding has confidence **0.5**. Timing and intent are heuristic, so a temporal
 finding is reported only after the Red Team **confirms** it
-(`argus.agents.red_team.requires_red_team_confirmation`). Findings also pass the evidence gate
+(`oculus.agents.red_team.requires_red_team_confirmation`). Findings also pass the evidence gate
 like any other: the case must reproduce the symptom.
 
 ## Rules

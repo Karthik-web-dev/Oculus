@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages/shared/src"))
 
-from argus_contracts.models import (  # noqa: E402
+from oculus_contracts.models import (  # noqa: E402
     AppGraph, BugReport, ConsoleEvent, ContractModel, ElementCatalogEntry, Evidence, Finding,
     GateResult, NetworkEvent, ReproductionResult, RunEvent, Spec, SpecClaim,
     SpecEntity, Step, TestCase, TestResult, ValidationRule, VerificationResult,
@@ -106,7 +106,7 @@ def generate() -> None:
     evidence = [
         evidence_bundle("finding-true", favorite_steps, "Favorite count increases by one.",
                         "The UI count increased by two after a single click.",
-                        "/api/articles/argus-fixture/favorite", 200,
+                        "/api/articles/oculus-fixture/favorite", 200,
                         "artifacts/finding-true/screenshots/after-click.png", 5),
         evidence_bundle("finding-flaky", pagination_steps,
                         "The next page begins with a new article.",
@@ -125,7 +125,7 @@ def generate() -> None:
     edit_evidence = evidence_bundle("finding-edit-tags-sample", edit_steps,
                                     "All article tags remain attached after an edit.",
                                     "The final tag is missing after the update.",
-                                    "/api/articles/argus-fixture", 200,
+                                    "/api/articles/oculus-fixture", 200,
                                     "artifacts/BUG-003/screenshots/article-after-edit.png", 5)
     (FIXTURES / "evidence" / "evidence_edit_tags.json").write_text(edit_evidence.model_dump_json(indent=2) + "\n", encoding="utf-8")
 

@@ -4,7 +4,7 @@ import asyncio
 
 import httpx
 import pytest
-from argus.integrations.jira import (
+from oculus.integrations.jira import (
     AmbiguousJiraCreateError,
     JiraCloudAdapter,
     PermanentJiraError,
@@ -16,7 +16,7 @@ from argus.integrations.jira import (
 def _adapter(handler):
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     return JiraCloudAdapter(
-        "https://argus-demo.atlassian.net", "bot@example.test", "private-token", "ARGUS",
+        "https://oculus-demo.atlassian.net", "bot@example.test", "private-token", "OCULUS",
         client=client,
     ), client
 
@@ -29,10 +29,10 @@ BUG = {
 
 
 def test_jira_url_is_limited_to_https_atlassian_cloud_origin():
-    assert validate_jira_base_url("https://argus-demo.atlassian.net/") == "https://argus-demo.atlassian.net"
+    assert validate_jira_base_url("https://oculus-demo.atlassian.net/") == "https://oculus-demo.atlassian.net"
     for value in (
-        "http://argus-demo.atlassian.net", "https://attacker.example", "https://a.atlassian.net.evil.test",
-        "https://user:password@argus-demo.atlassian.net", "https://argus-demo.atlassian.net/path",
+        "http://oculus-demo.atlassian.net", "https://attacker.example", "https://a.atlassian.net.evil.test",
+        "https://user:password@oculus-demo.atlassian.net", "https://oculus-demo.atlassian.net/path",
     ):
         with pytest.raises(ValueError):
             validate_jira_base_url(value)
@@ -45,7 +45,7 @@ def test_create_uses_adf_and_stable_marker_without_evidence_or_raw_output():
         requests.append(request)
         if request.url.path.endswith("/search/jql"):
             return httpx.Response(200, json={"issues": []})
-        return httpx.Response(201, json={"id": "10023", "key": "ARGUS-23"})
+        return httpx.Response(201, json={"id": "10023", "key": "OCULUS-23"})
 
     adapter, client = _adapter(handler)
 
@@ -58,11 +58,11 @@ def test_create_uses_adf_and_stable_marker_without_evidence_or_raw_output():
         return issue, marked
 
     issue, marked = asyncio.run(exercise())
-    assert issue == {"id": "10023", "key": "ARGUS-23", "browse_url": "https://argus-demo.atlassian.net/browse/ARGUS-23"}
+    assert issue == {"id": "10023", "key": "OCULUS-23", "browse_url": "https://oculus-demo.atlassian.net/browse/OCULUS-23"}
     assert marked == [True]
     assert [request.method for request in requests] == ["POST", "POST"]
     body = requests[1].read().decode()
-    assert "argus-bug-bug-abc123" in body and '"type":"doc"' in body
+    assert "oculus-bug-bug-abc123" in body and '"type":"doc"' in body
     assert "secret expected" not in body and "secret actual" not in body and "/checkout" not in body
     assert requests[1].url.path.endswith("/issue")
 
@@ -73,13 +73,13 @@ def test_ambiguous_create_is_reconciled_without_second_create():
     def handler(request):
         methods.append(request.method)
         if request.url.path.endswith("/search/jql"):
-            return httpx.Response(200, json={"issues": [{"id": "10023", "key": "ARGUS-23"}]})
+            return httpx.Response(200, json={"issues": [{"id": "10023", "key": "OCULUS-23"}]})
         raise AssertionError("a create must not be repeated after an ambiguous result")
 
     adapter, client = _adapter(handler)
     issue = asyncio.run(adapter.sync_bug(BUG, {"create_attempted": True}, before_create=lambda: None))
     asyncio.run(client.aclose())
-    assert issue["key"] == "ARGUS-23"
+    assert issue["key"] == "OCULUS-23"
     assert methods == ["POST"]
 
 
@@ -140,7 +140,7 @@ def test_jira_error_classification_is_safe(status, error_type):
 
     adapter, client = _adapter(handler)
     with pytest.raises(error_type) as caught:
-        asyncio.run(adapter._request("PUT", "issue/ARGUS-23", json={"fields": {}}))
+        asyncio.run(adapter._request("PUT", "issue/OCULUS-23", json={"fields": {}}))
     asyncio.run(client.aclose())
     assert "private-token" not in str(caught.value)
     if status == 429:
@@ -158,13 +158,13 @@ def test_update_uses_fields_endpoint_without_workflow_transition():
     async def no_create():
         return None
     issue = asyncio.run(adapter.sync_bug(
-        BUG, {"issue_id": "10023", "issue_key": "ARGUS-23", "browse_url": "https://argus-demo.atlassian.net/browse/ARGUS-23"},
+        BUG, {"issue_id": "10023", "issue_key": "OCULUS-23", "browse_url": "https://oculus-demo.atlassian.net/browse/OCULUS-23"},
         before_create=no_create,
     ))
     asyncio.run(client.aclose())
-    assert issue["key"] == "ARGUS-23"
+    assert issue["key"] == "OCULUS-23"
     assert requests[0].method == "PUT"
-    assert requests[0].url.path.endswith("/issue/ARGUS-23")
+    assert requests[0].url.path.endswith("/issue/OCULUS-23")
     assert "/transitions" not in requests[0].url.path
 
 
@@ -178,7 +178,7 @@ def test_update_rejects_corrupt_issue_key_before_making_a_request():
     adapter, client = _adapter(handler)
     with pytest.raises(PermanentJiraError, match="issue key"):
         asyncio.run(adapter.sync_bug(
-            BUG, {"issue_id": "10023", "issue_key": "ARGUS-23/../../search", "browse_url": ""},
+            BUG, {"issue_id": "10023", "issue_key": "OCULUS-23/../../search", "browse_url": ""},
             before_create=lambda: None,
         ))
     asyncio.run(client.aclose())

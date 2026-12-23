@@ -1,6 +1,6 @@
 # Golden fixtures
 
-These fixtures are validated by the F-01 Pydantic models and consumed by the fixture-backed role implementations in `packages/agent/src/argus/stubs.py`.
+These fixtures are validated by the F-01 Pydantic models and consumed by the fixture-backed role implementations in `packages/agent/src/oculus/stubs.py`.
 
 - `sample_spec.md` is the readable Conduit product description; `spec.json` is its parsed contract.
 - `app_graph.json`, `element_catalog.json`, `test_cases.json`, and `test_results.json` seed the exploration and testing roles.

@@ -7,10 +7,10 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from argus import api
-from argus.api import RunService
-from argus.config import validate_production_configuration
-from argus.webhooks import verify_deployment_signature
+from oculus import api
+from oculus.api import RunService
+from oculus.config import validate_production_configuration
+from oculus.webhooks import verify_deployment_signature
 from fastapi.testclient import TestClient
 
 SECRET = "test-webhook-secret-that-is-never-returned"
@@ -20,7 +20,7 @@ def _signed_headers(body: bytes, *, timestamp: int | None = None) -> dict[str, s
     timestamp_text = str(timestamp if timestamp is not None else int(time.time()))
     message = timestamp_text.encode("ascii") + b"." + body
     digest = hmac.new(SECRET.encode(), message, hashlib.sha256).hexdigest()
-    return {"X-Argus-Timestamp": timestamp_text, "X-Argus-Signature": f"sha256={digest}"}
+    return {"X-Oculus-Timestamp": timestamp_text, "X-Oculus-Signature": f"sha256={digest}"}
 
 
 def _setup_api(monkeypatch, tmp_path, *, secret: str = SECRET, allowed_domains=()):
@@ -36,15 +36,15 @@ def test_signature_uses_exact_bytes_and_rejects_stale_or_malformed_headers():
     timestamp = 1_800_000_000
     headers = _signed_headers(body, timestamp=timestamp)
     assert verify_deployment_signature(
-        SECRET, headers["X-Argus-Timestamp"], headers["X-Argus-Signature"], body,
+        SECRET, headers["X-Oculus-Timestamp"], headers["X-Oculus-Signature"], body,
         now=timestamp, max_skew_seconds=300,
     )
     assert not verify_deployment_signature(
-        SECRET, headers["X-Argus-Timestamp"], headers["X-Argus-Signature"], body + b" ",
+        SECRET, headers["X-Oculus-Timestamp"], headers["X-Oculus-Signature"], body + b" ",
         now=timestamp, max_skew_seconds=300,
     )
     assert not verify_deployment_signature(
-        SECRET, headers["X-Argus-Timestamp"], headers["X-Argus-Signature"], body,
+        SECRET, headers["X-Oculus-Timestamp"], headers["X-Oculus-Signature"], body,
         now=timestamp + 301, max_skew_seconds=300,
     )
     assert not verify_deployment_signature(SECRET, "not-a-time", "bad", body, now=timestamp)
@@ -88,7 +88,7 @@ def test_deployment_webhook_accepts_signature_and_replay_uses_same_trigger_key(t
 
 @pytest.mark.parametrize("headers", [
     {},
-    {"X-Argus-Timestamp": "1700000000", "X-Argus-Signature": "sha256=" + "0" * 64},
+    {"X-Oculus-Timestamp": "1700000000", "X-Oculus-Signature": "sha256=" + "0" * 64},
     _signed_headers(b'{"application_id":"missing","deployment_key":"x","target_url":"http://localhost/"}', timestamp=1),
 ])
 def test_deployment_webhook_rejects_invalid_or_stale_signature(tmp_path, monkeypatch, headers):
@@ -133,7 +133,7 @@ def test_deployment_webhook_rejects_target_outside_registered_application(tmp_pa
 def test_production_requires_long_api_token():
     config = SimpleNamespace(
         deployment_mode="production", api_token="short-token",
-        database_url="postgresql+psycopg://argus:test@localhost/argus", allow_private_targets=False,
+        database_url="postgresql+psycopg://oculus:test@localhost/oculus", allow_private_targets=False,
     )
     with pytest.raises(RuntimeError, match="at least 32 characters"):
         validate_production_configuration(config)

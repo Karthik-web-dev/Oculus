@@ -138,7 +138,7 @@ export function normalizeRoutePath(rawUrlOrPath: string): string {
     return cleanHash === "/" ? "/" : `/${cleanHash.replace(/^\/+|\/+$/g, "")}`;
   }
   try {
-    const parsed = new URL(withoutState, "http://argus.local");
+    const parsed = new URL(withoutState, "http://oculus.local");
     const path = parsed.pathname || "/";
     if ((path === "/" || path === "") && parsed.hash.startsWith("#/")) {
       const hashPath = parsed.hash.slice(1).split("?")[0] || "/";

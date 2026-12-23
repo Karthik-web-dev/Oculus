@@ -1,8 +1,8 @@
 """Apply and revert the private held-out patch (see docs/benchmark.md, "Held-out procedure").
 
-    python benchmarks/scripts/heldout.py check  <argus-heldout dir>
-    python benchmarks/scripts/heldout.py apply  <argus-heldout dir>
-    python benchmarks/scripts/heldout.py revert <argus-heldout dir>
+    python benchmarks/scripts/heldout.py check  <oculus-heldout dir>
+    python benchmarks/scripts/heldout.py apply  <oculus-heldout dir>
+    python benchmarks/scripts/heldout.py revert <oculus-heldout dir>
 
 Never prints the patch: only whether it applied.
 """
@@ -80,7 +80,7 @@ def applied(heldout_dir: Path) -> Iterator[Path]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Apply or revert the private held-out patch")
     parser.add_argument("command", choices=("check", "apply", "revert"))
-    parser.add_argument("heldout_dir", type=Path, help="private argus-heldout directory")
+    parser.add_argument("heldout_dir", type=Path, help="private oculus-heldout directory")
     args = parser.parse_args()
     try:
         if args.command == "check":

@@ -209,7 +209,7 @@ def test_benchmark_runs_replays_scores_and_writes_results(tmp_path, monkeypatch)
 
 
 def test_heldout_mode_applies_patch_and_scores_the_private_manifest(tmp_path, monkeypatch):
-    private = tmp_path / "argus-heldout"
+    private = tmp_path / "oculus-heldout"
     private.mkdir()
     (private / "manifest.json").write_text(json.dumps({"bugs": [
         {"id": "X-1", "flag": "BUGS=X-1"}, {"id": "X-2", "flag": "BUGS=X-2"}]}), encoding="utf-8")

@@ -3,10 +3,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from argus.spec.playbook import generate, registered_checks
-from argus_contracts.models import ElementCatalogEntry
-from argus_contracts.models import Spec as ProductSpec
-from argus_contracts.models import TestCase as ContractTestCase
+from oculus.spec.playbook import generate, registered_checks
+from oculus_contracts.models import ElementCatalogEntry
+from oculus_contracts.models import Spec as ProductSpec
+from oculus_contracts.models import TestCase as ContractTestCase
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "fixtures"
@@ -38,9 +38,9 @@ def test_every_check_is_a_documented_plugin_with_a_unique_id():
 
 def test_check_targets_take_one_field_per_form_before_a_second():
     """With a per-check cap of two, a separate search box must not lose both slots to one big form."""
-    from argus_contracts.models import ElementCatalogEntry
+    from oculus_contracts.models import ElementCatalogEntry
 
-    from argus.spec.checks.security_reflected_xss import CHECK
+    from oculus.spec.checks.security_reflected_xss import CHECK
 
     def field(name: str, role: str, form: str) -> ElementCatalogEntry:
         return ElementCatalogEntry(id=name, role=role, name=name, visible=True, enabled=True, in_viewport=True,

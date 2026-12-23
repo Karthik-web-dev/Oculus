@@ -16,15 +16,15 @@ from contextlib import contextmanager
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from argus.agents.explorer import explore
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.oracles import Execution, evaluate
-from argus.oracles.headers import RULE_IDS as HEADER_RULE_IDS
-from argus.perception.faults import delay_responses, stale_responses
-from argus.supervisor.live_components import LivePlaybook
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import Finding, Spec, Step, TestCase, TestResult
+from oculus.agents.explorer import explore
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.oracles import Execution, evaluate
+from oculus.oracles.headers import RULE_IDS as HEADER_RULE_IDS
+from oculus.perception.faults import delay_responses, stale_responses
+from oculus.supervisor.live_components import LivePlaybook
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import Finding, Spec, Step, TestCase, TestResult
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 ThreadingHTTPServer.request_queue_size = 128  # the tester opens several contexts at once

@@ -6,8 +6,8 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from argus.vision.baselines import VisualBaselineError, VisualBaselineStore
-from argus_contracts.models import VisualBaselineIdentity
+from oculus.vision.baselines import VisualBaselineError, VisualBaselineStore
+from oculus_contracts.models import VisualBaselineIdentity
 from PIL import Image, PngImagePlugin
 from pydantic import ValidationError
 

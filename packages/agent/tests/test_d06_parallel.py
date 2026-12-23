@@ -13,12 +13,12 @@ from itertools import pairwise
 from pathlib import Path
 
 import pytest
-from argus.graph.build import _merge_unique, plan_shards, run_supervisor
-from argus.models import BudgetExceeded, RunBudget, SharedRateLimiter
-from argus.spec.data_factory import TestDataFactory
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import RunEvent, Step
-from argus_contracts.models import TestCase as ContractCase
+from oculus.graph.build import _merge_unique, plan_shards, run_supervisor
+from oculus.models import BudgetExceeded, RunBudget, SharedRateLimiter
+from oculus.spec.data_factory import TestDataFactory
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import RunEvent, Step
+from oculus_contracts.models import TestCase as ContractCase
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -139,7 +139,7 @@ def test_parallel_executions_never_share_synthetic_test_data():
 
 
 def _fixture_run(tmp_path: Path, run_id: str, workers: int) -> tuple[dict, list[dict]]:
-    from argus.stubs import GoldenFixtures, build_demo_registry
+    from oculus.stubs import GoldenFixtures, build_demo_registry
 
     layout = RunArtifactLayout(tmp_path / "runs", run_id)
     fixtures = GoldenFixtures()
@@ -208,7 +208,7 @@ def test_parallel_run_finds_exactly_what_the_sequential_run_finds(tmp_path):
     One round here keeps CI fast; benchmarks/scripts/parallel_speedup.py runs three
     rounds on Conduit and records the measured speedup.
     """
-    from argus.graph.parity import run_pipeline
+    from oculus.graph.parity import run_pipeline
 
     with _app("demo-shop", "DEMO") as (url, module):
         module.reset_state()

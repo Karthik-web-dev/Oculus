@@ -5,7 +5,7 @@ import ipaddress
 import socket
 
 import pytest
-from argus.browser import egress_proxy as proxy
+from oculus.browser import egress_proxy as proxy
 
 
 @pytest.mark.parametrize("value", ["8.8.8.8", "2606:4700:4700::1111"])

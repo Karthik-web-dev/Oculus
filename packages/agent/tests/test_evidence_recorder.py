@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from argus.browser.session import BrowserSessionFactory
-from argus.evidence.recorder import EvidenceRedactor
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import Step, TestCase
-from argus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.evidence.recorder import EvidenceRedactor
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import Step, TestCase
+from oculus.agents.tester import execute_case
 
 
 def test_redactor_masks_credentials_and_keeps_factory_values():

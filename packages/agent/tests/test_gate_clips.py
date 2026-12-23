@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from argus.api.screencast import ScreencastHub
-from argus.state.test_case import Step
-from argus.state.test_case import TestCase as Case
-from argus.supervisor.live_components import LiveGate
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import Finding
+from oculus.api.screencast import ScreencastHub
+from oculus.state.test_case import Step
+from oculus.state.test_case import TestCase as Case
+from oculus.supervisor.live_components import LiveGate
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import Finding
 
 PAGE = "data:text/html,<title>T</title><button>Go</button>"
 

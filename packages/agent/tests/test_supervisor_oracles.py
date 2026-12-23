@@ -3,14 +3,14 @@ from __future__ import annotations
 import asyncio
 import json
 
-from argus.supervisor import loop as supervisor
-from argus_contracts.models import (
+from oculus.supervisor import loop as supervisor
+from oculus_contracts.models import (
     BindingResult,
     Evidence,
     Finding,
     Step,
 )
-from argus_contracts.models import (
+from oculus_contracts.models import (
     TestCase as ContractTestCase,
 )
 

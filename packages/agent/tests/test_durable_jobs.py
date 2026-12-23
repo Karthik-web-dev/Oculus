@@ -3,8 +3,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 import pytest
-from argus.persistence import run_jobs, schedules
-from argus.run_store import RunStore
+from oculus.persistence import run_jobs, schedules
+from oculus.run_store import RunStore
 from sqlalchemy import update
 
 

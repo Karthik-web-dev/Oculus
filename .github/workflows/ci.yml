@@ -40,6 +40,6 @@ jobs:
           node-version: "22"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @argus/ui build
-      - run: pnpm --filter @argus/ui lint
-      - run: pnpm --filter @argus/ui test
+      - run: pnpm --filter @oculus/ui build
+      - run: pnpm --filter @oculus/ui lint
+      - run: pnpm --filter @oculus/ui test

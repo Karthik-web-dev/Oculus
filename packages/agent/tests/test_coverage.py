@@ -7,10 +7,10 @@ from pathlib import Path
 from typing import Any, Self
 from urllib.parse import urlsplit
 
-from argus.agents.explorer import GuidedExplorer
-from argus.browser.session import BrowserSessionFactory
-from argus.cli import app
-from argus.coverage import (
+from oculus.agents.explorer import GuidedExplorer
+from oculus.browser.session import BrowserSessionFactory
+from oculus.cli import app
+from oculus.coverage import (
     BENCHMARK_DENOMINATORS,
     CoverageDenominators,
     compute_coverage,
@@ -20,11 +20,11 @@ from argus.coverage import (
     normalize_route,
     route_matches,
 )
-from argus.graph.build import run_supervisor
-from argus.models import TIERS, ModelGateway, ModelRoute, ModelSettings
-from argus.stubs import GoldenFixtures, build_demo_registry
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import (
+from oculus.graph.build import run_supervisor
+from oculus.models import TIERS, ModelGateway, ModelRoute, ModelSettings
+from oculus.stubs import GoldenFixtures, build_demo_registry
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import (
     AppGraph,
     AppGraphNode,
     ElementCatalogEntry,
@@ -101,14 +101,14 @@ def _conduit_spec() -> Spec:
     return Spec(
         description=(
             "Conduit blogging application with user sign-up (/register), login (/login), "
-            "article editor (/editor), article detail view (/article/hello-argus), "
+            "article editor (/editor), article detail view (/article/hello-oculus), "
             "and user profile (/profile/alice)."
         ),
         journeys=[
             TestCase(id="j-signup", journey="Sign up", description="Register account", steps=[Step(action="goto", value="/register")]),
             TestCase(id="j-login", journey="Log in", description="Sign in", steps=[Step(action="goto", value="/login")]),
             TestCase(id="j-editor", journey="Create article", description="Publish article", steps=[Step(action="goto", value="/editor")]),
-            TestCase(id="j-article", journey="Read article", description="Inspect article", steps=[Step(action="goto", value="/article/hello-argus")]),
+            TestCase(id="j-article", journey="Read article", description="Inspect article", steps=[Step(action="goto", value="/article/hello-oculus")]),
             TestCase(id="j-profile", journey="View profile", description="Open profile", steps=[Step(action="goto", value="/profile/alice")]),
         ],
     )
@@ -143,13 +143,13 @@ def _conduit_routes() -> dict[str, str]:
         ),
         "http://conduit.test/editor": (
             f"<!doctype html><html><title>Editor</title><body>{nav}<h1>New Article</h1>"
-            "<form onsubmit=\"event.preventDefault(); window.location.href='http://conduit.test/article/hello-argus';\">"
+            "<form onsubmit=\"event.preventDefault(); window.location.href='http://conduit.test/article/hello-oculus';\">"
             "<label for='t'>Article Title</label><input id='t' aria-label='Article Title' type='text' />"
             "<button type='submit'>Publish Article</button>"
             "</form></body></html>"
         ),
-        "http://conduit.test/article/hello-argus": (
-            f"<!doctype html><html><title>Hello Argus</title><body>{nav}<h1>Hello Argus</h1></body></html>"
+        "http://conduit.test/article/hello-oculus": (
+            f"<!doctype html><html><title>Hello Oculus</title><body>{nav}<h1>Hello Oculus</h1></body></html>"
         ),
         "http://conduit.test/profile/alice": (
             f"<!doctype html><html><title>Profile</title><body>{nav}<h1>alice</h1></body></html>"
@@ -184,7 +184,7 @@ def _conduit_policy_handler(request: dict[str, Any], _call_num: int) -> dict[str
     if path == "/editor":
         t_id = _find_el_id(prompt, role="textbox", name="Article Title") or ""
         if t_id and f"fill:{t_id}" not in prompt:
-            return decision("fill", "Fill article title.", element_id=t_id, value="Hello Argus")
+            return decision("fill", "Fill article title.", element_id=t_id, value="Hello Oculus")
         return decision("click", "Publish article.", element_id=_find_el_id(prompt, role="button", name="Publish Article") or "")
     if path.startswith("/article/"):
         return decision("click", "Open profile page.", element_id=_find_el_id(prompt, role="link", name="Profile") or "")
@@ -206,7 +206,7 @@ def test_conduit_run_matches_hand_count_and_emits_valid_coverage_events(tmp_path
         graph = await explorer.explore("http://conduit.test/")
 
         # Hand count after exploration:
-        # Visited routes: /, /register, /login, /editor, /article/hello-argus, /profile/alice (6 of 8).
+        # Visited routes: /, /register, /login, /editor, /article/hello-oculus, /profile/alice (6 of 8).
         conduit_denoms = load_benchmark_denominators("conduit")
         explore_report = compute_coverage(
             app_graph=graph,
@@ -293,7 +293,7 @@ def test_conduit_run_matches_hand_count_and_emits_valid_coverage_events(tmp_path
 
         # Add executed Tester results on Conduit:
         # j-signup (PASS), j-login (PASS, interacts with login form Email+Password+Log in),
-        # j-editor (PASS), j-article (FAIL assertion after opening /article/hello-argus),
+        # j-editor (PASS), j-article (FAIL assertion after opening /article/hello-oculus),
         # j-profile (INCONCLUSIVE -> excluded from spec_journey covered count).
         login_steps = [
             Step(action="goto", value="/login"),
@@ -302,7 +302,7 @@ def test_conduit_run_matches_hand_count_and_emits_valid_coverage_events(tmp_path
             Step(action="click", locator='role=button[name="Log in"]'),
         ]
         article_steps = [
-            Step(action="goto", value="/article/hello-argus"),
+            Step(action="goto", value="/article/hello-oculus"),
             Step(action="assert", locator='role=button[name="Edit Article"]'),
         ]
         test_results = [
@@ -353,7 +353,7 @@ def test_conduit_run_matches_hand_count_and_emits_valid_coverage_events(tmp_path
             denominators=conduit_denoms,
             target_url="http://conduit.test/",
         )
-        # Parameterized /article/welcome visited alongside /article/hello-argus would still count /article/:slug once.
+        # Parameterized /article/welcome visited alongside /article/hello-oculus would still count /article/:slug once.
         assert full_report.route.covered == 6 and full_report.route.total == 8
         assert full_report.form.covered == 3 and full_report.form.total == 5
         assert full_report.spec_journey.covered == 4 and full_report.spec_journey.total == 5
@@ -500,7 +500,7 @@ def test_benchmark_docs_sync_sample_realworld_and_cli(tmp_path: Path) -> None:
     assert load_benchmark_denominators("conduit", benchmark_doc=bench_doc) == BENCHMARK_DENOMINATORS["conduit"]
     assert load_benchmark_denominators("sample-realworld", benchmark_doc=bench_doc) == BENCHMARK_DENOMINATORS["sample-realworld"]
 
-    assert normalize_route("http://conduit.test/article/hello-argus/#state-abcd1234", base_url="http://conduit.test/") == "/article/hello-argus"
+    assert normalize_route("http://conduit.test/article/hello-oculus/#state-abcd1234", base_url="http://conduit.test/") == "/article/hello-oculus"
     assert route_matches("/profile/alice", "/profile/:username")
     assert not route_matches("/profile/alice/settings", "/profile/:username")
 

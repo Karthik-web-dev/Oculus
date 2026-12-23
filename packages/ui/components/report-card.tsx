@@ -2,7 +2,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { BugReport, GateResult, VerificationResult } from "@/lib/generated/contracts";
 import { formatStep, reportToMarkdown } from "@/lib/report-markdown";
 import { ReplayPlayer } from "@/components/replay-player";
-import { argusApiUrl } from "@/lib/api";
+import { oculusApiUrl } from "@/lib/api";
 import { savedArtifacts, type ArtifactRef } from "@/lib/artifacts";
 import type { TargetStep } from "@/lib/crew/targets";
 import "./report-card.css";
@@ -132,8 +132,8 @@ export function ReportCard({ report, gate, verification, artifacts = [], targets
       {report.playwright_repro_path ? (
         <p className="report-repro">
           <span>Repro test</span>
-          {reproLink ? <a href={`${argusApiUrl}${reproLink.url}`} target="_blank" rel="noreferrer">{report.playwright_repro_path}</a> : <code>{report.playwright_repro_path}</code>}
-          <small>Run <code>argus verify {report.id} --url &lt;target&gt;</code> to re-run it.</small>
+          {reproLink ? <a href={`${oculusApiUrl}${reproLink.url}`} target="_blank" rel="noreferrer">{report.playwright_repro_path}</a> : <code>{report.playwright_repro_path}</code>}
+          <small>Run <code>oculus verify {report.id} --url &lt;target&gt;</code> to re-run it.</small>
         </p>
       ) : null}
     </article>
@@ -217,7 +217,7 @@ function EvidenceTabs({ report, runId, artifacts, targets }: { report: BugReport
         )}
         {active === "screenshots" && (images.length
           ? <ul className="report-shots">{images.map((image, index) => (
-              <li key={image.path}><a href={`${argusApiUrl}${image.url}`} target="_blank" rel="noreferrer"><img src={`${argusApiUrl}${image.url}`} alt={`The page at step ${index + 1}`} loading="lazy" /></a></li>
+              <li key={image.path}><a href={`${oculusApiUrl}${image.url}`} target="_blank" rel="noreferrer"><img src={`${oculusApiUrl}${image.url}`} alt={`The page at step ${index + 1}`} loading="lazy" /></a></li>
             ))}</ul>
           : screenshots.length
           ? <ul className="report-files">{screenshots.map((path) => <li key={path}><code>{path}</code></li>)}</ul>
@@ -240,7 +240,7 @@ function EvidenceTabs({ report, runId, artifacts, targets }: { report: BugReport
           ? <>
               <ul className="report-files">{traceFiles.map((path) => {
                 const file = savedArtifacts([path], artifacts)[0];
-                return <li key={path}>{file ? <a href={`${argusApiUrl}${file.url}`}>Download {path.split(/[\\/]/).pop()}</a> : <code>{path}</code>}</li>;
+                return <li key={path}>{file ? <a href={`${oculusApiUrl}${file.url}`}>Download {path.split(/[\\/]/).pop()}</a> : <code>{path}</code>}</li>;
               })}</ul>
               {evidence.trace_path ? <p className="report-hint">Open it with <code>npx playwright show-trace trace.zip</code></p> : null}
             </>

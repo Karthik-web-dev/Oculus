@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 
 test("browser API defaults to the same-origin proxy without a bundled bearer token", () => {
   const source = readFileSync(fileURLToPath(new URL("./api.ts", import.meta.url)), "utf8");
-  assert.match(source, /VITE_ARGUS_API_URL \|\| "\/api"/);
-  assert.match(source, /X-Argus-Session/);
-  assert.doesNotMatch(source, /VITE_ARGUS_API_TOKEN|Authorization/);
+  assert.match(source, /VITE_OCULUS_API_URL \|\| "\/api"/);
+  assert.match(source, /X-Oculus-Session/);
+  assert.doesNotMatch(source, /VITE_OCULUS_API_TOKEN|Authorization/);
 });
 
 test("schedule updates use an encoded schedule path and PATCH method", () => {
@@ -22,7 +22,7 @@ test("Jira status renders server-owned issue mapping without credential inputs",
   const source = readFileSync(fileURLToPath(new URL("../components/dashboard/jira-integration-status.tsx", import.meta.url)), "utf8");
   assert.match(source, /apiFetch\("\/integrations\/jira"\)/);
   assert.match(source, /mapping\.browse_url/);
-  assert.doesNotMatch(source, /ARGUS_JIRA_API_TOKEN|password|token input/i);
+  assert.doesNotMatch(source, /OCULUS_JIRA_API_TOKEN|password|token input/i);
 });
 
 test("integration delivery controls retry failed jobs through the authenticated API helper", () => {

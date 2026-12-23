@@ -8,13 +8,13 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import ElementCatalogEntry, Step, TestCase
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import ElementCatalogEntry, Step, TestCase
 
-from argus.agents.reveal import catalog_with_hover_reveals, with_reveal_steps
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.perception.hover_probe import (
+from oculus.agents.reveal import catalog_with_hover_reveals, with_reveal_steps
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.perception.hover_probe import (
     HoverProbeResult,
     HoverProbeTargetResult,
     RevealedElement,

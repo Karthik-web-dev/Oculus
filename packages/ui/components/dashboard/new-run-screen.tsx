@@ -28,7 +28,7 @@ export function NewRunScreen({ draft, onChange, starting, error, onSubmit }: {
 
   return (
     <section className="new-run">
-      <header data-crew-unit><h1>What should Argus <span className="accent lime">check?</span></h1></header>
+      <header data-crew-unit><h1>What should Oculus <span className="accent lime">check?</span></h1></header>
       {draft.application_id && <p className="field-hint" role="status">This run will be linked to the registered application and its history.</p>}
       {error && <div className="notice error" role="alert"><p>{error}</p></div>}
       <form className="panel" data-crew-unit onSubmit={submit}>
@@ -40,7 +40,7 @@ export function NewRunScreen({ draft, onChange, starting, error, onSubmit }: {
         <textarea id="run-spec" required rows={7} value={draft.spec} aria-describedby="run-spec-hint"
           placeholder="Shoppers can add items to a basket, apply the coupon SAVE10, and check out with a name and email."
           onChange={(event) => onChange({ ...draft, spec: event.target.value })} />
-        <p id="run-spec-hint" className="field-hint">Name the main journeys and the rules that matter. Argus checks the app against this.</p>
+        <p id="run-spec-hint" className="field-hint">Name the main journeys and the rules that matter. Oculus checks the app against this.</p>
 
         <fieldset>
           <legend>Run type</legend>

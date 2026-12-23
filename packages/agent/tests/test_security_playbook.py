@@ -13,13 +13,13 @@ from pathlib import Path
 from urllib.parse import quote
 
 import pytest
-from argus.agents.explorer import explore
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.oracles import Execution, evaluate
-from argus.spec.playbook import generate, registered_checks
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import ElementCatalogEntry, Finding, Spec, TestCase, TestResult
+from oculus.agents.explorer import explore
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.oracles import Execution, evaluate
+from oculus.spec.playbook import generate, registered_checks
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import ElementCatalogEntry, Finding, Spec, TestCase, TestResult
 from test_b06_integration import demo_app
 
 SPEC = Spec(description="Security sweep")
@@ -109,9 +109,9 @@ def test_stored_xss_fills_the_form_submits_reloads_and_checks_markup():
     steps = [(s.action, s.locator, s.value) for s in case.steps]
     fills = {locator: value for action, locator, value in steps if action == "fill"}
     assert fills['role=textbox[name="Message"]'] == "<img src=x onerror=alert(1)>"   # the payload target
-    assert fills['role=textbox[name="Email"]'] == "argus+{{unique}}@example.test"     # fresh test data
+    assert fills['role=textbox[name="Email"]'] == "oculus+{{unique}}@example.test"     # fresh test data
     assert fills['role=spinbutton[name="Age"]'] == "18"                               # respects min
-    assert fills['role=textbox[name="Your name"]'] == "Argus security check"
+    assert fills['role=textbox[name="Your name"]'] == "Oculus security check"
     assert not any("Topic" in locator for _, locator, _ in steps)                     # selects keep defaults
     assert [a for a, _, _ in steps[-5:]] == ["click", "wait", "reload", "wait", "assert_no_unsafe_markup"]
     assert steps[-5][1] == 'role=button[name="Post message"]'
@@ -121,7 +121,7 @@ def test_sibling_values_respect_maxlength():
     short = [_el("t", "textbox", "Title", form="f", field_type="text", max_length=5),
              _el("b", "textbox", "Body", form="f", field_type="textarea"), _el("s", "button", "Save", form="f")]
     case = next(c for c in _security_cases(short)["security-stored-xss"] if 'name="Body"' in c.steps[1].locator)
-    assert case.steps[0].value == "Argus"
+    assert case.steps[0].value == "Oculu"
 
 
 def test_stored_xss_needs_a_submit_button_and_only_targets_free_text():

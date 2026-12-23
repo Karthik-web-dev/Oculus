@@ -9,7 +9,7 @@ export default defineConfig({
   root: rootDir,
   envDir: path.resolve(rootDir, "../.."),
   define: {
-    __ARGUS_FIXTURE_EVENTS__: JSON.stringify(
+    __OCULUS_FIXTURE_EVENTS__: JSON.stringify(
       path.resolve(rootDir, "../../fixtures/run_events.ndjson"),
     ),
   },

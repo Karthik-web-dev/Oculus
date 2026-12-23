@@ -24,7 +24,7 @@
   "actual": "The final tag is missing after the update.",
   "network": [
     {
-      "url": "/api/articles/argus-fixture",
+      "url": "/api/articles/oculus-fixture",
       "method": "POST",
       "status": 200,
       "failed": false,

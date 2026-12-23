@@ -1,4 +1,4 @@
-# Contributing to Argus
+# Contributing to Oculus
 
 This project is developed in verticals against shared contracts. Read the relevant issue and dossier references before changing a module boundary.
 
@@ -26,7 +26,7 @@ Issues and pull requests use these dimensions where applicable:
 - Keep tests deterministic; use fixtures or model cassettes, never live model calls in CI.
 - Register components behind their Protocol so stub and real implementations can be selected without changing consumers.
 - Emit events that validate against the shared F-01 contract.
-- Keep `argus --stubs` working.
+- Keep `oculus --stubs` working.
 - Update documentation when behavior or setup changes.
 
 ## Contract changes

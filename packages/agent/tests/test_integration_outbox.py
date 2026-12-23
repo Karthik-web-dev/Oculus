@@ -7,10 +7,10 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from argus.integrations.jira import JiraCloudAdapter, build_jira_delivery
-from argus.integrations.outbox_worker import OutboxWorker
-from argus.persistence import bug_events, integration_outbox
-from argus.run_store import RunStore
+from oculus.integrations.jira import JiraCloudAdapter, build_jira_delivery
+from oculus.integrations.outbox_worker import OutboxWorker
+from oculus.persistence import bug_events, integration_outbox
+from oculus.run_store import RunStore
 from sqlalchemy import delete, select, update
 
 REPORT = {
@@ -29,13 +29,13 @@ def _record_bug(store: RunStore, app: dict):
 
 
 def _clear_outbox(store: RunStore) -> None:
-    """Keep tests isolated when ARGUS_DATABASE_URL points to a shared PostgreSQL DB."""
+    """Keep tests isolated when OCULUS_DATABASE_URL points to a shared PostgreSQL DB."""
     with store.engine.begin() as connection:
         connection.execute(delete(integration_outbox))
 
 
 def test_bug_event_and_slack_outbox_insert_share_transaction_and_dedupe(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
+    monkeypatch.setenv("OCULUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
     store = RunStore(tmp_path)
     _clear_outbox(store)
     app = store.create_application("Shop", "https://shop.example.test/", "Check checkout")
@@ -54,7 +54,7 @@ def test_bug_event_and_slack_outbox_insert_share_transaction_and_dedupe(tmp_path
 
 
 def test_outbox_claim_ack_and_permanent_failure(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
+    monkeypatch.setenv("OCULUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
     store = RunStore(tmp_path)
     _clear_outbox(store)
     app = store.create_application("Shop", "https://shop.example.test/", "Check checkout")
@@ -66,7 +66,7 @@ def test_outbox_claim_ack_and_permanent_failure(tmp_path, monkeypatch):
 
 
 def test_transient_outbox_retry_uses_jitter_and_honors_provider_retry_after(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
+    monkeypatch.setenv("OCULUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
     store = RunStore(tmp_path)
     _clear_outbox(store)
     app = store.create_application("Shop", "https://shop.example.test/", "Check checkout")
@@ -87,7 +87,7 @@ def test_transient_outbox_retry_uses_jitter_and_honors_provider_retry_after(tmp_
 
 
 def test_expired_outbox_lease_can_be_reclaimed_and_retried(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
+    monkeypatch.setenv("OCULUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
     store = RunStore(tmp_path)
     _clear_outbox(store)
     app = store.create_application("Shop", "https://shop.example.test/", "Check checkout")
@@ -106,7 +106,7 @@ def test_expired_outbox_lease_can_be_reclaimed_and_retried(tmp_path, monkeypatch
 
 
 def test_outbox_is_not_created_without_webhook_configuration(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_SLACK_WEBHOOK_URL", raising=False)
+    monkeypatch.delenv("OCULUS_SLACK_WEBHOOK_URL", raising=False)
     store = RunStore(tmp_path)
     _clear_outbox(store)
     app = store.create_application("Shop", "https://shop.example.test/", "Check checkout")
@@ -116,7 +116,7 @@ def test_outbox_is_not_created_without_webhook_configuration(tmp_path, monkeypat
 
 
 def test_outbox_worker_delivers_then_acknowledges(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
+    monkeypatch.setenv("OCULUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
     store = RunStore(tmp_path)
     _clear_outbox(store)
     app = store.create_application("Shop", "https://shop.example.test/", "Check checkout")
@@ -144,7 +144,7 @@ def test_outbox_worker_delivers_then_acknowledges(tmp_path, monkeypatch):
 
 
 def test_operator_retry_preserves_cumulative_attempt_audit_and_only_retries_failed_rows(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
+    monkeypatch.setenv("OCULUS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/secret")
     store = RunStore(tmp_path)
     _clear_outbox(store)
     app = store.create_application("Shop", "https://shop.example.test/", "Check checkout")
@@ -167,11 +167,11 @@ def test_operator_retry_preserves_cumulative_attempt_audit_and_only_retries_fail
 
 
 def test_jira_sync_reference_is_transactional_provider_scoped_and_maps_one_issue(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_JIRA_BASE_URL", "https://argus.atlassian.net")
-    monkeypatch.setenv("ARGUS_JIRA_EMAIL", "bot@example.test")
-    monkeypatch.setenv("ARGUS_JIRA_API_TOKEN", "private-jira-token")
-    monkeypatch.setenv("ARGUS_JIRA_PROJECT_KEY", "ARGUS")
-    monkeypatch.delenv("ARGUS_SLACK_WEBHOOK_URL", raising=False)
+    monkeypatch.setenv("OCULUS_JIRA_BASE_URL", "https://oculus.atlassian.net")
+    monkeypatch.setenv("OCULUS_JIRA_EMAIL", "bot@example.test")
+    monkeypatch.setenv("OCULUS_JIRA_API_TOKEN", "private-jira-token")
+    monkeypatch.setenv("OCULUS_JIRA_PROJECT_KEY", "OCULUS")
+    monkeypatch.delenv("OCULUS_SLACK_WEBHOOK_URL", raising=False)
     store = RunStore(tmp_path)
     _clear_outbox(store)
     app = store.create_application("Shop", "https://shop.example.test/", "Check checkout")
@@ -195,21 +195,21 @@ def test_jira_sync_reference_is_transactional_provider_scoped_and_maps_one_issue
     claimed = store.claim_next_outbox_job("jira-worker", 10, provider="jira")
     assert claimed["provider"] == "jira"
     assert store.claim_next_outbox_job("jira-worker-2", 10, provider="jira") is None
-    reservation = store.reserve_jira_mapping(app["id"], bug["id"], "ARGUS")
+    reservation = store.reserve_jira_mapping(app["id"], bug["id"], "OCULUS")
     assert reservation["state"] == "pending"
     store.mark_jira_create_attempted(app["id"], bug["id"])
     assert store.get_jira_mapping(app["id"], bug["id"])["create_attempted"] is True
     issue_number = uuid4().int % 1_000_000_000 + 1
     store.save_jira_issue_mapping(app["id"], bug["id"], {
-        "id": str(issue_number), "key": f"ARGUS-{issue_number}",
-        "browse_url": f"https://argus.atlassian.net/browse/ARGUS-{issue_number}",
+        "id": str(issue_number), "key": f"OCULUS-{issue_number}",
+        "browse_url": f"https://oculus.atlassian.net/browse/OCULUS-{issue_number}",
     })
     assert store.get_jira_mapping(app["id"], bug["id"])["state"] == "linked"
-    assert store.list_jira_mappings()[0]["issue_key"] == f"ARGUS-{issue_number}"
+    assert store.list_jira_mappings()[0]["issue_key"] == f"OCULUS-{issue_number}"
 
 
 def test_jira_sync_is_not_enqueued_without_complete_configuration(tmp_path, monkeypatch):
-    for name in ("ARGUS_JIRA_BASE_URL", "ARGUS_JIRA_EMAIL", "ARGUS_JIRA_API_TOKEN", "ARGUS_JIRA_PROJECT_KEY"):
+    for name in ("OCULUS_JIRA_BASE_URL", "OCULUS_JIRA_EMAIL", "OCULUS_JIRA_API_TOKEN", "OCULUS_JIRA_PROJECT_KEY"):
         monkeypatch.delenv(name, raising=False)
     store = RunStore(tmp_path)
     _clear_outbox(store)
@@ -219,11 +219,11 @@ def test_jira_sync_is_not_enqueued_without_complete_configuration(tmp_path, monk
 
 
 def test_jira_delivery_creates_then_updates_from_latest_bug_state(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_JIRA_BASE_URL", "https://argus.atlassian.net")
-    monkeypatch.setenv("ARGUS_JIRA_EMAIL", "bot@example.test")
-    monkeypatch.setenv("ARGUS_JIRA_API_TOKEN", "private-jira-token")
-    monkeypatch.setenv("ARGUS_JIRA_PROJECT_KEY", "ARGUS")
-    monkeypatch.delenv("ARGUS_SLACK_WEBHOOK_URL", raising=False)
+    monkeypatch.setenv("OCULUS_JIRA_BASE_URL", "https://oculus.atlassian.net")
+    monkeypatch.setenv("OCULUS_JIRA_EMAIL", "bot@example.test")
+    monkeypatch.setenv("OCULUS_JIRA_API_TOKEN", "private-jira-token")
+    monkeypatch.setenv("OCULUS_JIRA_PROJECT_KEY", "OCULUS")
+    monkeypatch.delenv("OCULUS_SLACK_WEBHOOK_URL", raising=False)
     store = RunStore(tmp_path)
     _clear_outbox(store)
     app = store.create_application("Shop", "https://shop.example.test/", "Check checkout")
@@ -236,12 +236,12 @@ def test_jira_delivery_creates_then_updates_from_latest_bug_state(tmp_path, monk
         if request.url.path.endswith("/search/jql"):
             return httpx.Response(200, json={"issues": []})
         if request.method == "POST" and request.url.path.endswith("/issue"):
-            return httpx.Response(201, json={"id": str(issue_number), "key": f"ARGUS-{issue_number}"})
+            return httpx.Response(201, json={"id": str(issue_number), "key": f"OCULUS-{issue_number}"})
         return httpx.Response(204)
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    adapter = JiraCloudAdapter("https://argus.atlassian.net", "bot@example.test", "token", "ARGUS", client=client)
-    deliver = build_jira_delivery(adapter, store, "ARGUS")
+    adapter = JiraCloudAdapter("https://oculus.atlassian.net", "bot@example.test", "token", "OCULUS", client=client)
+    deliver = build_jira_delivery(adapter, store, "OCULUS")
 
     async def exercise():
         await deliver({"application_id": app["id"], "bug_id": bug["id"]})
@@ -251,21 +251,21 @@ def test_jira_delivery_creates_then_updates_from_latest_bug_state(tmp_path, monk
 
     asyncio.run(exercise())
     mapping = store.get_jira_mapping(app["id"], bug["id"])
-    assert mapping["issue_key"] == f"ARGUS-{issue_number}" and mapping["state"] == "linked"
+    assert mapping["issue_key"] == f"OCULUS-{issue_number}" and mapping["state"] == "linked"
     assert [request.method for request in requests] == ["POST", "POST", "PUT"]
-    assert "argus-status-in_progress" in requests[-1].read().decode()
+    assert "oculus-status-in_progress" in requests[-1].read().decode()
 
 
 def test_postgresql_jira_outbox_serializes_concurrent_sync_jobs(tmp_path, monkeypatch):
-    database_url = os.getenv("ARGUS_TEST_POSTGRES_URL")
+    database_url = os.getenv("OCULUS_TEST_POSTGRES_URL")
     if not database_url:
         import pytest
 
-        pytest.skip("Set ARGUS_TEST_POSTGRES_URL to run PostgreSQL integration coverage")
-    monkeypatch.setenv("ARGUS_JIRA_BASE_URL", "https://argus.atlassian.net")
-    monkeypatch.setenv("ARGUS_JIRA_EMAIL", "bot@example.test")
-    monkeypatch.setenv("ARGUS_JIRA_API_TOKEN", "private-jira-token")
-    monkeypatch.setenv("ARGUS_JIRA_PROJECT_KEY", "ARGUS")
+        pytest.skip("Set OCULUS_TEST_POSTGRES_URL to run PostgreSQL integration coverage")
+    monkeypatch.setenv("OCULUS_JIRA_BASE_URL", "https://oculus.atlassian.net")
+    monkeypatch.setenv("OCULUS_JIRA_EMAIL", "bot@example.test")
+    monkeypatch.setenv("OCULUS_JIRA_API_TOKEN", "private-jira-token")
+    monkeypatch.setenv("OCULUS_JIRA_PROJECT_KEY", "OCULUS")
     app_id = f"jira-lock-{uuid4().hex}"
     store = RunStore(tmp_path, database_url)
     _clear_outbox(store)

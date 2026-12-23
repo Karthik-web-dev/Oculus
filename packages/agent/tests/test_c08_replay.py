@@ -12,13 +12,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import pairwise
 from pathlib import Path
 
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.evidence.dom_replay import STEP_TAG, DomReplayRecorder
-from argus.evidence.recorder import EvidenceRedactor
-from argus.oracles.common import replay_ref_for
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import ReplayInfo, Step, TestCase, TestResult
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.evidence.dom_replay import STEP_TAG, DomReplayRecorder
+from oculus.evidence.recorder import EvidenceRedactor
+from oculus.oracles.common import replay_ref_for
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import ReplayInfo, Step, TestCase, TestResult
 
 PASSWORD = "Sup3r-Secret-Pa55!"
 TOKEN = "sk_live_" + "9" * 24
@@ -108,7 +108,7 @@ def test_a_case_is_recorded_in_order_with_step_markers_and_no_secrets(tmp_path):
     assert list(info.step_offsets_ms) == ["0", "1", "2", "3"]
     assert document["worker_id"] == 2 and document["case_id"] == "sign-in"
     assert "Welcome back" in raw  # the page's reaction is in the recording
-    # Passwords are masked in the page by rrweb, typed secrets are redacted by Argus.
+    # Passwords are masked in the page by rrweb, typed secrets are redacted by Oculus.
     assert PASSWORD not in raw
     assert TOKEN not in raw
 
@@ -137,7 +137,7 @@ def test_replay_is_opt_in_so_gate_and_red_team_runs_never_overwrite_it(tmp_path)
 def test_replay_can_be_switched_off(tmp_path, monkeypatch):
     from dataclasses import replace
 
-    from argus import config
+    from oculus import config
 
     monkeypatch.setattr(config, "settings", replace(config.settings, replay_enabled=False))
     with _site() as url:
@@ -187,8 +187,8 @@ def test_finding_links_start_a_little_before_their_step():
 def _planted(app: str, flag: str, steps: list[Step], tmp_path: Path, name: str):
     import importlib.util
 
-    from argus.oracles import Execution, evaluate
-    from argus_contracts.models import TestResult
+    from oculus.oracles import Execution, evaluate
+    from oculus_contracts.models import TestResult
 
     loader = importlib.util.spec_from_file_location(f"c08_{name}", Path(__file__).resolve().parents[3] / "apps" / app / "app.py")
     module = importlib.util.module_from_spec(loader)
@@ -255,7 +255,7 @@ class _BusyServer(ThreadingHTTPServer):
     request_queue_size = 128  # four workers' browsers connect at once
 
 
-def test_the_recorder_does_not_change_what_argus_finds(tmp_path):
+def test_the_recorder_does_not_change_what_oculus_finds(tmp_path):
     """Recorder off vs on, same app and planted bugs: identical findings by symptom signature.
 
     benchmarks/scripts/replay_overhead.py repeats this over several rounds and measures
@@ -263,7 +263,7 @@ def test_the_recorder_does_not_change_what_argus_finds(tmp_path):
     """
     import importlib.util
 
-    from argus.graph.parity import run_pipeline
+    from oculus.graph.parity import run_pipeline
 
     loader = importlib.util.spec_from_file_location("c08_shop", Path(__file__).resolve().parents[3] / "apps" / "demo-shop" / "app.py")
     shop = importlib.util.module_from_spec(loader)
@@ -292,7 +292,7 @@ def test_the_recorder_does_not_change_what_argus_finds(tmp_path):
 
 
 def test_a_journey_to_a_page_the_app_does_not_have_is_not_a_bug(tmp_path):
-    from argus.oracles import Execution, evaluate
+    from oculus.oracles import Execution, evaluate
 
     case = TestCase(id="J-signin", journey="Sign in", description="d", expected="A sign-in form", steps=[
         Step(action="goto", value="/no-such-page", timeout_ms=5000),

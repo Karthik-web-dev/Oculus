@@ -9,7 +9,7 @@ test:
 
 lint:
 	ruff check packages/agent/src packages/shared/src
-	pnpm --filter @argus/ui lint
+	pnpm --filter @oculus/ui lint
 
 schemas:
 	python scripts/generate_schemas.py
@@ -18,4 +18,4 @@ check-schemas:
 	python scripts/generate_schemas.py --check
 
 skeleton:
-	argus --stubs --output artifacts
+	oculus --stubs --output artifacts

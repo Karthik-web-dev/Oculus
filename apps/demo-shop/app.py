@@ -1,4 +1,4 @@
-"""Pantry: a small storefront with planted defects for Argus demos."""
+"""Pantry: a small storefront with planted defects for Oculus demos."""
 from __future__ import annotations
 
 import json

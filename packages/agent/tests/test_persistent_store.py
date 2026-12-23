@@ -3,8 +3,8 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
-from argus.persistence import bugs as bugs_table
-from argus.run_store import RunStore, bug_fingerprint
+from oculus.persistence import bugs as bugs_table
+from oculus.run_store import RunStore, bug_fingerprint
 from sqlalchemy import update
 
 

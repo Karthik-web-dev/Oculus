@@ -18,4 +18,4 @@ repos:
         entry: python scripts/generate_schemas.py --check
         language: system
         pass_filenames: false
-        files: ^(packages/shared/src/argus_contracts/|packages/shared/schemas/|packages/ui/lib/generated/contracts\.ts|scripts/generate_schemas\.py)
+        files: ^(packages/shared/src/oculus_contracts/|packages/shared/schemas/|packages/ui/lib/generated/contracts\.ts|scripts/generate_schemas\.py)

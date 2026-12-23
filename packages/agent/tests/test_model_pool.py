@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from argus.models import (
+from oculus.models import (
     TIERS,
     ModelConfigurationError,
     ModelGateway,

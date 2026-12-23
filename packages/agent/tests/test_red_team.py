@@ -7,8 +7,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import (
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import (
     ConsoleEvent,
     Evidence,
     Finding,
@@ -21,8 +21,8 @@ from argus_contracts.models import (
     VerificationResult,
 )
 
-from argus.agents import red_team
-from argus.agents.red_team import (
+from oculus.agents import red_team
+from oculus.agents.red_team import (
     RED_TEAM_TIER,
     RedTeamReviewer,
     ReviewItem,
@@ -33,7 +33,7 @@ from argus.agents.red_team import (
     review_batch,
     review_finding,
 )
-from argus.agents.red_team_prompt import (
+from oculus.agents.red_team_prompt import (
     EVIDENCE_CLOSE,
     EVIDENCE_OPEN,
     RED_TEAM_BATCH_SCHEMA,
@@ -41,7 +41,7 @@ from argus.agents.red_team_prompt import (
     RED_TEAM_SYSTEM,
     build_review_prompt,
 )
-from argus.models import (
+from oculus.models import (
     TIERS,
     BudgetExceeded,
     MalformedModelResponse,
@@ -50,8 +50,8 @@ from argus.models import (
     ModelRoute,
     ModelSettings,
 )
-from argus.stubs import GoldenFixtures
-from argus.supervisor.live_components import LiveRedTeam, LiveReporter
+from oculus.stubs import GoldenFixtures
+from oculus.supervisor.live_components import LiveRedTeam, LiveReporter
 
 VIOLATION = {"verdict": "violation", "reason": "The count changed by two."}
 NO_VIOLATION = {"verdict": "no_violation", "reason": "The beacon failure is unrelated to the claim."}
@@ -352,7 +352,7 @@ def test_reporter_skips_unconfirmed_low_confidence_temporal_findings(monkeypatch
     async def fake_build_report(finding, evidence, *, gate, verification):
         return SimpleNamespace(report=StubReport(f"report-{finding.id}"))
 
-    monkeypatch.setattr("argus.agents.reporter.build_report", fake_build_report)
+    monkeypatch.setattr("oculus.agents.reporter.build_report", fake_build_report)
     findings = [
         make_finding(id="temporal-unconfirmed", oracle_id="temporal-stuck-loader", confidence=0.5),
         make_finding(id="temporal-confirmed", oracle_id="temporal-stuck-loader", confidence=0.5),

@@ -37,7 +37,7 @@ def _connection_environment(database_url: str) -> tuple[str, dict[str, str]]:
 
 def create_backup(output: Path, database_url: str, *, force: bool = False) -> Path:
     if not database_url:
-        raise ValueError("Set ARGUS_DATABASE_URL or provide --database-url")
+        raise ValueError("Set OCULUS_DATABASE_URL or provide --database-url")
     database, env = _connection_environment(database_url)
     pg_dump = shutil.which("pg_dump")
     if pg_dump is None:
@@ -83,7 +83,7 @@ def create_backup(output: Path, database_url: str, *, force: bool = False) -> Pa
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="Destination .dump file")
-    parser.add_argument("--database-url", default=os.getenv("ARGUS_DATABASE_URL", ""))
+    parser.add_argument("--database-url", default=os.getenv("OCULUS_DATABASE_URL", ""))
     parser.add_argument("--force", action="store_true", help="Atomically replace an existing backup")
     args = parser.parse_args(argv)
     try:

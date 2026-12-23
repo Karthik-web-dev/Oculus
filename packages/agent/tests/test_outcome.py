@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import pytest
-from argus.reporter.outcome import RAN_TO_THE_END, explain, explain_summary
-from argus.state.test_case import Step
-from argus.state.test_case import TestCase as Case
-from argus_contracts.models import Evidence, NetworkEvent
-from argus_contracts.models import TestResult as Result
+from oculus.reporter.outcome import RAN_TO_THE_END, explain, explain_summary
+from oculus.state.test_case import Step
+from oculus.state.test_case import TestCase as Case
+from oculus_contracts.models import Evidence, NetworkEvent
+from oculus_contracts.models import TestResult as Result
 
 URL = "http://shop.test/"
 SEARCH = 'role=searchbox[name="Search"]'

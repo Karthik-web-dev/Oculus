@@ -2,16 +2,16 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from argus.browser.session import BrowserSessionFactory
-from argus.oracles import AccessibilityOracle, Execution
-from argus.perception.accessibility_audit import (
+from oculus.browser.session import BrowserSessionFactory
+from oculus.oracles import AccessibilityOracle, Execution
+from oculus.perception.accessibility_audit import (
     _safe_page_path,
     _target,
     audit_accessibility,
 )
-from argus.state.test_case import TestCase
-from argus.supervisor.live_components import LivePlaybook
-from argus_contracts.models import (
+from oculus.state.test_case import TestCase
+from oculus.supervisor.live_components import LivePlaybook
+from oculus_contracts.models import (
     AccessibilityAudit,
     AccessibilityViolation,
     AppGraph,
@@ -37,13 +37,13 @@ async def test_axe_reports_a_real_violation_and_keeps_output_bounded(tmp_path):
             await session.close()
 
 
-async def test_axe_clean_page_is_complete_and_argus_overlay_is_excluded(tmp_path):
+async def test_axe_clean_page_is_complete_and_oculus_overlay_is_excluded(tmp_path):
     async with BrowserSessionFactory(artifact_dir=tmp_path) as factory:
         session, _ = await factory.new_context("chromium")
         try:
             await session.page.set_content("""<!doctype html><html lang="en"><head><title>Clean</title></head>
               <body><main><h1>Accessible</h1><button>Save</button>
-              <div data-argus-agent><img src="missing-overlay.png"></div></main></body></html>""")
+              <div data-oculus-agent><img src="missing-overlay.png"></div></main></body></html>""")
             audit = await audit_accessibility(session.page, timeout_ms=30000)
             assert audit.complete
             assert not audit.violations
@@ -100,7 +100,7 @@ def test_accessibility_oracle_uses_rule_and_route_evidence():
 
 
 def test_accessibility_cases_are_opt_in_public_deduplicated_and_bounded(monkeypatch):
-    from argus import config
+    from oculus import config
 
     graph = AppGraph(nodes=[
         AppGraphNode(id="home", url="http://example.test/", signature="a"),

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from argus.models import (
+from oculus.models import (
     BudgetExceeded,
     MalformedModelResponse,
     ModelConfigurationError,
@@ -112,12 +112,12 @@ def test_replay_missing_cassette_fails_without_provider(tmp_path):
 
 def test_groq_route_properties_and_env_defaults(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "gsk-test12345")
-    monkeypatch.setenv("ARGUS_MODEL_CHEAP_PROVIDER", "groq")
-    monkeypatch.setenv("ARGUS_MODEL_CHEAP_NAME", "llama-3.3-70b-versatile")
-    monkeypatch.delenv("ARGUS_MODEL_CHEAP_BASE_URL", raising=False)
-    monkeypatch.delenv("ARGUS_MODEL_CHEAP_API_KEY", raising=False)
-    monkeypatch.delenv("ARGUS_MODEL_BASE_URL", raising=False)
-    monkeypatch.delenv("ARGUS_MODEL_API_KEY", raising=False)
+    monkeypatch.setenv("OCULUS_MODEL_CHEAP_PROVIDER", "groq")
+    monkeypatch.setenv("OCULUS_MODEL_CHEAP_NAME", "llama-3.3-70b-versatile")
+    monkeypatch.delenv("OCULUS_MODEL_CHEAP_BASE_URL", raising=False)
+    monkeypatch.delenv("OCULUS_MODEL_CHEAP_API_KEY", raising=False)
+    monkeypatch.delenv("OCULUS_MODEL_BASE_URL", raising=False)
+    monkeypatch.delenv("OCULUS_MODEL_API_KEY", raising=False)
 
     settings = ModelSettings.from_env()
     cheap = settings.routes["cheap"]

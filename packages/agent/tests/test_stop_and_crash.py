@@ -11,14 +11,14 @@ import threading
 import time
 
 import pytest
-from argus.agents import tester
-from argus.agents.tester import browser_lost, execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.cancellation import RunCancelled, cancel, clear, run_stoppable
-from argus.state.test_case import Step
-from argus.state.test_case import TestCase as Case
-from argus.supervisor.live_components import LiveTester
-from argus_contracts.artifacts import RunArtifactLayout
+from oculus.agents import tester
+from oculus.agents.tester import browser_lost, execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.cancellation import RunCancelled, cancel, clear, run_stoppable
+from oculus.state.test_case import Step
+from oculus.state.test_case import TestCase as Case
+from oculus.supervisor.live_components import LiveTester
+from oculus_contracts.artifacts import RunArtifactLayout
 from playwright.async_api import Error as PlaywrightError
 
 PAGE = "data:text/html,<title>T</title><button>Go</button>"

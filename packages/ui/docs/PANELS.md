@@ -26,4 +26,4 @@ For a live backend run, `useRunEvents(runId)` from `@/lib/use-run-events` expose
 
 ## Fixture replay
 
-Run `pnpm --filter @argus/ui dev` from the repo root and open `http://localhost:5173/replay`. The golden fixture starts replaying automatically; adjust playback speed, pause/resume, or reset. The checked-in fixture is bundled from the root `fixtures` directory. No API token or live target URL is used.
+Run `pnpm --filter @oculus/ui dev` from the repo root and open `http://localhost:5173/replay`. The golden fixture starts replaying automatically; adjust playback speed, pause/resume, or reset. The checked-in fixture is bundled from the root `fixtures` directory. No API token or live target URL is used.

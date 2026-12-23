@@ -9,15 +9,15 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
-from argus import api
-from argus.agents import tester
-from argus.api import RunService
-from argus.api.screencast import ScreencastHub
-from argus.state.test_case import Step
-from argus.state.test_case import TestCase as Case
-from argus.supervisor.case_queue import SharedQueue
-from argus.supervisor.live_components import LiveTester
-from argus_contracts.artifacts import RunArtifactLayout
+from oculus import api
+from oculus.agents import tester
+from oculus.api import RunService
+from oculus.api.screencast import ScreencastHub
+from oculus.state.test_case import Step
+from oculus.state.test_case import TestCase as Case
+from oculus.supervisor.case_queue import SharedQueue
+from oculus.supervisor.live_components import LiveTester
+from oculus_contracts.artifacts import RunArtifactLayout
 from fastapi.testclient import TestClient
 
 PAGE = "data:text/html,<title>T</title><button>Go</button>"
@@ -69,7 +69,7 @@ def slow_worker(monkeypatch):
     async def execute(session, case, layout, *, step_delay_ms=0, replay_worker_id=None, **kwargs):
         import asyncio
 
-        from argus_contracts.models import Evidence
+        from oculus_contracts.models import Evidence
 
         ran[case.id] = replay_worker_id
         await asyncio.sleep(0.6 if step_delay_ms else 0.05)
@@ -114,7 +114,7 @@ def test_a_failed_case_fails_its_owner_instead_of_hanging_it(tmp_path, slow_work
 
 
 def test_a_viewer_can_choose_the_worker_to_follow(tmp_path, monkeypatch):
-    monkeypatch.setenv("ARGUS_API_TOKEN", "")
+    monkeypatch.setenv("OCULUS_API_TOKEN", "")
     monkeypatch.setattr(api, "settings", SimpleNamespace(artifact_dir=tmp_path, allowed_domains=(), api_token=""))
     monkeypatch.setattr(api, "run_service", RunService(tmp_path))
     run_id = uuid4().hex

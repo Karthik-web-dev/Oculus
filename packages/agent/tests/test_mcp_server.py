@@ -9,10 +9,10 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-from argus import api as argus_api
-from argus.api import RunService
-from argus.mcp.server import ArgusMcpApi, _safe_replay, create_mcp_server
-from argus.vision.baselines import VisualBaselineStore
+from oculus import api as oculus_api
+from oculus.api import RunService
+from oculus.mcp.server import OculusMcpApi, _safe_replay, create_mcp_server
+from oculus.vision.baselines import VisualBaselineStore
 from mcp import Client
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
@@ -23,7 +23,7 @@ async def _call_tool(server, name: str, arguments: dict | None = None):
 
 
 @pytest.mark.asyncio
-async def test_mcp_protocol_lists_expected_argus_tools_and_reads_applications():
+async def test_mcp_protocol_lists_expected_oculus_tools_and_reads_applications():
     async def handle(request: httpx.Request) -> httpx.Response:
         assert request.method == "GET"
         assert request.url.path == "/applications"
@@ -36,12 +36,12 @@ async def test_mcp_protocol_lists_expected_argus_tools_and_reads_applications():
         })
 
     server = create_mcp_server(
-        "https://argus.test", "test-token", transport=httpx.MockTransport(handle),
+        "https://oculus.test", "test-token", transport=httpx.MockTransport(handle),
     )
     async with Client(server, raise_exceptions=True) as client:
         tools = await client.list_tools()
         assert {tool.name for tool in tools.tools} == {
-            "argus_health", "list_applications", "list_deployments", "list_runs",
+            "oculus_health", "list_applications", "list_deployments", "list_runs",
             "get_run", "get_run_reports", "get_bug_report_context", "get_bug_report_artifact",
             "start_deployment_run", "cancel_run",
         }
@@ -64,7 +64,7 @@ async def test_start_run_uses_only_registered_deployment_endpoint():
         assert request.content == b""
         return httpx.Response(202, json={"run_id": "run-1", "status": "queued"})
 
-    server = create_mcp_server("https://argus.test", "token", transport=httpx.MockTransport(handle))
+    server = create_mcp_server("https://oculus.test", "token", transport=httpx.MockTransport(handle))
     result = await _call_tool(server, "start_deployment_run", {
         "application_id": "app-1", "deployment_id": "deploy-1",
     })
@@ -91,9 +91,9 @@ async def test_deployment_run_listing_and_cancellation_use_fixed_api_routes():
         if request.url.path == "/runs/run-1/cancel":
             assert request.method == "POST"
             return httpx.Response(202, json={"run_id": "run-1", "status": "cancelling"})
-        raise AssertionError(f"unexpected Argus API request {request.url}")
+        raise AssertionError(f"unexpected Oculus API request {request.url}")
 
-    server = create_mcp_server("https://argus.test", "token", transport=httpx.MockTransport(handle))
+    server = create_mcp_server("https://oculus.test", "token", transport=httpx.MockTransport(handle))
     async with Client(server, raise_exceptions=True) as client:
         deployments = await client.call_tool("list_deployments", {"application_id": "app-1"})
         runs = await client.call_tool("list_runs", {"application_id": "app-1"})
@@ -109,9 +109,9 @@ async def test_deployment_run_listing_and_cancellation_use_fixed_api_routes():
 @pytest.mark.asyncio
 async def test_mcp_tools_reject_invalid_ids_and_limits_before_api_call():
     def fail_if_called(request: httpx.Request) -> httpx.Response:
-        raise AssertionError(f"unexpected Argus API request {request.url}")
+        raise AssertionError(f"unexpected Oculus API request {request.url}")
 
-    server = create_mcp_server("https://argus.test", transport=httpx.MockTransport(fail_if_called))
+    server = create_mcp_server("https://oculus.test", transport=httpx.MockTransport(fail_if_called))
     invalid_id = await _call_tool(server, "get_run", {"run_id": "../private"})
     excessive_limit = await _call_tool(server, "list_runs", {"limit": 500})
     assert invalid_id.is_error is True
@@ -125,7 +125,7 @@ async def test_mcp_tool_reports_auth_error_without_echoing_server_body():
     async def handle(_request: httpx.Request) -> httpx.Response:
         return httpx.Response(401, json={"detail": "secret server diagnostic"})
 
-    server = create_mcp_server("https://argus.test", "bad-token", transport=httpx.MockTransport(handle))
+    server = create_mcp_server("https://oculus.test", "bad-token", transport=httpx.MockTransport(handle))
     result = await _call_tool(server, "get_run", {"run_id": "run-1"})
     assert result.is_error is True
     assert "authentication failed" in result.content[0].text
@@ -148,7 +148,7 @@ async def test_mcp_report_and_run_results_omit_paths_and_bound_text():
             "actual": "actual", "playwright_repro_path": "C:/private/repro", "evidence": {"path": "C:/private"},
         }]})
 
-    server = create_mcp_server("https://argus.test", transport=httpx.MockTransport(handle))
+    server = create_mcp_server("https://oculus.test", transport=httpx.MockTransport(handle))
     run_result = await _call_tool(server, "get_run", {"run_id": "run-1"})
     report_result = await _call_tool(server, "get_run_reports", {"run_id": "run-1"})
     run_data = run_result.structured_content
@@ -232,7 +232,7 @@ async def test_bug_report_context_includes_bounded_evidence_and_only_matching_ga
             ],
         })
 
-    server = create_mcp_server("https://argus.test", "token", transport=httpx.MockTransport(handle))
+    server = create_mcp_server("https://oculus.test", "token", transport=httpx.MockTransport(handle))
     result = await _call_tool(server, "get_bug_report_context", {"run_id": "run-1", "report_id": "report-f1"})
     assert result.is_error is False
     context = result.structured_content
@@ -279,7 +279,7 @@ async def test_bug_report_context_handles_missing_optional_evidence_and_unknown_
         return httpx.Response(200, json={"reports": [report],
                                          "gates": [], "verifications": []})
 
-    server = create_mcp_server("https://argus.test", transport=httpx.MockTransport(handle))
+    server = create_mcp_server("https://oculus.test", transport=httpx.MockTransport(handle))
     found = await _call_tool(server, "get_bug_report_context", {"run_id": "run-1", "report_id": "report-empty"})
     missing = await _call_tool(server, "get_bug_report_context", {"run_id": "run-1", "report_id": "does-not-exist"})
     assert found.is_error is False
@@ -299,9 +299,9 @@ async def test_bug_report_context_handles_missing_optional_evidence_and_unknown_
 @pytest.mark.asyncio
 async def test_bug_report_context_rejects_invalid_identifiers_before_api_call():
     def fail_if_called(request: httpx.Request) -> httpx.Response:
-        raise AssertionError(f"unexpected Argus API request {request.url}")
+        raise AssertionError(f"unexpected Oculus API request {request.url}")
 
-    server = create_mcp_server("https://argus.test", transport=httpx.MockTransport(fail_if_called))
+    server = create_mcp_server("https://oculus.test", transport=httpx.MockTransport(fail_if_called))
     invalid_run = await _call_tool(server, "get_bug_report_context", {"run_id": "../run", "report_id": "report-1"})
     invalid_report = await _call_tool(server, "get_bug_report_context", {"run_id": "run-1", "report_id": "../report"})
     assert invalid_run.is_error is True and "run_id" in invalid_run.content[0].text
@@ -328,7 +328,7 @@ async def test_bug_report_context_caps_and_redacts_untrusted_event_data():
             return httpx.Response(200, json={"run_id": "run-1", "target_url": "https://shop.test"})
         return httpx.Response(200, json={"reports": [report], "gates": [], "verifications": []})
 
-    server = create_mcp_server("https://argus.test", transport=httpx.MockTransport(handle))
+    server = create_mcp_server("https://oculus.test", transport=httpx.MockTransport(handle))
     result = await _call_tool(server, "get_bug_report_context", {"run_id": "run-1", "report_id": "report-f1"})
     assert result.is_error is False
     context = result.structured_content
@@ -382,7 +382,7 @@ async def test_bug_report_artifact_derives_run_scoped_urls_from_matched_report_a
             return httpx.Response(200, json={"events": [{"type": "click", "path": "/checkout"}], "private_path": "C:/host"})
         raise AssertionError(f"unexpected request URL {request.url}")
 
-    server = create_mcp_server("https://argus.test", transport=httpx.MockTransport(handle))
+    server = create_mcp_server("https://oculus.test", transport=httpx.MockTransport(handle))
     repro = await _call_tool(server, "get_bug_report_artifact", {
         "run_id": "run-1", "report_id": "report-f1", "artifact_id": "playwright_repro",
     })
@@ -420,7 +420,7 @@ async def test_bug_report_artifact_rejects_invalid_id_before_api_and_handles_rep
             return httpx.Response(200, json={"reports": []})
         raise AssertionError(f"artifact lookup should not be reached: {request.url}")
 
-    server = create_mcp_server("https://argus.test", transport=httpx.MockTransport(handle))
+    server = create_mcp_server("https://oculus.test", transport=httpx.MockTransport(handle))
     invalid = await _call_tool(server, "get_bug_report_artifact", {
         "run_id": "run-1", "report_id": "report-1", "artifact_id": "../../etc/passwd",
     })
@@ -436,18 +436,18 @@ async def test_bug_report_artifact_rejects_invalid_id_before_api_and_handles_rep
 
 @pytest.mark.asyncio
 async def test_mcp_diagnostic_tools_work_through_authenticated_fastapi_routes(tmp_path, monkeypatch):
-    monkeypatch.delenv("ARGUS_DATABASE_URL", raising=False)
-    monkeypatch.setenv("ARGUS_API_TOKEN", "mcp-e2e-token")
-    monkeypatch.setattr(argus_api, "settings", SimpleNamespace(
+    monkeypatch.delenv("OCULUS_DATABASE_URL", raising=False)
+    monkeypatch.setenv("OCULUS_API_TOKEN", "mcp-e2e-token")
+    monkeypatch.setattr(oculus_api, "settings", SimpleNamespace(
         artifact_dir=tmp_path,
         allowed_domains=(),
         allow_private_targets=True,
         api_token="mcp-e2e-token",
         deployment_mode="development",
     ))
-    monkeypatch.setattr(argus_api, "run_service", RunService(tmp_path))
-    monkeypatch.setattr(argus_api, "visual_baselines", VisualBaselineStore(tmp_path))
-    store = argus_api.run_service.store
+    monkeypatch.setattr(oculus_api, "run_service", RunService(tmp_path))
+    monkeypatch.setattr(oculus_api, "visual_baselines", VisualBaselineStore(tmp_path))
+    store = oculus_api.run_service.store
     store.create("run-mcp-e2e", "https://shop.example", "Verify checkout totals")
 
     run_dir = store.runs_root / "run-mcp-e2e"
@@ -479,7 +479,7 @@ async def test_mcp_diagnostic_tools_work_through_authenticated_fastapi_routes(tm
     server = create_mcp_server(
         "http://127.0.0.1:8000",
         "mcp-e2e-token",
-        transport=httpx.ASGITransport(app=argus_api.app),
+        transport=httpx.ASGITransport(app=oculus_api.app),
     )
     context = await _call_tool(server, "get_bug_report_context", {
         "run_id": "run-mcp-e2e", "report_id": "report-f1",
@@ -518,7 +518,7 @@ async def test_bug_report_diagnostic_tools_do_not_forward_api_error_bodies():
         assert request.url.path == "/runs/run-1/artifacts/tests/repro/fail.spec.ts"
         return httpx.Response(503, json={"detail": "internal filesystem path C:/private/secret"})
 
-    server = create_mcp_server("https://argus.test", transport=httpx.MockTransport(handle))
+    server = create_mcp_server("https://oculus.test", transport=httpx.MockTransport(handle))
     context = await _call_tool(server, "get_bug_report_context", {"run_id": "run-1", "report_id": "report-f1"})
     artifact = await _call_tool(server, "get_bug_report_artifact", {
         "run_id": "run-1", "report_id": "report-f1", "artifact_id": "playwright_repro",
@@ -532,16 +532,16 @@ async def test_bug_report_diagnostic_tools_do_not_forward_api_error_bodies():
 @pytest.mark.asyncio
 async def test_api_client_rejects_credentials_in_configured_url():
     with pytest.raises(ValueError, match="credentials"):
-        ArgusMcpApi("https://user:password@argus.test")
+        OculusMcpApi("https://user:password@oculus.test")
     with pytest.raises(ValueError, match="HTTPS"):
-        ArgusMcpApi("http://argus.example.com")
+        OculusMcpApi("http://oculus.example.com")
 
 
 @pytest.mark.asyncio
 async def test_stdio_process_performs_real_handshake_tool_call_and_shutdown():
     class HealthHandler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
-            body = b'{"status":"ok","service":"argus-agent"}'
+            body = b'{"status":"ok","service":"oculus-agent"}'
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -556,17 +556,17 @@ async def test_stdio_process_performs_real_handshake_tool_call_and_shutdown():
     api_thread.start()
     host = StdioServerParameters(
         command=sys.executable,
-        args=["-c", "from argus.mcp.server import run_stdio; run_stdio()"],
+        args=["-c", "from oculus.mcp.server import run_stdio; run_stdio()"],
         env={
-            "ARGUS_MCP_API_URL": f"http://127.0.0.1:{api_server.server_port}",
-            "ARGUS_SKIP_DOTENV": "1",
+            "OCULUS_MCP_API_URL": f"http://127.0.0.1:{api_server.server_port}",
+            "OCULUS_SKIP_DOTENV": "1",
         },
     )
     try:
         async with Client(stdio_client(host), read_timeout_seconds=10) as client:
-            result = await client.call_tool("argus_health", {})
+            result = await client.call_tool("oculus_health", {})
         assert result.is_error is False
-        assert result.structured_content == {"status": "ok", "service": "argus-agent"}
+        assert result.structured_content == {"status": "ok", "service": "oculus-agent"}
     finally:
         api_server.shutdown()
         api_server.server_close()

@@ -10,8 +10,8 @@ from contextlib import contextmanager
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import (
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import (
     AppGraph,
     AppGraphEdge,
     AppGraphNode,
@@ -20,10 +20,10 @@ from argus_contracts.models import (
     TestCase,
 )
 
-from argus.agents.explorer_crawler import crawl_app
-from argus.agents.reveal import catalog_with_reveals, with_reveal_steps
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
+from oculus.agents.explorer_crawler import crawl_app
+from oculus.agents.reveal import catalog_with_reveals, with_reveal_steps
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SIGN_IN = 'role=button[name="Sign in"]'

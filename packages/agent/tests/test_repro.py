@@ -9,9 +9,9 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from argus import cli
-from argus.reporter import repro
-from argus.reporter.repro import VerifyResult, VerifyStatus, find_repro, verify_repro
+from oculus import cli
+from oculus.reporter import repro
+from oculus.reporter.repro import VerifyResult, VerifyStatus, find_repro, verify_repro
 from typer.testing import CliRunner
 
 REPO_ROOT = Path(__file__).resolve().parents[3]

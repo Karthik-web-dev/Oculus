@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from argus.cache import RedisCache
+from oculus.cache import RedisCache
 
 
 class FakeRedis:

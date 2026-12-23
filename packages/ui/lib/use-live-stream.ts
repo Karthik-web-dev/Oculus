@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { argusApiUrl } from "@/lib/api";
+import { oculusApiUrl } from "@/lib/api";
 import { caseByWorker, receiveReplay, type LiveCase, type ReplayMessage } from "@/lib/live-cases";
 import { stepMarker, type ReplayEvent } from "@/lib/replay";
 
@@ -108,7 +108,7 @@ export function useLiveStream(runId: string | null): LiveStream {
     setClip(null);
     setConnection("Connecting to the browser…");
     const socketProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const socket = new WebSocket(`${socketProtocol}//${window.location.host}${argusApiUrl}/runs/${encodeURIComponent(runId)}/screencast`);
+    const socket = new WebSocket(`${socketProtocol}//${window.location.host}${oculusApiUrl}/runs/${encodeURIComponent(runId)}/screencast`);
     socketRef.current = socket;
 
     socket.addEventListener("open", () => {

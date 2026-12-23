@@ -54,7 +54,7 @@ def main() -> int:
     parser.add_argument("--max-overhead", type=float, default=10.0, help="Allowed median overhead, percent")
     args = parser.parse_args()
 
-    from argus.graph.parity import run_pipeline
+    from oculus.graph.parity import run_pipeline
 
     loader = importlib.util.spec_from_file_location("bench_app", REPO_ROOT / "apps" / args.app / "app.py")
     if loader is None or loader.loader is None:

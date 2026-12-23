@@ -9,10 +9,10 @@ export function HomeScreen({ session, onNew, onDelete }: { session: RunSession; 
   if (!runs.length) {
     return (
       <section key={String(historyLoaded)} className="home-empty" data-crew-unit>
-        <h1>{historyError ? "Argus isn't running" : historyLoaded ? <>Find the bugs <span className="accent lime">before</span> your users do.</> : "Loading your runs…"}</h1>
+        <h1>{historyError ? "Oculus isn't running" : historyLoaded ? <>Find the bugs <span className="accent lime">before</span> your users do.</> : "Loading your runs…"}</h1>
         {historyError
           ? <p role="alert">{historyError} Start it and this page reconnects by itself.</p>
-          : historyLoaded && <p>Give Argus a URL and say what the app should do. It explores the app, tests it in a real browser and reports only bugs it can reproduce.</p>}
+          : historyLoaded && <p>Give Oculus a URL and say what the app should do. It explores the app, tests it in a real browser and reports only bugs it can reproduce.</p>}
         {historyLoaded && !historyError && <button type="button" className="btn btn-primary" onClick={onNew}>Start your first run</button>}
       </section>
     );

@@ -3,19 +3,19 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from argus.browser.session import BrowserSessionFactory
-from argus.cli import app
-from argus.perception.a11y import (
+from oculus.browser.session import BrowserSessionFactory
+from oculus.cli import app
+from oculus.perception.a11y import (
     estimate_tokens,
     inspect_page,
     normalize_volatile_text,
     render_compact,
 )
-from argus_contracts.models import ElementCatalogEntry
+from oculus_contracts.models import ElementCatalogEntry
 from typer.testing import CliRunner
 
 
-async def test_catalog_is_complete_stable_and_filters_argus_overlay(tmp_path: Path):
+async def test_catalog_is_complete_stable_and_filters_oculus_overlay(tmp_path: Path):
     html = """<!doctype html>
     <html><head><title>Catalog fixture</title></head><body>
       <a href="/home">Home</a>
@@ -27,7 +27,7 @@ async def test_catalog_is_complete_stable_and_filters_argus_overlay(tmp_path: Pa
       </form>
       <p aria-live="polite"><span id="count">4</span> results</p>
       <button>Save</button><button>Save</button>
-      <div data-argus-agent aria-hidden="false"><button>Save</button></div>
+      <div data-oculus-agent aria-hidden="false"><button>Save</button></div>
     </body></html>"""
     async with BrowserSessionFactory(artifact_dir=tmp_path) as factory:
         session, _ = await factory.new_context("chromium")
@@ -47,7 +47,7 @@ async def test_catalog_is_complete_stable_and_filters_argus_overlay(tmp_path: Pa
             assert note["state"]["max_length"] == 256
             assert quantity["role"] == "spinbutton" and quantity["state"]["max_value"] == "100"
             assert (
-                await session.page.locator("[data-argus-agent]").get_attribute(
+                await session.page.locator("[data-oculus-agent]").get_attribute(
                     "aria-hidden"
                 )
                 == "false"
@@ -140,8 +140,8 @@ def test_snapshot_command_writes_page_catalog(tmp_path: Path, monkeypatch):
             "visible_strict_mode_resolution_rate": 1.0,
         }
 
-    monkeypatch.setattr("argus.browser.session.BrowserSessionFactory", FakeFactory)
-    monkeypatch.setattr("argus.perception.a11y.inspect_page", fake_inspect)
+    monkeypatch.setattr("oculus.browser.session.BrowserSessionFactory", FakeFactory)
+    monkeypatch.setattr("oculus.perception.a11y.inspect_page", fake_inspect)
     destination = tmp_path / "page.json"
     result = CliRunner().invoke(
         app,

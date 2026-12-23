@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from "react";
-import { argusApiUrl } from "@/lib/api";
+import { oculusApiUrl } from "@/lib/api";
 import { savedArtifacts } from "@/lib/artifacts";
 import type {
   BugReport,
@@ -65,7 +65,7 @@ export interface TestsPanelProps {
   apiBaseUrl?: string;
 }
 
-/** Deterministic Playwright export stem matching `argus.reporter.playwright_export.safe_test_filename`. */
+/** Deterministic Playwright export stem matching `oculus.reporter.playwright_export.safe_test_filename`. */
 export function safeTestFilename(identifier: string): string {
   const cleaned = identifier.trim().replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[._-]+|[._-]+$/g, "");
   return cleaned || "test";
@@ -128,7 +128,7 @@ export function reduceTestsPanelState({
   artifacts = [],
   events = [],
   currentIndex,
-  apiBaseUrl = argusApiUrl,
+  apiBaseUrl = oculusApiUrl,
 }: {
   testCases?: TestCase[];
   testResults?: ExplainedResult[];
@@ -271,7 +271,7 @@ export function TestsPanel({
   artifacts = [],
   events = [],
   currentIndex,
-  apiBaseUrl = argusApiUrl,
+  apiBaseUrl = oculusApiUrl,
 }: TestsPanelProps) {
   const [filter, setFilter] = useState<VerdictFilter>("ALL");
   const [selectedTestId, setSelectedTestId] = useState<string | null>(null);
@@ -350,28 +350,28 @@ export function TestsPanel({
   }
 
   return (
-    <section className="argus-tests-panel" aria-label="Generated tests and verdicts">
-      <header className="argus-tests-head">
-        <div className="argus-tests-title">
+    <section className="oculus-tests-panel" aria-label="Generated tests and verdicts">
+      <header className="oculus-tests-head">
+        <div className="oculus-tests-title">
           <p className="eyebrow">{live ? "LIVE TEST STREAM" : "GENERATED TESTS & EXPORTS"}</p>
           <h2>Tests</h2>
           <small>{runId}</small>
         </div>
-        <div className="argus-tests-summary" aria-label="Test verdict summary">
-          <span className="argus-tests-stat">{counts.ALL} cases</span>
-          <span className="argus-tests-stat is-pass">{counts.PASS} passed</span>
-          <span className="argus-tests-stat is-fail">{counts.FAIL} failed</span>
-          {counts.INCONCLUSIVE > 0 && <span className="argus-tests-stat">{counts.INCONCLUSIVE} inconclusive</span>}
+        <div className="oculus-tests-summary" aria-label="Test verdict summary">
+          <span className="oculus-tests-stat">{counts.ALL} cases</span>
+          <span className="oculus-tests-stat is-pass">{counts.PASS} passed</span>
+          <span className="oculus-tests-stat is-fail">{counts.FAIL} failed</span>
+          {counts.INCONCLUSIVE > 0 && <span className="oculus-tests-stat">{counts.INCONCLUSIVE} inconclusive</span>}
         </div>
       </header>
 
-      <div className="argus-tests-filters">
-        <div className="argus-tests-filter-group" role="group" aria-label="Filter tests by verdict">
+      <div className="oculus-tests-filters">
+        <div className="oculus-tests-filter-group" role="group" aria-label="Filter tests by verdict">
           {FILTER_OPTIONS.map((option) => (
             <button
               key={option.key}
               type="button"
-              className="argus-tests-filter-btn"
+              className="oculus-tests-filter-btn"
               aria-pressed={filter === option.key}
               onClick={() => setFilter(option.key)}
             >
@@ -379,20 +379,20 @@ export function TestsPanel({
             </button>
           ))}
         </div>
-        <span className="argus-tests-live-hint" aria-live="polite">
+        <span className="oculus-tests-live-hint" aria-live="polite">
           {counts.PENDING > 0 ? `Streaming test_result · ${counts.PENDING} pending` : `${counts.ALL} verdicts recorded`}
         </span>
       </div>
 
       {visibleRows.length ? (
         <div
-          className="argus-tests-table-wrap"
+          className="oculus-tests-table-wrap"
           tabIndex={0}
           role="region"
           aria-labelledby={captionId}
         >
-          <table className="argus-tests-table">
-            <caption id={captionId} className="argus-tests-visually-hidden">
+          <table className="oculus-tests-table">
+            <caption id={captionId} className="oculus-tests-visually-hidden">
               Generated Playwright test cases, live verdicts, evidence links, and exported files for {runId}
             </caption>
             <thead>
@@ -409,13 +409,13 @@ export function TestsPanel({
               {visibleRows.map((row) => (
                 <tr
                   key={row.id}
-                  className="argus-tests-row"
+                  className="oculus-tests-row"
                   onClick={(event) => handleRowClick(event, row.id)}
                 >
-                  <th scope="row" className="argus-tests-id-cell">
+                  <th scope="row" className="oculus-tests-id-cell">
                     <button
                       type="button"
-                      className="argus-tests-id-btn"
+                      className="oculus-tests-id-btn"
                       onClick={() => setSelectedTestId(row.id)}
                       aria-label={`Open evidence for ${row.id}: ${row.journey}`}
                     >
@@ -424,24 +424,24 @@ export function TestsPanel({
                     </button>
                   </th>
                   <td data-label="Category">
-                    <div className="argus-tests-category">
-                      <span className="argus-tests-cat-pill">{categoryLabel(row.category)}</span>
-                      {row.source && <span className="argus-tests-source">{row.source}</span>}
+                    <div className="oculus-tests-category">
+                      <span className="oculus-tests-cat-pill">{categoryLabel(row.category)}</span>
+                      {row.source && <span className="oculus-tests-source">{row.source}</span>}
                     </div>
                   </td>
                   <td data-label="Status">
-                    <span className={`argus-tests-status ${row.verdict.toLowerCase()}`}>
+                    <span className={`oculus-tests-status ${row.verdict.toLowerCase()}`}>
                       <i aria-hidden="true" />
                       {row.verdict}
                     </span>
                   </td>
-                  <td data-label="Duration" className="argus-tests-duration">
+                  <td data-label="Duration" className="oculus-tests-duration">
                     {formatTestDuration(row.durationMs)}
                   </td>
                   <td data-label="Evidence">
                     <button
                       type="button"
-                      className="argus-tests-evidence-btn"
+                      className="oculus-tests-evidence-btn"
                       onClick={() => setSelectedTestId(row.id)}
                       aria-label={`View evidence for ${row.id}`}
                     >
@@ -451,7 +451,7 @@ export function TestsPanel({
                   <td data-label="File">
                     {row.fileUrl ? (
                       <a
-                        className="argus-tests-file-link"
+                        className="oculus-tests-file-link"
                         href={row.fileUrl}
                         target="_blank"
                         rel="noreferrer"
@@ -461,7 +461,7 @@ export function TestsPanel({
                       </a>
                     ) : (
                       <a
-                        className="argus-tests-file-link"
+                        className="oculus-tests-file-link"
                         href={`#${encodeURIComponent(row.id)}-file`}
                         onClick={(event) => {
                           event.preventDefault();
@@ -479,7 +479,7 @@ export function TestsPanel({
           </table>
         </div>
       ) : (
-        <p className="argus-tests-empty">
+        <p className="oculus-tests-empty">
           {rows.length
             ? `No test cases match the ${filter.toLowerCase()} filter.`
             : "Test cases appear here once spec planning starts or test_result events stream."}
@@ -488,7 +488,7 @@ export function TestsPanel({
 
       <dialog
         ref={dialogRef}
-        className="argus-tests-dialog"
+        className="oculus-tests-dialog"
         aria-labelledby={dialogTitleId}
         {...({ closedby: "any" } as Record<string, string>)}
         onClose={() => {
@@ -498,18 +498,18 @@ export function TestsPanel({
       >
         {selectedRow && (
           <>
-            <header className="argus-tests-dialog-head">
-              <div className="argus-tests-dialog-title-group">
-                <div className="argus-tests-dialog-kicker">
-                  <span className={`argus-tests-status ${selectedRow.verdict.toLowerCase()}`}>
+            <header className="oculus-tests-dialog-head">
+              <div className="oculus-tests-dialog-title-group">
+                <div className="oculus-tests-dialog-kicker">
+                  <span className={`oculus-tests-status ${selectedRow.verdict.toLowerCase()}`}>
                     <i aria-hidden="true" />
                     {selectedRow.verdict}
                   </span>
-                  <span className="argus-tests-cat-pill">{categoryLabel(selectedRow.category)}</span>
-                  {selectedRow.bug && <span className="argus-tests-stat">{selectedRow.bug.id} · {selectedRow.bug.severity}</span>}
+                  <span className="oculus-tests-cat-pill">{categoryLabel(selectedRow.category)}</span>
+                  {selectedRow.bug && <span className="oculus-tests-stat">{selectedRow.bug.id} · {selectedRow.bug.severity}</span>}
                 </div>
                 <h1 id={dialogTitleId}>{selectedRow.journey}</h1>
-                <p className="argus-tests-dialog-sub">
+                <p className="oculus-tests-dialog-sub">
                   {selectedRow.id} · Duration: {formatTestDuration(selectedRow.durationMs)}
                   {selectedRow.evidence?.reproduction?.attempts
                     ? ` · Reproduced ${selectedRow.evidence.reproduction.successes ?? 0}/${selectedRow.evidence.reproduction.attempts} fresh contexts`
@@ -518,7 +518,7 @@ export function TestsPanel({
               </div>
               <button
                 type="button"
-                className="argus-tests-close-btn"
+                className="oculus-tests-close-btn"
                 autoFocus
                 onClick={closeModal}
               >
@@ -526,22 +526,22 @@ export function TestsPanel({
               </button>
             </header>
 
-            <div className="argus-tests-dialog-body">
+            <div className="oculus-tests-dialog-body">
               {selectedRow.description && (
-                <section className="argus-tests-dialog-section">
+                <section className="oculus-tests-dialog-section">
                   <h2>Test objective</h2>
                   <p style={{ margin: 0, lineHeight: 1.5, color: "#cfd5cc" }}>{selectedRow.description}</p>
                 </section>
               )}
 
-              <section className="argus-tests-dialog-section" aria-label="Expected versus actual outcome">
+              <section className="oculus-tests-dialog-section" aria-label="Expected versus actual outcome">
                 <h2>Expected & actual</h2>
-                <div className="argus-tests-ea-grid">
-                  <article className="argus-tests-ea-card">
+                <div className="oculus-tests-ea-grid">
+                  <article className="oculus-tests-ea-card">
                     <h2>Expected</h2>
                     <p>{selectedRow.expected}</p>
                   </article>
-                  <article className="argus-tests-ea-card">
+                  <article className="oculus-tests-ea-card">
                     <h2>Actual</h2>
                     <p>{selectedRow.actual}</p>
                   </article>
@@ -549,26 +549,26 @@ export function TestsPanel({
               </section>
 
               {selectedRow.alsoNoticed.length > 0 && (
-                <section className="argus-tests-dialog-section">
+                <section className="oculus-tests-dialog-section">
                   <h2>Also noticed during this test</h2>
-                  <p className="argus-tests-note">Separate problems, listed under findings. They did not decide this result.</p>
-                  <ul className="argus-tests-steps">{selectedRow.alsoNoticed.map((item) => <li key={item}>{item}</li>)}</ul>
+                  <p className="oculus-tests-note">Separate problems, listed under findings. They did not decide this result.</p>
+                  <ul className="oculus-tests-steps">{selectedRow.alsoNoticed.map((item) => <li key={item}>{item}</li>)}</ul>
                 </section>
               )}
 
               {selectedRow.checks.length > 0 ? (
-                <section className="argus-tests-dialog-section">
+                <section className="oculus-tests-dialog-section">
                   <h2>What was done and checked</h2>
-                  <ol className="argus-tests-checks">
+                  <ol className="oculus-tests-checks">
                     {selectedRow.checks.map((check, index) => (
                       <li key={index} data-status={check.status}><b>{CHECK_LABEL[check.status]}</b><span>{check.text}</span></li>
                     ))}
                   </ol>
                 </section>
               ) : (selectedRow.evidence?.steps?.length || selectedRow.bug?.steps?.length) ? (
-                <section className="argus-tests-dialog-section">
+                <section className="oculus-tests-dialog-section">
                   <h2>Recorded steps</h2>
-                  <ol className="argus-tests-steps">
+                  <ol className="oculus-tests-steps">
                     {(selectedRow.evidence?.steps ?? selectedRow.bug?.steps ?? []).map((step, index) => (
                       <li key={`${step.action}-${index}`}>{formatStep(step)}</li>
                     ))}
@@ -576,13 +576,13 @@ export function TestsPanel({
                 </section>
               ) : null}
 
-              <section className="argus-tests-dialog-section">
+              <section className="oculus-tests-dialog-section">
                 <h2>Exported Playwright file</h2>
-                <div className="argus-tests-file-box">
+                <div className="oculus-tests-file-box">
                   <code>{selectedRow.filePath}</code>
                   {selectedRow.fileUrl ? (
                     <a
-                      className="argus-tests-file-link"
+                      className="oculus-tests-file-link"
                       href={selectedRow.fileUrl}
                       target="_blank"
                       rel="noreferrer"
@@ -590,17 +590,17 @@ export function TestsPanel({
                       Download spec ↗
                     </a>
                   ) : (
-                    <span className="argus-tests-source">
-                      {selectedRow.bug ? `argus verify ${selectedRow.bug.id} --url <target>` : `npx playwright test ${selectedRow.filePath}`}
+                    <span className="oculus-tests-source">
+                      {selectedRow.bug ? `oculus verify ${selectedRow.bug.id} --url <target>` : `npx playwright test ${selectedRow.filePath}`}
                     </span>
                   )}
                 </div>
               </section>
 
               {(selectedRow.evidence?.network?.length ?? 0) > 0 && (
-                <section className="argus-tests-dialog-section">
+                <section className="oculus-tests-dialog-section">
                   <h2>Network trace ({selectedRow.evidence?.network?.length})</h2>
-                  <ul className="argus-tests-list">
+                  <ul className="oculus-tests-list">
                     {selectedRow.evidence?.network?.map((item, index) => (
                       <li key={`${item.url}-${index}`}>
                         <code>{item.method ?? "GET"} {item.url}</code>
@@ -612,9 +612,9 @@ export function TestsPanel({
               )}
 
               {(selectedRow.evidence?.console?.length ?? 0) > 0 && (
-                <section className="argus-tests-dialog-section">
+                <section className="oculus-tests-dialog-section">
                   <h2>Console log ({selectedRow.evidence?.console?.length})</h2>
-                  <ul className="argus-tests-list">
+                  <ul className="oculus-tests-list">
                     {selectedRow.evidence?.console?.map((entry, index) => (
                       <li key={`${entry.level}-${index}`}>
                         <code>[{entry.level.toUpperCase()}] {entry.message}</code>
@@ -628,10 +628,10 @@ export function TestsPanel({
               {((selectedRow.evidence?.screenshots?.length ?? 0) > 0 ||
                 selectedRow.evidence?.trace_path ||
                 selectedRow.evidence?.dom_snapshot_after) && (
-                <section className="argus-tests-dialog-section">
+                <section className="oculus-tests-dialog-section">
                   <h2>Captured artifacts</h2>
                   {shotFiles.length > 0 && (
-                    <ul className="argus-tests-shots">
+                    <ul className="oculus-tests-shots">
                       {shotFiles.map((shot, index) => (
                         <li key={shot.path}>
                           <a href={`${apiBaseUrl}${shot.url}`} target="_blank" rel="noreferrer">
@@ -641,7 +641,7 @@ export function TestsPanel({
                       ))}
                     </ul>
                   )}
-                  <ul className="argus-tests-list">
+                  <ul className="oculus-tests-list">
                     {pageShots.filter((shot) => !savedArtifacts([shot], artifacts).length).map((shot) => (
                       <li key={shot}>
                         <code>Screenshot</code>
@@ -662,13 +662,13 @@ export function TestsPanel({
                     )}
                   </ul>
                   {selectedRow.evidence?.dom_snapshot_after && (
-                    <details className="argus-tests-snapshot">
+                    <details className="oculus-tests-snapshot">
                       <summary>Page structure after the last step</summary>
                       <p>
                         A text outline of the headings, links, buttons and fields on the page when the test
                         ended, as a screen reader would see them. Useful for debugging a failed test.
                       </p>
-                      <pre className="argus-tests-code-block">{selectedRow.evidence.dom_snapshot_after}</pre>
+                      <pre className="oculus-tests-code-block">{selectedRow.evidence.dom_snapshot_after}</pre>
                     </details>
                   )}
                 </section>

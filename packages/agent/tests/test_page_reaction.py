@@ -9,21 +9,21 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from argus.agents.interaction_probes import judge_reloads, judge_row_actions
-from argus.agents.red_team import needs_judgment, requires_red_team_confirmation
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.oracles import Execution, evaluate
-from argus.oracles.reaction import (
+from oculus.agents.interaction_probes import judge_reloads, judge_row_actions
+from oculus.agents.red_team import needs_judgment, requires_red_team_confirmation
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.oracles import Execution, evaluate
+from oculus.oracles.reaction import (
     BLANK_ERROR_PAGE,
     DEAD_CONTROL,
     RULE_IDS,
     ReactionOracle,
 )
-from argus.reporter.playwright_export import playwright_codegen
-from argus.supervisor.live_components import LiveReporter
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import (
+from oculus.reporter.playwright_export import playwright_codegen
+from oculus.supervisor.live_components import LiveReporter
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import (
     ConsoleEvent,
     Evidence,
     GateResult,
@@ -234,7 +234,7 @@ ITEM = "<a href='/items/1'>One</a>"
     (200, "<main></main><script>setTimeout(() => document.body.append('No such item'), 900)</script>", "PASS", []),
 ])
 def test_missing_page_check(tmp_path, status, html, verdict, rules):
-    found = _run(tmp_path, ITEM, MISSING, pages={"/items/argus-no-such-page": (status, html)})
+    found = _run(tmp_path, ITEM, MISSING, pages={"/items/oculus-no-such-page": (status, html)})
     assert found[::2] == (verdict, rules)
 
 
@@ -307,7 +307,7 @@ def test_exported_playwright_test_covers_the_check(step):
 
 PLANTED = [
     ("page-dead-control", "demo-helpdesk", "HD-29", DEAD_CONTROL, '"Export" button'),
-    ("page-missing-route", "demo-shop", "SH-25", BLANK_ERROR_PAGE, "GET /products/argus-no-such-page returned HTTP 404"),
+    ("page-missing-route", "demo-shop", "SH-25", BLANK_ERROR_PAGE, "GET /products/oculus-no-such-page returned HTTP 404"),
 ]
 
 

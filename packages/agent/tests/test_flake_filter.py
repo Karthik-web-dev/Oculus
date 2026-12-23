@@ -8,16 +8,16 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from argus.config import settings
-from argus.reporter.flake_filter import (
+from oculus.config import settings
+from oculus.reporter.flake_filter import (
     AttemptOutcome,
     FlakeCheckResult,
     check_case_stability,
     filter_exported_tests,
     measure_flake_rate,
 )
-from argus.supervisor.live_components import LiveExporter
-from argus_contracts.models import Evidence, Spec, SpecClaim, Step, TestCase, TestResult
+from oculus.supervisor.live_components import LiveExporter
+from oculus_contracts.models import Evidence, Spec, SpecClaim, Step, TestCase, TestResult
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -75,7 +75,7 @@ def test_injected_flaky_test_is_quarantined_with_readable_reason_and_fresh_data(
 
     assert len(seen_emails) == 5
     assert len(set(seen_emails)) == 5
-    assert all(email.startswith("argus+") and email.endswith("@example.test") for email in seen_emails)
+    assert all(email.startswith("oculus+") and email.endswith("@example.test") for email in seen_emails)
 
     assert [path.name for path in summary.exported_paths] == ["tc-stable.spec.ts"]
     assert (tmp_path / "tests" / "generated" / "tc-stable.spec.ts").is_file()
@@ -84,7 +84,7 @@ def test_injected_flaky_test_is_quarantined_with_readable_reason_and_fresh_data(
     assert [path.name for path in summary.quarantined_paths] == ["tc-flaky.spec.ts"]
     quarantined_spec = (tmp_path / "tests" / "quarantine" / "tc-flaky.spec.ts").read_text(encoding="utf-8")
     reason_text = (tmp_path / "tests" / "quarantine" / "tc-flaky.reason.txt").read_text(encoding="utf-8")
-    assert "QUARANTINED BY ARGUS FLAKE FILTER" in quarantined_spec
+    assert "QUARANTINED BY OCULUS FLAKE FILTER" in quarantined_spec
     assert "4/5 passed" in reason_text
     assert "run 3: FAIL" in reason_text
     assert "Expected text 'Ready' was not visible" in reason_text
@@ -208,17 +208,17 @@ def test_live_exporter_flake_filter_is_opt_in_and_quarantines_unstable_journeys(
         calls.append(kwargs["attempts"])
         return _fake_check(cases, **kwargs)
 
-    monkeypatch.setattr("argus.reporter.flake_filter.check_cases_stability_async", fake_check)
+    monkeypatch.setattr("oculus.reporter.flake_filter.check_cases_stability_async", fake_check)
     cases = [_case("tc-stable"), _case("tc-flaky")]
 
     # Off by default: every journey is exported and nothing is re-run.
-    monkeypatch.setattr("argus.config.settings", replace(settings, flake_filter_enabled=False))
+    monkeypatch.setattr("oculus.config.settings", replace(settings, flake_filter_enabled=False))
     off = LiveExporter("http://127.0.0.1:3100").export(cases, tmp_path / "off" / "tests")
     assert sorted(path.name for path in off) == ["tc-flaky.spec.ts", "tc-stable.spec.ts"]
     assert calls == []
 
-    # On: ARGUS_FLAKE_ATTEMPTS runs each; the unstable journey is quarantined, not exported.
-    monkeypatch.setattr("argus.config.settings", replace(settings, flake_filter_enabled=True, flake_attempts=3))
+    # On: OCULUS_FLAKE_ATTEMPTS runs each; the unstable journey is quarantined, not exported.
+    monkeypatch.setattr("oculus.config.settings", replace(settings, flake_filter_enabled=True, flake_attempts=3))
     root = tmp_path / "on"
     on = LiveExporter("http://127.0.0.1:3100").export(cases, root / "tests")
     assert calls == [3]

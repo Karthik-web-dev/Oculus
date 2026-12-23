@@ -10,12 +10,12 @@ from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-from argus import api
-from argus.agents.tester import execute_case
-from argus.browser.session import BrowserSessionFactory
-from argus.graph.build import run_supervisor
-from argus.models import TIERS, ModelGateway, ModelRoute, ModelSettings
-from argus.safety import (
+from oculus import api
+from oculus.agents.tester import execute_case
+from oculus.browser.session import BrowserSessionFactory
+from oculus.graph.build import run_supervisor
+from oculus.models import TIERS, ModelGateway, ModelRoute, ModelSettings
+from oculus.safety import (
     BudgetKillSwitch,
     BudgetManager,
     BudgetPolicy,
@@ -29,9 +29,9 @@ from argus.safety import (
     release_run_budget,
     release_run_credentials,
 )
-from argus.stubs import GoldenFixtures, build_demo_registry
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import RunEvent, Step, TestCase
+from oculus.stubs import GoldenFixtures, build_demo_registry
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import RunEvent, Step, TestCase
 from fastapi.testclient import TestClient
 
 
@@ -397,11 +397,11 @@ def test_playwright_fill_uses_isolated_password_without_exposing_to_events_or_mo
 
 
 def test_v1_models_lists_configured_models_initialized_at_zero_tokens_and_100pct_rpm(monkeypatch):
-    monkeypatch.setenv("ARGUS_MODEL_CHEAP_PROVIDER", "groq")
-    monkeypatch.setenv("ARGUS_MODEL_CHEAP_NAME", "llama-3.3-70b-versatile")
-    monkeypatch.setenv("ARGUS_MODEL_STRONG_ALT_PROVIDER", "groq")
-    monkeypatch.setenv("ARGUS_MODEL_STRONG_ALT_NAME", "llama-3.1-8b-instant")
-    monkeypatch.setenv("ARGUS_MODEL_RPM", "30")
+    monkeypatch.setenv("OCULUS_MODEL_CHEAP_PROVIDER", "groq")
+    monkeypatch.setenv("OCULUS_MODEL_CHEAP_NAME", "llama-3.3-70b-versatile")
+    monkeypatch.setenv("OCULUS_MODEL_STRONG_ALT_PROVIDER", "groq")
+    monkeypatch.setenv("OCULUS_MODEL_STRONG_ALT_NAME", "llama-3.1-8b-instant")
+    monkeypatch.setenv("OCULUS_MODEL_RPM", "30")
 
     specs = configured_model_specs()
     assert len(specs) == 2

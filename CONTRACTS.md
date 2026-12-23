@@ -1,6 +1,6 @@
-# Argus contracts
+# Oculus contracts
 
-Pydantic v2 models in `packages/shared/src/argus_contracts/models.py` are the canonical source. `packages/shared/schemas/*.schema.json` and `packages/ui/lib/generated/contracts.ts` are generated outputs; do not edit them by hand.
+Pydantic v2 models in `packages/shared/src/oculus_contracts/models.py` are the canonical source. `packages/shared/schemas/*.schema.json` and `packages/ui/lib/generated/contracts.ts` are generated outputs; do not edit them by hand.
 
 Run `make schemas` after changing a model. Run `make check-schemas` to verify generated outputs are current. The dashboard's `RunFinding` in `packages/ui/lib/run-model.ts` is a display-only view model and is deliberately not aliased to the backend `Finding` contract.
 
@@ -24,7 +24,7 @@ Application edits advance `ApplicationSummary.revision` only when persisted valu
 
 `GET /integrations/slack` reports whether the environment-configured webhook is enabled, delivery counts, and up to 20 recent outbox statuses. It requires the configured API bearer token and omits both the webhook URL and outbox payload.
 
-`POST /webhooks/deployments` accepts a `DeploymentWebhookRequest` authenticated with `X-Argus-Timestamp` and `X-Argus-Signature`. The signature is `sha256=` followed by the HMAC-SHA256 hex digest over the exact bytes `timestamp + b'.' + body`. Timestamps outside the configured skew are rejected. The route applies target policy and application scope checks, records the deployment, and queues a run under the deployment idempotency key. The secret is supplied through `ARGUS_DEPLOYMENT_WEBHOOK_SECRET` and is never returned.
+`POST /webhooks/deployments` accepts a `DeploymentWebhookRequest` authenticated with `X-Oculus-Timestamp` and `X-Oculus-Signature`. The signature is `sha256=` followed by the HMAC-SHA256 hex digest over the exact bytes `timestamp + b'.' + body`. Timestamps outside the configured skew are rejected. The route applies target policy and application scope checks, records the deployment, and queues a run under the deployment idempotency key. The secret is supplied through `OCULUS_DEPLOYMENT_WEBHOOK_SECRET` and is never returned.
 
 ## Event envelope
 
@@ -63,7 +63,7 @@ runs/<run_id>/
 └── reports/
 ```
 
-`RunArtifactLayout` in `argus_contracts.artifacts` resolves safe run/finding paths, initializes directories, appends validated `RunEvent` envelopes to NDJSON, and writes the state snapshot. `initialize_finding(finding_id)` returns the canonical trace, screenshot directory, network, and console paths for an evidence producer.
+`RunArtifactLayout` in `oculus_contracts.artifacts` resolves safe run/finding paths, initializes directories, appends validated `RunEvent` envelopes to NDJSON, and writes the state snapshot. `initialize_finding(finding_id)` returns the canonical trace, screenshot directory, network, and console paths for an evidence producer.
 
 `Evidence.step_evidence` contains a full screenshot, optional element crop, and accessibility snapshot for each zero-based step index. `NetworkEvent.step_index` associates each request with the active step. `Evidence.trace_path` and optional `video_path` point to requested browser recordings. Credentials and tokens are redacted in textual evidence; values explicitly marked as synthetic test data by the caller are preserved.
 

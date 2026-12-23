@@ -40,7 +40,7 @@
       "actual": "The UI count increased by two after a single click.",
       "network": [
         {
-          "url": "/api/articles/argus-fixture/favorite",
+          "url": "/api/articles/oculus-fixture/favorite",
           "method": "POST",
           "status": 200,
           "failed": false,
@@ -208,7 +208,7 @@
       "actual": "The final tag is missing after the update.",
       "network": [
         {
-          "url": "/api/articles/argus-fixture",
+          "url": "/api/articles/oculus-fixture",
           "method": "POST",
           "status": 200,
           "failed": false,

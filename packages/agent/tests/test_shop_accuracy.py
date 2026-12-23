@@ -5,20 +5,20 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from argus.browser.session import BrowserSessionFactory
-from argus.graph.build import _attach_other_screencasts
-from argus.oracles import Execution, evaluate
-from argus.oracles.console import ConsoleOracle
-from argus.perception.a11y import capture_element_catalog
-from argus.reporter.deduplicator import deduplicate_findings
-from argus.reporter.document import build_report_html, merge_reports
-from argus.reporter.plain_language import human_title
-from argus.safety.guard import get_run_guard, release_run_guard
-from argus.supervisor.live_components import LivePlaybook, LiveTester
-from argus_contracts.artifacts import RunArtifactLayout
-from argus_contracts.models import BugReport, Evidence, Spec, Step
-from argus_contracts.models import TestCase as Case
-from argus_contracts.models import TestResult as Result
+from oculus.browser.session import BrowserSessionFactory
+from oculus.graph.build import _attach_other_screencasts
+from oculus.oracles import Execution, evaluate
+from oculus.oracles.console import ConsoleOracle
+from oculus.perception.a11y import capture_element_catalog
+from oculus.reporter.deduplicator import deduplicate_findings
+from oculus.reporter.document import build_report_html, merge_reports
+from oculus.reporter.plain_language import human_title
+from oculus.safety.guard import get_run_guard, release_run_guard
+from oculus.supervisor.live_components import LivePlaybook, LiveTester
+from oculus_contracts.artifacts import RunArtifactLayout
+from oculus_contracts.models import BugReport, Evidence, Spec, Step
+from oculus_contracts.models import TestCase as Case
+from oculus_contracts.models import TestResult as Result
 from test_b06_integration import demo_app
 
 CHECKS = ("security-sql-injection", "list-malformed-filter", "form-empty-required",
@@ -80,7 +80,7 @@ def test_a_probe_that_runs_out_of_time_is_not_a_bug(tmp_path, monkeypatch):
     async def slow(*_args, **_kwargs):
         await asyncio.sleep(30)
 
-    monkeypatch.setattr("argus.agents.security_probes.assert_no_open_redirect", slow)
+    monkeypatch.setattr("oculus.agents.security_probes.assert_no_open_redirect", slow)
     case = Case(id="redirect", journey="j", description="d", expected="ok",
                 steps=[Step(action="assert_no_open_redirect", timeout_ms=300)])
     layout = RunArtifactLayout(tmp_path, "slow").initialize()

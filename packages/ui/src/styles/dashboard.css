@@ -263,7 +263,7 @@
   .new-run h1,.home-empty h1{font-size:34px}
 }
 /* The tab already names these panels. */
-.report-details .argus-tests-head .eyebrow,.report-details .argus-tests-head small,.report-details .cov-graph-title .eyebrow{display:none}
+.report-details .oculus-tests-head .eyebrow,.report-details .oculus-tests-head small,.report-details .cov-graph-title .eyebrow{display:none}
 
 .selection-summary{margin:0 0 1rem;padding:1rem 1.2rem}
 .selection-summary>p{margin:.25rem 0 .8rem;color:var(--ink-soft)}

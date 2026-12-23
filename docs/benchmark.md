@@ -1,6 +1,6 @@
 # Benchmark protocol
 
-The benchmark measures how many planted bugs Argus finds and how much noise it reports. The ground truth is fixed **before** anything is measured, and it is never given to the agent: no manifest content goes into prompts, specs or runtime inputs.
+The benchmark measures how many planted bugs Oculus finds and how much noise it reports. The ground truth is fixed **before** anything is measured, and it is never given to the agent: no manifest content goes into prompts, specs or runtime inputs.
 
 ## Files
 
@@ -9,7 +9,7 @@ The benchmark measures how many planted bugs Argus finds and how much noise it r
 | `benchmarks/manifest.schema.json` | JSON Schema for a manifest (draft 2020-12). |
 | `benchmarks/manifest.json` | The **dev** split: 81 planted bugs, with source locations. |
 | Private held-out manifest (not in this repo) | The **held-out** split, same schema, **no `source` field** (the schema rejects one). Kept by the benchmark lead. |
-| `benchmarks/classes.json` | The bug classes Argus claims: for each, its detector, planted bugs, claim status and the signals that identify it. |
+| `benchmarks/classes.json` | The bug classes Oculus claims: for each, its detector, planted bugs, claim status and the signals that identify it. |
 | `benchmarks/overrides.json` | Human decisions that beat the matching rule. |
 | `benchmarks/scripts/matching.py` | The matching rule and every metric, as pure functions. |
 | `benchmarks/scripts/score.py` | Command-line scorer: a run's `bug_reports.json` in, metrics out. |
@@ -35,7 +35,7 @@ Variants of one symptom are one class. "Accepts -3", "accepts 0" and "accepts 2.
 
 ### Bug-class catalog and claim rules
 
-`classes.json` is the one source of truth for which bug classes Argus claims, and for the evidence behind each claim. Every class has:
+`classes.json` is the one source of truth for which bug classes Oculus claims, and for the evidence behind each claim. Every class has:
 
 | Field | Meaning |
 |---|---|
@@ -157,9 +157,9 @@ The report prints the proven, built-unproven and planned counts, a row per class
 | TR-05 | temporal-rig | focus-menu | FE |
 | TR-06 | temporal-rig | focus-lost | FE |
 
-All 81 are **dev**: every one was seen while Argus was being built. Held-out bugs must be planted by someone who is not tuning the agent, and kept out of this repo until the final measurement.
+All 81 are **dev**: every one was seen while Oculus was being built. Held-out bugs must be planted by someone who is not tuning the agent, and kept out of this repo until the final measurement.
 
-SH-24 shows only when the shop is served over https. Start it with `HTTPS=1` (it uses the self-signed `apps/demo-shop/localhost-dev.pem`), let Argus accept that certificate with `ARGUS_IGNORE_HTTPS_ERRORS=1`, and pass `--url https://127.0.0.1:3101/` to `run_benchmark.py`. `mutation_check.py` serves apps over http, so it cannot catch SH-24.
+SH-24 shows only when the shop is served over https. Start it with `HTTPS=1` (it uses the self-signed `apps/demo-shop/localhost-dev.pem`), let Oculus accept that certificate with `OCULUS_IGNORE_HTTPS_ERRORS=1`, and pass `--url https://127.0.0.1:3101/` to `run_benchmark.py`. `mutation_check.py` serves apps over http, so it cannot catch SH-24.
 
 ## Matching rule
 
@@ -212,24 +212,24 @@ Run cost and time (time to first found bug, cost per found bug) are read from th
 ## Clean-build false-positive procedure
 
 1. Start each app with **no** bug flags (`BUGS=` unset; rig pages with `?clean`).
-2. Run Argus with the same settings as the measured run.
+2. Run Oculus with the same settings as the measured run.
 3. Score with `--clean`: no manifest bug can match, so every report is a false positive unless a human marks it `bonus` (a real bug in the base app; fix it or record it).
 4. Report the count per app next to the planted-build scores. A clean build should give **zero** reports.
 
 ## Held-out procedure
 
-The held-out split measures whether Argus generalizes: different instances of the dev bug classes, in different places, that no detector was tuned against.
+The held-out split measures whether Oculus generalizes: different instances of the dev bug classes, in different places, that no detector was tuned against.
 
-- **Where it lives:** a private `argus-heldout` repository, never this one. It holds `heldout.patch` (the planted bugs, behind the same `BUGS` flag mechanism), `manifest.json` (same schema, `split: held-out`, no `source`) and its own verification tests.
-- **Who may read it:** the benchmark owner (Dev C). Anyone changing detectors, oracles, playbook checks or prompts must not read it, and no detector change may be made "to catch" a held-out bug. A held-out bug that Argus misses stays missed until the next held-out set.
+- **Where it lives:** a private `oculus-heldout` repository, never this one. It holds `heldout.patch` (the planted bugs, behind the same `BUGS` flag mechanism), `manifest.json` (same schema, `split: held-out`, no `source`) and its own verification tests.
+- **Who may read it:** the benchmark owner (Dev C). Anyone changing detectors, oracles, playbook checks or prompts must not read it, and no detector change may be made "to catch" a held-out bug. A held-out bug that Oculus misses stays missed until the next held-out set.
 - **Never copy** held-out bug details into this repo, issues, PRs, commit messages, prompts or specs.
 
 ### Running it
 
 1. Start from a clean checkout of `main`.
-2. Check that the patch still applies: `python benchmarks/scripts/heldout.py check <argus-heldout>`. If it does not, the owner rebases the patch onto the current apps.
+2. Check that the patch still applies: `python benchmarks/scripts/heldout.py check <oculus-heldout>`. If it does not, the owner rebases the patch onto the current apps.
 3. Run the harness in held-out mode:
-   `python benchmarks/scripts/run_benchmark.py --config benchmarks/configs/conduit.json --heldout <argus-heldout>`
+   `python benchmarks/scripts/run_benchmark.py --config benchmarks/configs/conduit.json --heldout <oculus-heldout>`
    It applies the patch, hosts the patched app with the flags listed in the private manifest, runs and replays as usual, scores against the private manifest, and reverts the patch even if a run fails. Results are written with the flags shown as `(private)`.
 4. Report held-out recall next to dev recall. Publish counts and per-family numbers only, not bug details.
 
@@ -239,19 +239,19 @@ The held-out split measures whether Argus generalizes: different instances of th
 
 `benchmarks/scripts/run_benchmark.py` turns one configuration into measured, repeatable numbers.
 
-**Configurations** live in `benchmarks/configs/` (`conduit`, `helpdesk`, `shop`): the app folder, the bug flags, the spec Argus is given, the number of runs and the replays per finding. Specs describe intended behaviour only, never the planted bugs.
+**Configurations** live in `benchmarks/configs/` (`conduit`, `helpdesk`, `shop`): the app folder, the bug flags, the spec Oculus is given, the number of runs and the replays per finding. Specs describe intended behaviour only, never the planted bugs.
 
 **What one benchmark does:**
 
 1. Hosts `apps/<app>/app.py` in-process with exactly the configured flags (`--clean`: none), so the bugs that are on are known, not assumed. `--url` (with optional `--reset-url`) targets an app you started yourself instead.
-2. For each of N runs: resets the app, runs `argus run` with seed `--seed + i` (exported as `ARGUS_SEED` and `PYTHONHASHSEED`), then replays every reported finding **5 times** in fresh contexts and saves the counts as `reproduction.json` in the run directory. The evidence gate's 3 replays decide what gets reported; these 5 decide what counts as **found**.
+2. For each of N runs: resets the app, runs `oculus run` with seed `--seed + i` (exported as `OCULUS_SEED` and `PYTHONHASHSEED`), then replays every reported finding **5 times** in fresh contexts and saves the counts as `reproduction.json` in the run directory. The evidence gate's 3 replays decide what gets reported; these 5 decide what counts as **found**.
 3. Scores each run, appends a `scoreboard_update` event to its `events.ndjson` (the dashboard scoreboard reads it), and aggregates.
 4. Writes `benchmarks/runs/<name>-<mode>-<timestamp>/results.json` (every run, every metric, every report's label) and `results.md` (the slide table). `benchmarks/runs/` is git-ignored; to publish a table, commit it with `git add -f benchmarks/runs/<dir>/results.md`.
 
 ```
 python benchmarks/scripts/run_benchmark.py --config benchmarks/configs/conduit.json
 python benchmarks/scripts/run_benchmark.py --config benchmarks/configs/conduit.json --clean
-python benchmarks/scripts/run_benchmark.py --config benchmarks/configs/conduit.json --heldout <argus-heldout>
+python benchmarks/scripts/run_benchmark.py --config benchmarks/configs/conduit.json --heldout <oculus-heldout>
 ```
 
 Options: `--runs N` (default from the config), `--seed`, `--replays N` (0 skips the 5x replay; nothing then counts as found), `--output`.
@@ -276,7 +276,7 @@ python benchmarks/scripts/score.py --app demo-shop --clean --reports <clean run>
 
 ## Mutation check for exported tests
 
-`benchmarks/scripts/mutation_check.py` shows whether the Playwright tests Argus exports actually catch bugs. It runs the exported suite once on the clean app, then once for each planted bug with only that bug's flag on. A bug is **caught** when at least one test that passed on clean fails with the bug on. A test that already fails on clean never counts as a catch.
+`benchmarks/scripts/mutation_check.py` shows whether the Playwright tests Oculus exports actually catch bugs. It runs the exported suite once on the clean app, then once for each planted bug with only that bug's flag on. A bug is **caught** when at least one test that passed on clean fails with the bug on. A test that already fails on clean never counts as a catch.
 
 ```
 cd artifacts/runs/<run_id>/tests && npm install && npx playwright install chromium
@@ -300,7 +300,7 @@ The rules above are frozen once all four teammates sign off. Changing them later
 
 ## Coverage metrics
 
-`argus.coverage.compute_coverage` computes four orthogonal ratios in `[0.0, 1.0]` stored in `QAState.coverage` under `"route"`, `"form"`, `"spec_journey"`, and `"element_interaction"`. When any metric denominator is `0`, `covered = 0`, `total = 0`, and `ratio = 0.0`.
+`oculus.coverage.compute_coverage` computes four orthogonal ratios in `[0.0, 1.0]` stored in `QAState.coverage` under `"route"`, `"form"`, `"spec_journey"`, and `"element_interaction"`. When any metric denominator is `0`, `covered = 0`, `total = 0`, and `ratio = 0.0`.
 
 | Metric (`QAState.coverage` key) | Numerator | Denominator |
 |---|---|---|
@@ -311,14 +311,14 @@ The rules above are frozen once all four teammates sign off. Changing them later
 
 ### Matching and execution rules
 
-- **Route normalization and parameters:** URLs are canonicalized to their same-origin path (preserving `#/...` SPA hash routes and ignoring Explorer `#state-...` suffixes and trailing slashes). Benchmark path segments written as `:param` or `{param}` (for example `/article/:slug` and `/profile/:username`) match one non-empty path segment (`[^/]+`). Multiple concrete URLs matching the same parameterized benchmark route (for example `/article/welcome` and `/article/hello-argus`) count once toward `route.covered` so `covered <= total`.
+- **Route normalization and parameters:** URLs are canonicalized to their same-origin path (preserving `#/...` SPA hash routes and ignoring Explorer `#state-...` suffixes and trailing slashes). Benchmark path segments written as `:param` or `{param}` (for example `/article/:slug` and `/profile/:username`) match one non-empty path segment (`[^/]+`). Multiple concrete URLs matching the same parameterized benchmark route (for example `/article/welcome` and `/article/hello-oculus`) count once toward `route.covered` so `covered <= total`.
 - **Form matching and scoping:** Forms discovered on a captured page keep both `route` and `form_group`, preventing unnamed forms (`form-1` from `capture_element_catalog`) on different pages from colliding. Pattern syntax `<route_pattern>::<group_or_*>` matches a form whose normalized route matches `<route_pattern>` and whose `form_group` matches `<group_or_*>` (`*` matches any form on that route); a plain string `<group>` matches `form_group == <group>` directly. Interactions resolve on the active step/event route first before falling back globally.
 - **Step execution cutoffs:** For `verdict == "PASS"` or `failed_step_index is None`, all steps are treated as executed. For `verdict == "FAIL"` with `failed_step_index == idx`, `steps[:idx + 1]` executed when `failure_kind == "assertion"` and `steps[:idx]` executed otherwise. `verdict == "INCONCLUSIVE"` results never count as covered routes, forms, journeys, or element interactions.
 - **Semantic locator normalization:** Role locators compare identically regardless of quoting style (for example `role=button[name=Favorite]` matches `role=button[name="Favorite"]`).
 
 ## Benchmark denominators
 
-When running against a known benchmark target, manually listed denominators come from the reference definition below (matching `argus.coverage.BENCHMARK_DENOMINATORS`):
+When running against a known benchmark target, manually listed denominators come from the reference definition below (matching `oculus.coverage.BENCHMARK_DENOMINATORS`):
 
 ### `conduit`
 

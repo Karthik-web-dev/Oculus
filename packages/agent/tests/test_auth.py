@@ -3,12 +3,12 @@ from __future__ import annotations
 import time
 
 import pytest
-from argus.auth import (
+from oculus.auth import (
     SESSION_TTL_SECONDS,
     create_session_cookie,
     validate_session_cookie,
 )
-from argus.config import validate_production_configuration
+from oculus.config import validate_production_configuration
 
 
 def test_signed_session_cookie_is_short_lived_and_tamper_evident():
@@ -26,9 +26,9 @@ def test_signed_session_cookie_is_short_lived_and_tamper_evident():
 @pytest.mark.parametrize(
     ("config", "message"),
     [
-        ({"deployment_mode": "production", "api_token": "", "database_url": "postgresql+psycopg://db", "allow_private_targets": False}, "ARGUS_API_TOKEN"),
+        ({"deployment_mode": "production", "api_token": "", "database_url": "postgresql+psycopg://db", "allow_private_targets": False}, "OCULUS_API_TOKEN"),
         ({"deployment_mode": "production", "api_token": "s" * 32, "database_url": "sqlite:///local.db", "allow_private_targets": False}, "PostgreSQL"),
-        ({"deployment_mode": "production", "api_token": "s" * 32, "database_url": "postgresql+psycopg://db", "allow_private_targets": True}, "ARGUS_ALLOW_PRIVATE_TARGETS"),
+        ({"deployment_mode": "production", "api_token": "s" * 32, "database_url": "postgresql+psycopg://db", "allow_private_targets": True}, "OCULUS_ALLOW_PRIVATE_TARGETS"),
     ],
 )
 def test_production_configuration_fails_closed(config, message):
@@ -43,7 +43,7 @@ def test_production_configuration_requires_browser_egress_proxy():
         "database_url": "postgresql+psycopg://db",
         "allow_private_targets": False,
     }
-    with pytest.raises(RuntimeError, match="ARGUS_BROWSER_PROXY_URL"):
+    with pytest.raises(RuntimeError, match="OCULUS_BROWSER_PROXY_URL"):
         validate_production_configuration(type("Config", (), config)())
     config["browser_proxy_url"] = "http://egress-proxy:3128"
     validate_production_configuration(type("Config", (), config)())

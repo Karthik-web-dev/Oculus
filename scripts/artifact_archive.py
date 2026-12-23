@@ -1,4 +1,4 @@
-"""Create and verify safe archives of Argus artifact directories."""
+"""Create and verify safe archives of Oculus artifact directories."""
 
 from __future__ import annotations
 

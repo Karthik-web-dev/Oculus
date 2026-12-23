@@ -1,6 +1,6 @@
-import { apiHeaders, argusApiUrl } from "@/lib/api";
+import { apiHeaders, oculusApiUrl } from "@/lib/api";
 
-/** One rrweb event as Argus saves and streams it (C-08). */
+/** One rrweb event as Oculus saves and streams it (C-08). */
 export interface ReplayEvent {
   type: number;
   timestamp: number;
@@ -23,7 +23,7 @@ export interface ReplayDocument {
 export const META_EVENT = 4;
 export const FULL_SNAPSHOT_EVENT = 2;
 export const CUSTOM_EVENT = 5;
-export const STEP_TAG = "argus-step";
+export const STEP_TAG = "oculus-step";
 
 export interface StepMarkerPayload {
   step_index: number;
@@ -57,7 +57,7 @@ export function viewportOf(events: ReplayEvent[]): { width: number; height: numb
 export async function fetchReplay(runId: string, path: string, signal?: AbortSignal): Promise<ReplayDocument> {
   const name = path.split("/").pop() ?? "";
   const response = await fetch(
-    `${argusApiUrl}/runs/${encodeURIComponent(runId)}/replays/${encodeURIComponent(name)}`,
+    `${oculusApiUrl}/runs/${encodeURIComponent(runId)}/replays/${encodeURIComponent(name)}`,
     { headers: apiHeaders(), signal },
   );
   if (response.status === 404) throw new Error("No replay was recorded for this case.");

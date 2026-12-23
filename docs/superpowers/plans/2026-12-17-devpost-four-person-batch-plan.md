@@ -1,8 +1,8 @@
-# Argus Four-Person Batch Plan
+# Oculus Four-Person Batch Plan
 
 > **For agentic workers:** Use `superpowers:executing-plans` when carrying out this plan. Complete the preflight before creating or assigning issues.
 
-**Goal:** Coordinate the proposed Argus backlog across four contributors with clear ownership, dependency-aware merges, authentic commit history, and measurable completion criteria.
+**Goal:** Coordinate the proposed Oculus backlog across four contributors with clear ownership, dependency-aware merges, authentic commit history, and measurable completion criteria.
 
 **Architecture:** Keep the original four vertical leads and eight milestone sequence. Contributors work in parallel only after shared contracts and dependencies are agreed. Merge small, testable PRs in dependency order, with an integration and review buffer in each milestone.
 
@@ -26,7 +26,7 @@
 
 - **Repository drift:** verify each file path, target, and acceptance criterion against the selected baseline before ticket creation.
 - **Shared contracts:** identify contract/event changes early and apply the stricter review rule from `CONTRIBUTING.md`.
-- **Integration:** prove `argus --stubs` still works and keep generated schemas/types synchronized.
+- **Integration:** prove `oculus --stubs` still works and keep generated schemas/types synchronized.
 - **Security:** keep target authorization fail-closed and test rejection paths for new browser actions, integrations, and artifacts.
 - **Untrusted evidence:** ensure page text, DOM, console, network payloads, and reports cannot become agent instructions.
 
@@ -187,7 +187,7 @@ Milestone weeks W-7 through W-0 are planning placeholders. Confirm the event dat
 
 ### Milestone close
 
-- [ ] Run the milestone integration checks, including `argus --stubs` when applicable.
+- [ ] Run the milestone integration checks, including `oculus --stubs` when applicable.
 - [ ] Review unresolved failures and blocked dependencies before opening the next milestone.
 - [ ] Update `docs/implementation-progress.md` and concise project handoff notes for meaningful implementation changes.
 - [ ] Reforecast later milestones from actual effort instead of preserving the original calendar at all costs.
@@ -208,7 +208,7 @@ Milestone weeks W-7 through W-0 are planning placeholders. Confirm the event dat
 - `docs/implementation-progress.md`
 - `docs/interface-support.md`
 - `packages/agent/tests/`
-- `packages/shared/src/argus_contracts/models.py`
+- `packages/shared/src/oculus_contracts/models.py`
 
 ---
 
@@ -220,7 +220,7 @@ The 48-item roadmap above estimates about 47.5 person-days before review and int
 
 All times below are IST. A–D are the four real teammates, mapped to names in the issue tracker before work starts. Each person should obtain the same baseline by cloning or fetching the repo, work on their own assigned branch, and push a focused PR or change for review. The schedule spaces work across the four days and distributes ownership. It is a set of target windows, not a reason to manipulate commit timestamps. Make each commit when its real change is finished and verified. Do not push an unchanged copy of the existing codebase or create empty or cosmetic commits.
 
-The target GitHub remote is `EmberFalls/oculus-temp`, verified empty on December 22, 2026. The source Argus code already exists on the teammates' local systems. Person A seeds the remote once tonight from the agreed source checkout, with source provenance and actual history/authorship handled accurately. The other teammates fetch that single baseline before starting branches at 10:00 AM IST on December 23. The issue tracker was also checked and is empty. The mapping below reserves **#1 for bootstrap**, then maps S1–S10 to **#2–#11**. Verify issue numbers again before creating them.
+The target GitHub remote is `EmberFalls/oculus-temp`, verified empty on December 22, 2026. The source Oculus code already exists on the teammates' local systems. Person A seeds the remote once tonight from the agreed source checkout, with source provenance and actual history/authorship handled accurately. The other teammates fetch that single baseline before starting branches at 10:00 AM IST on December 23. The issue tracker was also checked and is empty. The mapping below reserves **#1 for bootstrap**, then maps S1–S10 to **#2–#11**. Verify issue numbers again before creating them.
 
 ### Four-person ownership for this sprint
 
@@ -235,9 +235,9 @@ The target GitHub remote is `EmberFalls/oculus-temp`, verified empty on December
 
 | Sprint issue | Target window | Owner | Reviewer | Dependency | Acceptance condition |
 | --- | --- | --- | --- | --- | --- |
-| S0 — Empty-remote bootstrap and baseline import | Dec 22, 20:00–20:30 | A | C | Confirm target repo URL and eligibility permission | Add repository safeguards and existing Argus code to the empty remote as one attributable baseline. Exclude `.env` and generated artifacts, record source provenance accurately, and have all four teammates fetch the same commit. Proposed GitHub issue #1. |
+| S0 — Empty-remote bootstrap and baseline import | Dec 22, 20:00–20:30 | A | C | Confirm target repo URL and eligibility permission | Add repository safeguards and existing Oculus code to the empty remote as one attributable baseline. Exclude `.env` and generated artifacts, record source provenance accurately, and have all four teammates fetch the same commit. Proposed GitHub issue #1. |
 | S1 — Eligibility and scope decision | Dec 23, 10:00–10:30 | A | C | S0 | Record the organizer permission and November 15 start date accurately. Freeze the exact demo scope and name each teammate. Proposed GitHub issue #2. |
-| S2 — Clean demo path and runbook | Dec 23, 10:30–17:00 | B | D | S0, S1 | From documented clean-start steps, launch the stack, run one representative Argus QA journey, and show its evidence-backed result. Record exact commands and known prerequisites. Proposed GitHub issue #3. |
+| S2 — Clean demo path and runbook | Dec 23, 10:30–17:00 | B | D | S0, S1 | From documented clean-start steps, launch the stack, run one representative Oculus QA journey, and show its evidence-backed result. Record exact commands and known prerequisites. Proposed GitHub issue #3. |
 | S3 — CI and test closure | Dec 23, 10:30–Dec 24, 10:00 | C | A | S0, S1 | Run required local checks and inspect the latest GitHub Actions result. Fix reproducible submission blockers and record commands, results, and justified skips. Proposed GitHub issue #4. |
 | S4 — Demo safety and reliability check | Dec 24, 10:00–14:00 | A | B | S2 baseline | Verify intended demo target, secret handling, and clear failure of unsafe/unavailable provider paths. Do not represent mock tests as live provider acceptance. Proposed GitHub issue #5. |
 | S5 — Submission copy and setup documentation | Dec 24, 10:00–16:00 | B | C | S2, S3 | Update setup instructions and draft accurate project-page text on problem, solution, workflow, stack, APIs/libraries, and AI-tool disclosure. Proposed GitHub issue #6. |

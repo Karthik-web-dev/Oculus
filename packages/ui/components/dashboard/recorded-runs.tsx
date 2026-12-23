@@ -27,7 +27,7 @@ export function RecordedRuns({ starting, onPlay, onClose }: { starting: boolean;
       setApps(((await response.json()) as { items: RecordedApp[] }).items);
       setError("");
     } catch {
-      setError("The recorded runs could not be loaded. Is the Argus API running?");
+      setError("The recorded runs could not be loaded. Is the Oculus API running?");
     }
   }, []);
 
@@ -43,7 +43,7 @@ export function RecordedRuns({ starting, onPlay, onClose }: { starting: boolean;
       <p>A full run on one of our apps. The browser tests are live; the model's answers come from a file, so it needs no internet or API keys.</p>
       {error && <p className="recorded-problem" role="alert">{error}</p>}
       {!apps && !error && <p className="recorded-empty">Loading…</p>}
-      {apps?.length === 0 && <p className="recorded-empty">Nothing is recorded yet. Make the first one with <code>argus replay record demo-shop</code></p>}
+      {apps?.length === 0 && <p className="recorded-empty">Nothing is recorded yet. Make the first one with <code>oculus replay record demo-shop</code></p>}
       <ul className="recorded-list">
         {apps?.map((app) => (
           <li key={app.name}>

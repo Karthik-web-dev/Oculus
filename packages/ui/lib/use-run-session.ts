@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiFetch, argusApiUrl } from "@/lib/api";
+import { apiFetch, oculusApiUrl } from "@/lib/api";
 import { isFinished, runFindings, type RunDetail, type RunFinding, type RunSummary } from "@/lib/run-model";
 import { useRunEvents, type RunEventStream } from "@/lib/use-run-events";
 
@@ -9,7 +9,7 @@ export type DownloadKind = "pdf" | "zip";
 
 /** A readable message; fetch reports an unreachable API only as "Failed to fetch". */
 function errorMessage(error: unknown, fallback: string): string {
-  if (error instanceof TypeError) return `Can't reach the Argus API at ${argusApiUrl}.`;
+  if (error instanceof TypeError) return `Can't reach the Oculus API at ${oculusApiUrl}.`;
   return error instanceof Error ? error.message : fallback;
 }
 
@@ -194,7 +194,7 @@ export function useRunSession(): RunSession {
       if (!response.ok) throw new Error(response.status === 409 ? "The bug report is not ready yet." : `The download failed (${response.status}).`);
       const link = document.createElement("a");
       link.href = URL.createObjectURL(await response.blob());
-      link.download = kind === "pdf" ? `argus-bug-report-${runId.slice(0, 8)}.pdf` : `argus-run-${runId.slice(0, 8)}.zip`;
+      link.download = kind === "pdf" ? `oculus-bug-report-${runId.slice(0, 8)}.pdf` : `oculus-run-${runId.slice(0, 8)}.zip`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     } catch (reason) {

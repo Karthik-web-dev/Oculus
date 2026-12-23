@@ -2,17 +2,17 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: argus
-      POSTGRES_USER: argus
-      POSTGRES_PASSWORD: ${ARGUS_POSTGRES_PASSWORD:-argus-local-only}
+      POSTGRES_DB: oculus
+      POSTGRES_USER: oculus
+      POSTGRES_PASSWORD: ${OCULUS_POSTGRES_PASSWORD:-oculus-local-only}
     volumes:
-      - argus-postgres:/var/lib/postgresql/data
+      - oculus-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U argus -d argus"]
+      test: ["CMD-SHELL", "pg_isready -U oculus -d oculus"]
       interval: 3s
       timeout: 3s
       retries: 20
-    networks: [argus-backend]
+    networks: [oculus-backend]
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no"]
@@ -21,7 +21,7 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
-    networks: [argus-backend]
+    networks: [oculus-backend]
   sample-app:
     build:
       context: ./apps/sample-realworld
@@ -33,7 +33,7 @@ services:
       interval: 2s
       timeout: 2s
       retries: 20
-    networks: [argus-targets]
+    networks: [oculus-targets]
   temporal-rig:
     build:
       context: ./apps/temporal-rig
@@ -43,7 +43,7 @@ services:
       interval: 2s
       timeout: 2s
       retries: 20
-    networks: [argus-targets]
+    networks: [oculus-targets]
   ui:
     build:
       context: .
@@ -51,17 +51,17 @@ services:
     depends_on:
       agent:
         condition: service_healthy
-    networks: [argus-backend]
+    networks: [oculus-backend]
   host-ingress:
     build:
       context: .
       dockerfile: packages/ui/Dockerfile.ingress
     ports:
-      - "127.0.0.1:${ARGUS_COMPOSE_UI_HOST_PORT:-3000}:3000"
-      - "127.0.0.1:${ARGUS_COMPOSE_AGENT_HOST_PORT:-8000}:8000"
-      - "127.0.0.1:${ARGUS_COMPOSE_SAMPLE_HOST_PORT:-3100}:3100"
-      - "127.0.0.1:${ARGUS_COMPOSE_TEMPORAL_HOST_PORT:-3200}:3200"
-      - "127.0.0.1:${ARGUS_COMPOSE_POSTGRES_HOST_PORT:-5432}:5432"
+      - "127.0.0.1:${OCULUS_COMPOSE_UI_HOST_PORT:-3000}:3000"
+      - "127.0.0.1:${OCULUS_COMPOSE_AGENT_HOST_PORT:-8000}:8000"
+      - "127.0.0.1:${OCULUS_COMPOSE_SAMPLE_HOST_PORT:-3100}:3100"
+      - "127.0.0.1:${OCULUS_COMPOSE_TEMPORAL_HOST_PORT:-3200}:3200"
+      - "127.0.0.1:${OCULUS_COMPOSE_POSTGRES_HOST_PORT:-5432}:5432"
     depends_on:
       ui:
         condition: service_started
@@ -74,9 +74,9 @@ services:
       temporal-rig:
         condition: service_healthy
     networks:
-      argus-backend: {}
-      argus-targets: {}
-      argus-host-ingress: {}
+      oculus-backend: {}
+      oculus-targets: {}
+      oculus-host-ingress: {}
   egress-proxy:
     build:
       context: .
@@ -86,59 +86,59 @@ services:
       - "3128"
     command:
       - python
-      - /opt/argus/egress_proxy.py
+      - /opt/oculus/egress_proxy.py
       - --host
       - 0.0.0.0
       - --port
       - "3128"
       - --allow-client
-      - ${ARGUS_EGRESS_AGENT_IP:-172.31.250.2}
+      - ${OCULUS_EGRESS_AGENT_IP:-172.31.250.2}
     healthcheck:
       test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 3128), timeout=2).close()"]
       interval: 3s
       timeout: 2s
       retries: 10
     networks:
-      argus-targets: {}
-      argus-egress: {}
-      argus-egress-control:
-        ipv4_address: ${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}
+      oculus-targets: {}
+      oculus-egress: {}
+      oculus-egress-control:
+        ipv4_address: ${OCULUS_EGRESS_PROXY_IP:-172.31.250.3}
   agent:
     build:
       context: .
       dockerfile: packages/agent/Dockerfile
     environment:
-      ARGUS_ARTIFACT_DIR: /data/artifacts
-      ARGUS_DEPLOYMENT_MODE: ${ARGUS_DEPLOYMENT_MODE:-development}
-      ARGUS_DATABASE_URL: postgresql+psycopg://argus:${ARGUS_POSTGRES_PASSWORD:-argus-local-only}@postgres:5432/argus
-      ARGUS_BROWSER_PROXY_URL: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
-      HTTP_PROXY: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
-      HTTPS_PROXY: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
-      ALL_PROXY: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
-      http_proxy: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
-      https_proxy: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
-      all_proxy: http://${ARGUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      OCULUS_ARTIFACT_DIR: /data/artifacts
+      OCULUS_DEPLOYMENT_MODE: ${OCULUS_DEPLOYMENT_MODE:-development}
+      OCULUS_DATABASE_URL: postgresql+psycopg://oculus:${OCULUS_POSTGRES_PASSWORD:-oculus-local-only}@postgres:5432/oculus
+      OCULUS_BROWSER_PROXY_URL: http://${OCULUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      HTTP_PROXY: http://${OCULUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      HTTPS_PROXY: http://${OCULUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      ALL_PROXY: http://${OCULUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      http_proxy: http://${OCULUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      https_proxy: http://${OCULUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
+      all_proxy: http://${OCULUS_EGRESS_PROXY_IP:-172.31.250.3}:3128
       NO_PROXY: localhost,127.0.0.1,::1,postgres,redis,sample-app,temporal-rig,egress-proxy
       no_proxy: localhost,127.0.0.1,::1,postgres,redis,sample-app,temporal-rig,egress-proxy
-      ARGUS_API_TOKEN: ${ARGUS_API_TOKEN:-}
-      ARGUS_ALLOWED_DOMAINS: ${ARGUS_ALLOWED_DOMAINS:-localhost,127.0.0.1,sample-app,temporal-rig}
-      ARGUS_ALLOW_PRIVATE_TARGETS: ${ARGUS_ALLOW_PRIVATE_TARGETS:-1}
-      ARGUS_REDIS_URL: redis://redis:6379/0
-      ARGUS_CACHE_NAMESPACE: ${ARGUS_CACHE_NAMESPACE:-argus}
-      ARGUS_CACHE_SCHEMA_VERSION: ${ARGUS_CACHE_SCHEMA_VERSION:-1}
-      ARGUS_CACHE_TTL_SECONDS: ${ARGUS_CACHE_TTL_SECONDS:-300}
-      ARGUS_SLACK_WEBHOOK_URL: ${ARGUS_SLACK_WEBHOOK_URL:-}
-      ARGUS_JIRA_BASE_URL: ${ARGUS_JIRA_BASE_URL:-}
-      ARGUS_JIRA_EMAIL: ${ARGUS_JIRA_EMAIL:-}
-      ARGUS_JIRA_API_TOKEN: ${ARGUS_JIRA_API_TOKEN:-}
-      ARGUS_JIRA_PROJECT_KEY: ${ARGUS_JIRA_PROJECT_KEY:-}
-      ARGUS_JIRA_ISSUE_TYPE: ${ARGUS_JIRA_ISSUE_TYPE:-Bug}
-      ARGUS_JIRA_WEBHOOK_SECRET: ${ARGUS_JIRA_WEBHOOK_SECRET:-}
-      ARGUS_LINEAR_API_KEY: ${ARGUS_LINEAR_API_KEY:-}
-      ARGUS_LINEAR_TEAM_ID: ${ARGUS_LINEAR_TEAM_ID:-}
-      ARGUS_LINEAR_WEBHOOK_SECRET: ${ARGUS_LINEAR_WEBHOOK_SECRET:-}
+      OCULUS_API_TOKEN: ${OCULUS_API_TOKEN:-}
+      OCULUS_ALLOWED_DOMAINS: ${OCULUS_ALLOWED_DOMAINS:-localhost,127.0.0.1,sample-app,temporal-rig}
+      OCULUS_ALLOW_PRIVATE_TARGETS: ${OCULUS_ALLOW_PRIVATE_TARGETS:-1}
+      OCULUS_REDIS_URL: redis://redis:6379/0
+      OCULUS_CACHE_NAMESPACE: ${OCULUS_CACHE_NAMESPACE:-oculus}
+      OCULUS_CACHE_SCHEMA_VERSION: ${OCULUS_CACHE_SCHEMA_VERSION:-1}
+      OCULUS_CACHE_TTL_SECONDS: ${OCULUS_CACHE_TTL_SECONDS:-300}
+      OCULUS_SLACK_WEBHOOK_URL: ${OCULUS_SLACK_WEBHOOK_URL:-}
+      OCULUS_JIRA_BASE_URL: ${OCULUS_JIRA_BASE_URL:-}
+      OCULUS_JIRA_EMAIL: ${OCULUS_JIRA_EMAIL:-}
+      OCULUS_JIRA_API_TOKEN: ${OCULUS_JIRA_API_TOKEN:-}
+      OCULUS_JIRA_PROJECT_KEY: ${OCULUS_JIRA_PROJECT_KEY:-}
+      OCULUS_JIRA_ISSUE_TYPE: ${OCULUS_JIRA_ISSUE_TYPE:-Bug}
+      OCULUS_JIRA_WEBHOOK_SECRET: ${OCULUS_JIRA_WEBHOOK_SECRET:-}
+      OCULUS_LINEAR_API_KEY: ${OCULUS_LINEAR_API_KEY:-}
+      OCULUS_LINEAR_TEAM_ID: ${OCULUS_LINEAR_TEAM_ID:-}
+      OCULUS_LINEAR_WEBHOOK_SECRET: ${OCULUS_LINEAR_WEBHOOK_SECRET:-}
     volumes:
-      - argus-artifacts:/data/artifacts
+      - oculus-artifacts:/data/artifacts
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
       interval: 5s
@@ -152,22 +152,22 @@ services:
       egress-proxy:
         condition: service_healthy
     networks:
-      argus-backend: {}
-      argus-targets: {}
-      argus-egress-control:
-        ipv4_address: ${ARGUS_EGRESS_AGENT_IP:-172.31.250.2}
+      oculus-backend: {}
+      oculus-targets: {}
+      oculus-egress-control:
+        ipv4_address: ${OCULUS_EGRESS_AGENT_IP:-172.31.250.2}
 volumes:
-  argus-artifacts:
-  argus-postgres:
+  oculus-artifacts:
+  oculus-postgres:
 networks:
-  argus-backend:
+  oculus-backend:
     internal: true
-  argus-targets:
+  oculus-targets:
     internal: true
-  argus-egress-control:
+  oculus-egress-control:
     internal: true
     ipam:
       config:
-        - subnet: ${ARGUS_EGRESS_CONTROL_SUBNET:-172.31.250.0/29}
-  argus-egress:
-  argus-host-ingress:
+        - subnet: ${OCULUS_EGRESS_CONTROL_SUBNET:-172.31.250.0/29}
+  oculus-egress:
+  oculus-host-ingress:

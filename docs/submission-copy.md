@@ -1,4 +1,4 @@
-# Argus — Devpost Project Submission Copy (Draft)
+# Oculus — Devpost Project Submission Copy (Draft)
 
 > Evidence-based project-page copy prepared for **S5 (#6)** and ready for final Devpost assembly in **S8 (#9)**. Every claim below corresponds to implemented code and verified checks in this repository.
 
@@ -17,20 +17,20 @@ Teams need autonomous QA that is both **safe by default** and **strictly evidenc
 
 ## Solution
 
-**Argus** is an evidence-first autonomous QA system for web applications. Instead of letting a model invent bug reports or click arbitrarily, Argus separates untrusted browser observation from deterministic execution, policy enforcement, and multi-stage verification:
+**Oculus** is an evidence-first autonomous QA system for web applications. Instead of letting a model invent bug reports or click arbitrarily, Oculus separates untrusted browser observation from deterministic execution, policy enforcement, and multi-stage verification:
 
 - **Controlled exploration & spec grounding:** Crawls same-origin routes using Playwright accessibility snapshots and semantic locators, parses user specifications into structured journeys, and binds steps deterministically before falling back to bounded LLM assistance.
 - **Deterministic execution & rich capture:** Runs each test case in an isolated browser context, recording Playwright traces, step screenshots, console errors, network traffic, and `rrweb` DOM replays while redacting sensitive inputs.
-- **Fail-closed safety guard:** Enforces target URL/IP authorization (blocking private/loopback IPs unless explicitly opted in with `ARGUS_ALLOW_PRIVATE_TARGETS=1` and always blocking cloud metadata/link-local addresses), domain allowlists, destructive-action blocks, and per-host action rate limits. Docker Compose isolates the agent behind an internal DNS-pinning egress proxy.
+- **Fail-closed safety guard:** Enforces target URL/IP authorization (blocking private/loopback IPs unless explicitly opted in with `OCULUS_ALLOW_PRIVATE_TARGETS=1` and always blocking cloud metadata/link-local addresses), domain allowlists, destructive-action blocks, and per-host action rate limits. Docker Compose isolates the agent behind an internal DNS-pinning egress proxy.
 - **Evidence Gate & Red Team verification:** Candidate findings must pass deterministic replay verification in fresh browser contexts before being accepted. Eligible findings undergo adversarial Red Team review using a distinct model tier (`strong_alt`) and variation replays.
-- **Actionable outputs:** Generates structured bug reports (JSON/HTML/Markdown/JUnit) with evidence-labelled causal hypotheses, exports standalone Playwright repro tests (`tests/repro/<bug_id>.spec.ts`) verifiable via `argus verify`, and streams live run progress and DOM replays to a React dashboard.
+- **Actionable outputs:** Generates structured bug reports (JSON/HTML/Markdown/JUnit) with evidence-labelled causal hypotheses, exports standalone Playwright repro tests (`tests/repro/<bug_id>.spec.ts`) verifiable via `oculus verify`, and streams live run progress and DOM replays to a React dashboard.
 
 ## How it works (End-to-end workflow)
 
-1. **Define target & spec:** Start a run via the CLI (`argus run`), REST API (`POST /runs`), dashboard UI, scheduled interval, or signed deployment webhook.
-2. **Sequential LangGraph pipeline:** Each run executes a checkpointed 12-node pipeline (`parse spec -> explore -> generate tests -> bind -> select -> test -> oracles -> evidence gate -> Red Team -> deduplicate -> report -> export`), writing per-run checkpoints to `checkpoints.sqlite3` so interrupted CLI runs can resume with `argus resume <run_id>`.
-3. **Conservative incremental selection:** When a matching deployment baseline and complete dependency map exist, Argus identifies changed surfaces and skips unaffected cases; unknown or changed surfaces safely fall back to a full run.
-4. **Live visibility & developer handoff:** The dashboard streams live agent activity (SSE), CDP screencasts (WebSocket), and `rrweb` DOM replays. Engineers can inspect bug reports in the dashboard, query bounded diagnostics over local `stdio` MCP (`argus mcp serve`), or sync lifecycle events to Slack, Jira Cloud, and Linear through a transactional PostgreSQL outbox.
+1. **Define target & spec:** Start a run via the CLI (`oculus run`), REST API (`POST /runs`), dashboard UI, scheduled interval, or signed deployment webhook.
+2. **Sequential LangGraph pipeline:** Each run executes a checkpointed 12-node pipeline (`parse spec -> explore -> generate tests -> bind -> select -> test -> oracles -> evidence gate -> Red Team -> deduplicate -> report -> export`), writing per-run checkpoints to `checkpoints.sqlite3` so interrupted CLI runs can resume with `oculus resume <run_id>`.
+3. **Conservative incremental selection:** When a matching deployment baseline and complete dependency map exist, Oculus identifies changed surfaces and skips unaffected cases; unknown or changed surfaces safely fall back to a full run.
+4. **Live visibility & developer handoff:** The dashboard streams live agent activity (SSE), CDP screencasts (WebSocket), and `rrweb` DOM replays. Engineers can inspect bug reports in the dashboard, query bounded diagnostics over local `stdio` MCP (`oculus mcp serve`), or sync lifecycle events to Slack, Jira Cloud, and Linear through a transactional PostgreSQL outbox.
 
 ## Architecture & tech stack
 
@@ -40,15 +40,15 @@ Teams need autonomous QA that is both **safe by default** and **strictly evidenc
 - **Browser automation & capture:** Playwright `1.63.0` (Chromium, Firefox, WebKit), Pillow, vendored `rrweb` (`2.3.1`), vendored `axe-core` (`4.14.1`)
 - **Persistence & caching:** PostgreSQL + SQLAlchemy 2 + Alembic migrations (authoritative product store), Redis (optional disposable cache), SQLite (per-run LangGraph checkpoints and local dev fallback)
 - **Dashboard UI:** React 18, TypeScript, Vite, Tailwind CSS, Zustand, `@rrweb/replay`
-- **Model & coding-agent interfaces:** OpenAI-compatible `/chat/completions` gateway (`argus.models.ModelGateway`) supporting Groq, OpenRouter, NVIDIA NIM, or compatible endpoints with strict JSON Schema validation and per-run budgets; local `stdio` MCP server (`mcp>=2.0.1,<2.1`)
+- **Model & coding-agent interfaces:** OpenAI-compatible `/chat/completions` gateway (`oculus.models.ModelGateway`) supporting Groq, OpenRouter, NVIDIA NIM, or compatible endpoints with strict JSON Schema validation and per-run budgets; local `stdio` MCP server (`mcp>=2.0.1,<2.1`)
 - **Infrastructure & CI:** Docker Compose (with DNS-pinning egress proxy sidecar and fixed-upstream `host-ingress`), GitHub Actions, pytest, Ruff, ESLint
 
 ## Verified demo workflow
 
-From a clean checkout, Argus supports two zero-API-key reproducible demo paths documented in [docs/HOW_TO_RUN.md](HOW_TO_RUN.md):
+From a clean checkout, Oculus supports two zero-API-key reproducible demo paths documented in [docs/HOW_TO_RUN.md](HOW_TO_RUN.md):
 
-1. **Offline walking skeleton:** `argus --stubs` and `argus run --stubs` verify the role Protocol registry, contract boundaries, event stream, and artifact layout without launching a browser.
-2. **Live-browser recorded-model demo (`demo-shop` with `SH-03`):** `ARGUS_ALLOW_PRIVATE_TARGETS=1 argus replay play demo-shop --speed 0` (or via the dashboard's **Recorded runs -> Play** flow with `argus replay serve demo-shop`) runs the real `demo-shop` target with planted bugs (`BUGS=DEMO`, including P0 `SH-03` where `POST /api/orders` returns HTTP 500 while the UI reports success), live Playwright Chromium execution, oracles, Evidence Gate, DOM replays, and Playwright repro test export using checked-in model answers (`fixtures/replays/demo-shop.json`). On clean-start verification, this completed in 177 s with 0 missing answers, 24 verified bug reports, 24 exported Playwright repro tests, 76 DOM replays, and 1,777 run events.
+1. **Offline walking skeleton:** `oculus --stubs` and `oculus run --stubs` verify the role Protocol registry, contract boundaries, event stream, and artifact layout without launching a browser.
+2. **Live-browser recorded-model demo (`demo-shop` with `SH-03`):** `OCULUS_ALLOW_PRIVATE_TARGETS=1 oculus replay play demo-shop --speed 0` (or via the dashboard's **Recorded runs -> Play** flow with `oculus replay serve demo-shop`) runs the real `demo-shop` target with planted bugs (`BUGS=DEMO`, including P0 `SH-03` where `POST /api/orders` returns HTTP 500 while the UI reports success), live Playwright Chromium execution, oracles, Evidence Gate, DOM replays, and Playwright repro test export using checked-in model answers (`fixtures/replays/demo-shop.json`). On clean-start verification, this completed in 177 s with 0 missing answers, 24 verified bug reports, 24 exported Playwright repro tests, 76 DOM replays, and 1,777 run events.
 
 ## AI and tool disclosure
 

@@ -7,7 +7,7 @@ import pytest
 
 from scripts import postgres_backup, postgres_restore_check
 
-DATABASE_URL = "postgresql+psycopg://argus:private-password@db.example:5433/argus?sslmode=require"
+DATABASE_URL = "postgresql+psycopg://oculus:private-password@db.example:5433/oculus?sslmode=require"
 
 
 def test_backup_uses_custom_format_atomic_output_and_keeps_secret_out_of_command(tmp_path, monkeypatch):
@@ -20,14 +20,14 @@ def test_backup_uses_custom_format_atomic_output_and_keeps_secret_out_of_command
 
     monkeypatch.setattr(postgres_backup.shutil, "which", lambda _name: "pg_dump.exe")
     monkeypatch.setattr(postgres_backup.subprocess, "run", fake_run)
-    destination = tmp_path / "argus.dump"
+    destination = tmp_path / "oculus.dump"
 
     result = postgres_backup.create_backup(destination, DATABASE_URL)
 
     assert result == destination.resolve()
     command, kwargs = calls[0]
     assert "--format=custom" in command
-    assert command[-2:] == ["--dbname", "argus"]
+    assert command[-2:] == ["--dbname", "oculus"]
     assert "private-password" not in " ".join(command)
     assert kwargs["env"]["PGPASSWORD"] == "private-password"
     assert kwargs["env"]["PGPORT"] == "5433"
@@ -66,7 +66,7 @@ def test_backup_failure_does_not_leave_partial_or_expose_connection_secret(tmp_p
     assert not list(tmp_path.glob("*.partial"))
 
 
-@pytest.mark.parametrize("database", ["argus", "postgres"])
+@pytest.mark.parametrize("database", ["oculus", "postgres"])
 def test_restore_requires_explicit_disposable_target_prefix(tmp_path, monkeypatch, database):
     backup = tmp_path / "backup.dump"
     backup.write_bytes(b"PGDMPcontents")
@@ -93,21 +93,21 @@ def test_restore_check_validates_archive_and_only_restores_to_named_database(tmp
     monkeypatch.setattr(postgres_restore_check.subprocess, "run", fake_run)
 
     postgres_restore_check.restore_check(
-        backup, "argus_restore_check_20261216", DATABASE_URL, confirm_disposable=True,
+        backup, "oculus_restore_check_20261216", DATABASE_URL, confirm_disposable=True,
     )
 
     restore_command = next(command for command, _kwargs in calls if "--single-transaction" in command)
     assert "--single-transaction" in restore_command
     assert "--clean" not in restore_command
     assert "--create" not in restore_command
-    assert restore_command[restore_command.index("--dbname") + 1] == "argus_restore_check_20261216"
+    assert restore_command[restore_command.index("--dbname") + 1] == "oculus_restore_check_20261216"
     assert "private-password" not in " ".join(restore_command)
     assert calls[-1][0][0] == "psql.exe"
     assert calls[-1][1]["env"]["PGPASSWORD"] == "private-password"
     migration_call = next(command for command, _kwargs in calls if "alembic" in command)
     assert migration_call[-2:] == ["upgrade", "head"]
     assert "private-password" not in " ".join(migration_call)
-    assert next(kwargs for command, kwargs in calls if "alembic" in command)["env"]["ARGUS_DATABASE_URL"].endswith("/argus_restore_check_20261216?sslmode=require")
+    assert next(kwargs for command, kwargs in calls if "alembic" in command)["env"]["OCULUS_DATABASE_URL"].endswith("/oculus_restore_check_20261216?sslmode=require")
 
 
 def test_restore_check_refuses_nonempty_disposable_database_before_restore(tmp_path, monkeypatch):
@@ -123,7 +123,7 @@ def test_restore_check_refuses_nonempty_disposable_database_before_restore(tmp_p
     monkeypatch.setattr(postgres_restore_check.subprocess, "run", fake_run)
     with pytest.raises(ValueError, match="empty database"):
         postgres_restore_check.restore_check(
-            backup, "argus_restore_check_local", DATABASE_URL, confirm_disposable=True,
+            backup, "oculus_restore_check_local", DATABASE_URL, confirm_disposable=True,
         )
     assert len(calls) == 1
     assert "pg_restore" not in calls[0][0]
@@ -131,9 +131,9 @@ def test_restore_check_refuses_nonempty_disposable_database_before_restore(tmp_p
 
 def test_restore_check_rejects_non_custom_dump(tmp_path):
     backup = tmp_path / "plain.sql"
-    backup.write_text("DROP DATABASE argus;", encoding="utf-8")
+    backup.write_text("DROP DATABASE oculus;", encoding="utf-8")
 
     with pytest.raises(ValueError, match="custom-format"):
         postgres_restore_check.restore_check(
-            backup, "argus_restore_check_local", DATABASE_URL, confirm_disposable=True,
+            backup, "oculus_restore_check_local", DATABASE_URL, confirm_disposable=True,
         )

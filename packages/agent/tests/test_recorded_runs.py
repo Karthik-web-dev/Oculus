@@ -10,11 +10,11 @@ import time
 from dataclasses import replace
 
 import pytest
-from argus.agents.explorer_prompts import explorer_action_schema
-from argus.agents.red_team import review_batch
-from argus.models import ModelGateway, ModelSettings, OpenAICompatibleProvider
-from argus.recorded import runs, tape
-from argus.recorded.runs import (
+from oculus.agents.explorer_prompts import explorer_action_schema
+from oculus.agents.red_team import review_batch
+from oculus.models import ModelGateway, ModelSettings, OpenAICompatibleProvider
+from oculus.recorded import runs, tape
+from oculus.recorded.runs import (
     RecordedRunError,
     check,
     load_apps,
@@ -22,9 +22,9 @@ from argus.recorded.runs import (
     record,
     save_tape,
 )
-from argus.recorded.tape import MissingAnswer, RecordedFailure, Tape
-from argus.spec.parser import parse_spec
-from argus_contracts.models import Evidence, NetworkEvent
+from oculus.recorded.tape import MissingAnswer, RecordedFailure, Tape
+from oculus.spec.parser import parse_spec
+from oculus_contracts.models import Evidence, NetworkEvent
 from scripted_model import ENVIRONMENT, ScriptedProvider
 
 HEADER = {
@@ -162,7 +162,7 @@ def test_waits_are_replayed_and_capped(provider, monkeypatch):
 def test_playing_needs_no_keys_and_keeps_the_red_team_configured(monkeypatch):
     for name in ENVIRONMENT:
         monkeypatch.delenv(name, raising=False)
-    from argus.agents.red_team import RedTeamReviewer
+    from oculus.agents.red_team import RedTeamReviewer
 
     played = Tape(header=dict(HEADER), mode="play")
     gateway = ModelGateway(played.model_settings(), tape=played)
@@ -174,9 +174,9 @@ def test_playing_needs_no_keys_and_keeps_the_red_team_configured(monkeypatch):
 
 
 def test_saving_refuses_a_key_or_credential(tmp_path, monkeypatch, provider):
-    monkeypatch.setenv("ARGUS_REPLAY_DIR", str(tmp_path))
-    monkeypatch.setenv("ARGUS_CREDENTIAL_SHOP", "hunter2-hunter2")
-    for secret in ("gsk_abcdefghijklmnop", ENVIRONMENT["ARGUS_MODEL_CHEAP_API_KEY"], "hunter2-hunter2"):
+    monkeypatch.setenv("OCULUS_REPLAY_DIR", str(tmp_path))
+    monkeypatch.setenv("OCULUS_CREDENTIAL_SHOP", "hunter2-hunter2")
+    for secret in ("gsk_abcdefghijklmnop", ENVIRONMENT["OCULUS_MODEL_CHEAP_API_KEY"], "hunter2-hunter2"):
         with pytest.raises(RecordedRunError, match="not saved"):
             save_tape("demo-shop", Tape(header={**HEADER, "spec": f"use {secret}"}, mode="record"))
     assert list(tmp_path.iterdir()) == []
@@ -199,19 +199,19 @@ def test_committed_recordings_are_readable_and_hold_no_secret():
 
 
 def test_api_lists_recordings_and_says_how_to_start_the_app(tmp_path, monkeypatch, provider):
-    from argus.api import app as api
+    from oculus.api import app as api
     from fastapi.testclient import TestClient
 
-    monkeypatch.setenv("ARGUS_REPLAY_DIR", str(tmp_path))
+    monkeypatch.setenv("OCULUS_REPLAY_DIR", str(tmp_path))
     monkeypatch.setattr(runs, "app_bugs", lambda _app: None)
     client = TestClient(api)
     assert client.get("/replays").json() == {"items": []}
     assert client.post("/replays/demo-shop/runs").status_code == 404
     save_tape("demo-shop", Tape(header=HEADER, mode="record"))
     [item] = client.get("/replays").json()["items"]
-    assert "isn't running on port 3101" in item["problem"] and item["command"] == "argus replay serve demo-shop"
+    assert "isn't running on port 3101" in item["problem"] and item["command"] == "oculus replay serve demo-shop"
     refused = client.post("/replays/demo-shop/runs")
-    assert refused.status_code == 409 and "argus replay serve demo-shop" in refused.json()["detail"]
+    assert refused.status_code == 409 and "oculus replay serve demo-shop" in refused.json()["detail"]
     monkeypatch.setattr(runs, "app_bugs", lambda _app: ["SH-01"])
     assert "different planted bugs" in client.get("/replays").json()["items"][0]["problem"]
 
@@ -228,8 +228,8 @@ def test_record_then_play_a_whole_run_without_a_provider(tmp_path, monkeypatch, 
     monkeypatch.setattr(runs, "get_app", lambda _name: shop)
     few_checks = replace(runs.settings, playbook_max_cases=12)
     monkeypatch.setattr(runs, "settings", few_checks)
-    monkeypatch.setattr("argus.config.settings", few_checks)
-    monkeypatch.setenv("ARGUS_REPLAY_DIR", str(tmp_path / "replays"))
+    monkeypatch.setattr("oculus.config.settings", few_checks)
+    monkeypatch.setenv("OCULUS_REPLAY_DIR", str(tmp_path / "replays"))
     path, made = record("demo-shop", tmp_path / "recorded")
     assert {"spec parser", "explorer"} <= {call["purpose"] for call in made.calls}
     assert made.header["bugs_reported"] and path.stat().st_size < 1_000_000

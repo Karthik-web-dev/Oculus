@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from argus.run_store import RunStore
+from oculus.run_store import RunStore
 
 
 def _setup_run(store: RunStore, run_id: str = "plan-run", *, mode: str = "real"):

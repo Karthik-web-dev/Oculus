@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from argus.browser.session import BrowserSessionFactory
+from oculus.browser.session import BrowserSessionFactory
 
 
 async def test_factory_passes_configured_egress_proxy_to_browser_launch(tmp_path):
@@ -98,7 +98,7 @@ async def test_ten_concurrent_contexts_isolate_cookies_localstorage_and_indexedd
               const cookieWasEmpty = document.cookie === '';
               const localWasEmpty = localStorage.getItem('owner') === null;
               const previous = await new Promise((resolve, reject) => {
-                const request = indexedDB.open('argus-isolation', 1);
+                const request = indexedDB.open('oculus-isolation', 1);
                 request.onupgradeneeded = () => request.result.createObjectStore('kv');
                 request.onerror = () => reject(request.error);
                 request.onsuccess = () => {
@@ -158,10 +158,10 @@ async def test_trace_is_written_when_requested(tmp_path, local_origin):
 async def test_init_script_and_telemetry_are_attached(tmp_path, local_origin):
     async with BrowserSessionFactory(artifact_dir=tmp_path) as factory:
         session, _ = await factory.new_context(
-            init_scripts=["globalThis.__argusInit = 'ready'; console.info('init-ready');"]
+            init_scripts=["globalThis.__oculusInit = 'ready'; console.info('init-ready');"]
         )
         await session.page.goto(local_origin)
-        assert await session.page.evaluate("globalThis.__argusInit") == "ready"
+        assert await session.page.evaluate("globalThis.__oculusInit") == "ready"
         assert any(item["text"] == "init-ready" for item in session.console)
         assert any(item["url"].startswith(local_origin) for item in session.requests)
         assert any(item["url"].startswith(local_origin) for item in session.responses)
