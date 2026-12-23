@@ -59,3 +59,9 @@ Core implementation is substantial, but the repository is not certified by a com
 - Verified clean-start setup from the shared baseline (`10590da`) on macOS (Python 3.13.3, Node.js 22.20.0, pnpm 11.25.0): offline walking skeleton (`argus --stubs`, `argus run --stubs`), schema drift check (`scripts/generate_schemas.py --check`), backend Ruff, shared contract tests (30 passed), frontend lint/tests (18 passed)/production build, and `docker compose config --quiet` all passed.
 - Verified the live-browser recorded-model `demo-shop` journey including planted bug `SH-03` (`ARGUS_ALLOW_PRIVATE_TARGETS=1 argus replay play demo-shop --speed 0`), which completed in 177 s with 0 missing model answers, 24 verified bug reports (including P0 `SH-03`: *"The page says it worked, but POST /api/orders failed (HTTP 500)"*), 24 exported Playwright repro tests, 76 gzipped DOM replays, and 1,777 run events.
 - Updated `docs/HOW_TO_RUN.md`, `README.md`, and added `docs/submission-copy.md` with verified setup instructions, `SH-03` demo runbook, architecture/stack inventory, AI and tool disclosures, and honest limitations for Devpost assembly (docs-only changes; no application code modified).
+
+## Oculus submission scope handoff
+
+- Recorded the reported November 15 project start and organizer permission in [the scope note](HACKATHON_SCOPE_AND_ELIGIBILITY.md). The organizer evidence link remains outstanding.
+- The frozen demo is the locally reproducible SH-03 journey using recorded model responses. Person B reported clean-start validation in issue #3.
+- Person B acknowledged the scope in issue #2. Confirm the remaining teammates' acknowledgements before closing that issue.
