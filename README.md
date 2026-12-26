@@ -1,21 +1,89 @@
-# Oculus
+<div align="center">
+  <img src="packages/ui/src/oculus-logo.jpg" alt="Oculus Logo" width="320" />
 
-Oculus is an evidence-first autonomous QA agent for web applications. It combines bounded browser exploration, deterministic test execution, an evidence-backed verification gate, adversarial Red Team review, Playwright reproduction export, and a live React dashboard in one workflow.
+  <h1>Oculus</h1>
 
-## Architecture and pipeline
+  <p><strong>Evidence-first autonomous QA agent for web applications.</strong></p>
+  <p>
+    Bounded browser exploration · Deterministic replay verification · Adversarial Red Team review · Standalone Playwright repro export
+  </p>
+
+  <p>
+    <a href="https://oculusdisplay.vercel.app"><strong>🌐 Live Project Page</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://genhacks-open.devpost.com/"><strong>🏆 Genhacks Submission</strong></a>
+    &nbsp;·&nbsp;
+    <a href="docs/architecture.md"><strong>📐 Architecture</strong></a>
+    &nbsp;·&nbsp;
+    <a href="docs/HOW_TO_RUN.md"><strong>🚀 Runbook</strong></a>
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Hackathon-Genhacks_2026-b6ff3b?style=for-the-badge&labelColor=0d0f13" alt="Genhacks 2026" />
+    <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
+    <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/LangGraph-12--Node_Pipeline-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white" alt="LangGraph" />
+    <img src="https://img.shields.io/badge/Playwright-1.63-2EAD33?style=for-the-badge&logo=playwright&logoColor=white" alt="Playwright" />
+    <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+    <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 18" />
+    <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/Pydantic-v2-E92063?style=for-the-badge&logo=pydantic&logoColor=white" alt="Pydantic v2" />
+    <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+    <img src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis" />
+    <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
+    <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+    <img src="https://img.shields.io/badge/MCP-stdio_Server-111827?style=for-the-badge" alt="MCP" />
+  </p>
+</div>
+
+---
+
+## Why Oculus?
+
+Modern web teams ship faster than manual QA or brittle E2E suites can keep up. Most AI testing tools fail in one of two ways:
+
+1. **Hallucinated bug reports** that waste engineering time because they cannot be reproduced.
+2. **Unbounded browser agents** that treat untrusted page text as instructions, wander off-domain, or trigger destructive actions.
+
+**Oculus** solves both by separating untrusted browser observation from deterministic execution, fail-closed safety guards, multi-browser replay verification, and standalone Playwright test export.
+
+> **Live Showcase:** Check out our interactive project page at **[oculusdisplay.vercel.app](https://oculusdisplay.vercel.app)** — built for the **Genhacks** hackathon.
+
+---
+
+## Architecture & 12-Node Pipeline
 
 Real runs execute a sequential, checkpointed 12-node LangGraph pipeline (`oculus.graph`):
 
-`parse spec -> explore -> generate tests -> bind -> select -> test -> oracles -> evidence gate -> Red Team -> deduplicate -> report -> export`
+```mermaid
+flowchart LR
+    A[1. Parse Spec] --> B[2. Explore]
+    B --> C[3. Generate Tests]
+    C --> D[4. Bind]
+    D --> E[5. Select]
+    E --> F[6. Test]
+    F --> G[7. Oracles]
+    G --> H[8. Evidence Gate]
+    H --> I[9. Red Team]
+    I --> J[10. Deduplicate]
+    J --> K[11. Report]
+    K --> L[12. Export .spec.ts]
+```
+
+### Core Guarantees
 
 - **Untrusted-page boundary:** Target DOM text, console logs, and network payloads are treated strictly as untrusted evidence, never as agent instructions.
-- **Fail-closed safety:** Target authorization blocks private/loopback IPs unless `OCULUS_ALLOW_PRIVATE_TARGETS=1` is explicitly set, always blocks cloud metadata and link-local addresses, enforces `OCULUS_ALLOWED_DOMAINS`, blocks destructive controls unless opted in (`OCULUS_ALLOW_DESTRUCTIVE=1`), and applies per-host action rate limits. Docker Compose adds an internal DNS-pinning egress proxy sidecar.
-- **Evidence-first reporting:** Findings are backed by Playwright traces, screenshots, console/network logs, DOM replays (`rrweb`), and exported Playwright repro tests (`tests/repro/<bug_id>.spec.ts`).
-- **Persistence & integrations:** PostgreSQL + Alembic store applications, deployments, runs, bugs, schedules, test-plan snapshots, and transactional integration outboxes (Slack, Jira Cloud, Linear). Redis is an optional disposable cache; SQLite is used for per-run LangGraph checkpoints and local development fallback. A local `stdio` MCP server (`oculus mcp serve`) exposes read-only report diagnostics and run controls through the existing authenticated API.
+- **Fail-closed safety:** Blocks private/loopback IPs unless `OCULUS_ALLOW_PRIVATE_TARGETS=1` is explicitly set, always blocks cloud metadata and link-local addresses, enforces `OCULUS_ALLOWED_DOMAINS`, blocks destructive controls unless opted in (`OCULUS_ALLOW_DESTRUCTIVE=1`), and applies per-host action rate limits. Docker Compose adds an internal DNS-pinning egress proxy sidecar.
+- **Evidence Gate & Red Team:** Candidate bugs must reproduce deterministically across fresh browser contexts before being accepted. Eligible findings undergo adversarial Red Team review using a distinct model tier (`strong_alt`).
+- **Evidence-first reporting:** Every finding includes Playwright traces, screenshots, console/network logs, `rrweb` DOM replays, and an exported Playwright repro test (`tests/repro/<bug_id>.spec.ts`).
+- **Persistence & integrations:** PostgreSQL + Alembic store applications, deployments, runs, bugs, schedules, test-plan snapshots, and transactional integration outboxes (**Slack**, **Jira Cloud**, **Linear**). Redis is an optional disposable cache; SQLite stores per-run LangGraph checkpoints. A local `stdio` MCP server (`oculus mcp serve`) exposes read-only report diagnostics and run controls through the authenticated API.
 
 See [docs/architecture.md](docs/architecture.md) for persistence boundaries, security details, and service topology.
 
-## Quick start
+---
+
+## Quick Start
 
 ### Prerequisites
 
@@ -25,8 +93,6 @@ See [docs/architecture.md](docs/architecture.md) for persistence boundaries, sec
 - **Docker** only if you want to run the full containerized Compose stack or OWASP Juice Shop
 
 ### 1. Install the Python packages
-
-From the repository root:
 
 **macOS / Linux:**
 
@@ -98,20 +164,24 @@ Open `http://localhost:5173/dashboard`, choose **Recorded runs** in the sidebar,
 
 For full CLI options, red-to-green `SH-03` verification (`oculus verify`), live LLM configuration (`OCULUS_MODEL_CHEAP_*`), Docker Compose, PostgreSQL backup/restore drills, and MCP setup, see [docs/HOW_TO_RUN.md](docs/HOW_TO_RUN.md).
 
-## Tech stack and key libraries
+---
+
+## Tech Stack & Key Libraries
 
 | Layer | Technologies |
 | --- | --- |
-| Runtime & API | Python 3.11+, FastAPI, Uvicorn, WebSockets, Typer, Rich, httpx |
-| Contracts & schemas | Pydantic v2 (`packages/shared`), `jsonschema`, generated JSON Schemas & TypeScript types |
-| Orchestration | LangGraph (`langgraph`, `langgraph-checkpoint-sqlite`) |
-| Browser & evidence | Playwright (`1.63.0`), Pillow, vendored `rrweb` DOM replay, vendored `axe-core` `4.14.1` |
-| Persistence & cache | SQLAlchemy 2, Alembic, PostgreSQL (`psycopg`), Redis (optional cache), SQLite (checkpoints / local dev) |
-| Dashboard UI | React 18, TypeScript, Vite, Tailwind CSS, Zustand, `@rrweb/replay` |
-| Model & MCP interfaces | OpenAI-compatible `/chat/completions` gateway (Groq, OpenRouter, NVIDIA NIM, or compatible endpoints), MCP (`mcp>=2.0.1,<2.1` over `stdio`) |
-| Quality & tooling | pytest, pytest-asyncio, Ruff, ESLint, GitHub Actions, Docker Compose |
+| **Runtime & API** | Python 3.11+, FastAPI, Uvicorn, WebSockets, Typer, Rich, httpx |
+| **Contracts & Schemas** | Pydantic v2 (`packages/shared`), `jsonschema`, generated JSON Schemas & TypeScript types |
+| **Orchestration** | LangGraph (`langgraph`, `langgraph-checkpoint-sqlite`) |
+| **Browser & Evidence** | Playwright (`1.63.0`), Pillow, vendored `rrweb` DOM replay, vendored `axe-core` `4.14.1` |
+| **Persistence & Cache** | SQLAlchemy 2, Alembic, PostgreSQL (`psycopg`), Redis (optional cache), SQLite (checkpoints / local dev) |
+| **Dashboard UI** | React 18, TypeScript, Vite, Tailwind CSS, Zustand, `@rrweb/replay` |
+| **Model & MCP Interfaces** | OpenAI-compatible `/chat/completions` gateway (Groq, OpenRouter, NVIDIA NIM, or compatible endpoints), MCP (`mcp>=2.0.1,<2.1` over `stdio`) |
+| **Quality & Tooling** | pytest, pytest-asyncio, Ruff, ESLint, GitHub Actions, Docker Compose |
 
-## Verification checks
+---
+
+## Verification Checks
 
 ```sh
 make check-schemas                                      # verify generated JSON Schemas and UI types match Pydantic models
@@ -124,21 +194,9 @@ pnpm --filter @oculus/ui build                           # TypeScript check + Vi
 
 After editing a contract model under `packages/shared`, regenerate schemas and frontend types with `make schemas` and verify with `make check-schemas`.
 
-## AI and tool disclosure
+---
 
-- **Runtime AI usage:** Live exploration, spec parsing, ambiguous-step binding, optional adaptive route assertions, and Red Team spec re-checks call configured OpenAI-compatible LLM endpoints through `oculus.models.ModelGateway` (strict JSON Schema validation, rate limits, and token/call budgets). Optional hosted visual hypotheses (`OCULUS_VISUAL_INSPECTION=1`) use a separate `vlm` tier. Offline `--stubs` and `oculus replay play` runs make zero external model calls.
-- **Development assistance & provenance:** Source provenance is documented in [UPSTREAM_ATTRIBUTION.md](UPSTREAM_ATTRIBUTION.md), including earlier upstream commits that carry `Co-Authored-By` trailers for Claude Sonnet 5.5. AI coding assistants were also used during repository hardening, verification, and documentation updates, with all commands and tests verified locally against this checkout.
-
-## Known limitations
-
-- Recorded-model demos (`oculus replay play demo-shop`) exercise real browsers, oracles, and the Evidence Gate against checked-in model answers; live LLM detection, latency, and token/cost benchmarks require configured provider credentials and an independent held-out evaluation.
-- Slack, Jira Cloud, and Linear integrations are verified with mocked provider test suites unless dedicated sandbox accounts and credentials are configured.
-- Optional features (axe-core WCAG audits, hosted VLM visual inspection, adaptive route cases, and fault-injection profiles) are disabled by default and require explicit opt-in.
-- Source-location attribution requires a pre-resolved, deployment-matched `source_map_manifest` (raw Source Map v3 VLQ parsing is not yet included).
-
-See [project-notes/NOVELTY.md](project-notes/NOVELTY.md), [project-notes/PROGRESS.md](project-notes/PROGRESS.md), [project-notes/IMPLEMENTATION_LEFT.md](project-notes/IMPLEMENTATION_LEFT.md), and [docs/submission-copy.md](docs/submission-copy.md) for detailed status and submission copy.
-
-## Repository map
+## Repository Map
 
 - `packages/agent`: Python runtime, LangGraph supervisor, browser instrumentation, safety guard, CLI, FastAPI server, and MCP server.
 - `packages/shared`: Shared Pydantic v2 contracts and generated JSON Schemas.
@@ -147,3 +205,5 @@ See [project-notes/NOVELTY.md](project-notes/NOVELTY.md), [project-notes/PROGRES
 - `fixtures`: Golden walking-skeleton fixtures and recorded-model replay tapes (`fixtures/replays/`).
 - `benchmarks`: Benchmark manifest and scoring scripts (`docs/benchmark.md`).
 - `docs` & `project-notes`: Architecture, runbook, progress log, and handoff notes.
+
+---
